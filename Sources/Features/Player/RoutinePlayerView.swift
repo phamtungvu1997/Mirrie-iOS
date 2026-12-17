@@ -448,3 +448,86 @@ struct RoutinePlayerView: View {
                                 fill: cardBG,
                                 lip: isPMDark ? Color.black : MirrieTheme.borderStrong,
                                 border: cardBorder,
+                                foreground: primaryInk
+                            )
+                        )
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, MirrieTheme.outerPadding)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                    timerPulse = true
+                }
+            }
+
+            Spacer()
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.timer")
+    }
+
+    private func advanceAfterStep() {
+        MirrieLiveActivityController.shared.end()
+        if currentIndex + 1 < steps.count {
+            withAnimation(MirrieTheme.Motion.snappy) {
+                currentIndex += 1
+                phase = .playingStep
+            }
+        } else {
+            let repo = RoutineRepository(context: context)
+            let outcome = repo.complete(routine)
+            streakAfterCompletion = max(15, outcome.state.current)
+            NotificationScheduler.shared.cancelTonightsStreakRescue()
+            SoundAndHapticsEngine.shared.celebrate()
+            withAnimation(MirrieTheme.Motion.bouncy) {
+                phase = .victory
+            }
+        }
+    }
+
+    private func segmentPill(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(.caption, design: .rounded).weight(.heavy))
+                .foregroundStyle(active ? .white : secondaryInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(active ? MirrieTheme.electricMatcha : cardBG, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(active ? MirrieTheme.electricMatcha : cardBorder, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func stepCategoryLabel(for step: RoutineStepRecord) -> String {
+        let low = step.title.lowercased()
+        if low.contains("cleans") { return "CLEANSE" }
+        if low.contains("retinol") || low.contains("serum") || low.contains("acid") { return "TREATMENT" }
+        if low.contains("spf") { return "PROTECT" }
+        return "SEAL & NOURISH"
+    }
+
+    private func dosageBadge(for step: RoutineStepRecord) -> String {
+        let low = step.title.lowercased()
+        if low.contains("retinol") { return "🫘 1 Pea-Size Dab" }
+        if low.contains("spf") { return "✌️ Two-Finger Rule" }
+        if low.contains("cleans") { return "🫧 1 Gentle Pump" }
+        if low.contains("oil") { return "💧 2–3 Warm Drops" }
+        return "✨ Thin Even Layer"
+    }
+
+    private func formattedTime(_ secs: Int) -> String {
+        let m = secs / 60
+        let s = secs % 60
+        return String(format: "%02d:%02d", m, s)
+    }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
+    }
+}

@@ -257,3 +257,13 @@ struct HomeView: View {
             activeRoutine = pmRoutine ?? activeRoutines.first
         }
     }
+
+    private func metaChip(_ text: String, tint: Color = MirrieTheme.surfaceRaised, fg: Color = MirrieTheme.inkSecondary) -> some View {
+        Text(text)
+            .font(.system(.caption2, design: .rounded).weight(.heavy))
+            .foregroundStyle(fg)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(tint, in: Capsule())
+    }
+}
