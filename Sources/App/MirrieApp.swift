@@ -20,6 +20,8 @@ enum UIVerifyScreen: String {
 enum LaunchConfiguration {
     static var arguments: [String] { ProcessInfo.processInfo.arguments }
 
+    static var isAnyUIVerifyMode: Bool { uiVerifyScreen != nil }
+
     static var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || uiVerifyScreen != nil
     }
