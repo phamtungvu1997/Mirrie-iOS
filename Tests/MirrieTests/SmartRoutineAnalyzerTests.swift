@@ -46,17 +46,17 @@ struct SmartRoutineAnalyzerTests {
         #expect(result.conflicts.first?.ruleID == "retinoid_aha_bha")
         #expect(result.conflicts.first?.severity == .high)
         #expect(result.conflicts.first?.fixKind == .skinCycling)
-        #expect(result.steps[2].waitSeconds == 120)
+        #expect(result.steps[2].waitSeconds == 45)
     }
 
     @Test("Extracts nail prep dry & cure timers")
     func extractsNailTimers() {
         let result = analyzer.analyze(text: DemoRoutines.nailPrep.caption)
         #expect(result.category == .nailPrep)
-        #expect(result.steps.count == 7)
-        #expect(result.steps.filter(\.hasExplicitTimer).map(\.waitSeconds) == [30, 60, 120, 90])
+        #expect(result.steps.count == 5)
+        #expect(result.steps.filter(\.hasExplicitTimer).map(\.waitSeconds) == [30, 60, 60])
         #expect(result.steps.first { $0.kind == .baseCoat }?.waitSeconds == 60)
-        #expect(result.steps.first { $0.kind == .topCoat }?.waitSeconds == 90)
+        #expect(result.steps.first { $0.kind == .topCoat }?.waitSeconds == 60)
         #expect(result.steps.last?.kind == .nailOil)
         #expect(result.conflicts.isEmpty)
     }

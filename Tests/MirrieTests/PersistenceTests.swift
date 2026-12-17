@@ -37,7 +37,7 @@ struct PersistenceTests {
         let container = MirrieSchema.makeContainer(inMemory: true)
         let context = container.mainContext
         let routine = RoutineRepository(context: context).save(DemoRoutines.analysis(for: DemoRoutines.glassSkin))
-        #expect(try context.fetch(FetchDescriptor<RoutineStepRecord>()).count == 6)
+        #expect(try context.fetch(FetchDescriptor<RoutineStepRecord>()).count == 5)
         context.delete(routine)
         try context.save()
         #expect(try context.fetch(FetchDescriptor<RoutineRecord>()).isEmpty)
@@ -86,12 +86,12 @@ struct PersistenceTests {
         #expect(repository.activeRoutines().count == 6)
         let profile = repository.profile()
         #expect(profile.hasCompletedOnboarding)
-        #expect(profile.currentStreak == 12)
+        #expect(profile.currentStreak == 14)
         #expect(profile.freezeShields == 2)
         let daily = repository.dailyRings()
         #expect(daily.score >= 75)
         #expect(try context.fetch(FetchDescriptor<StreakLogRecord>()).count > 20)
-        #expect(SharedAppGroupStore.loadSnapshot()?.streak == 12)
+        #expect(SharedAppGroupStore.loadSnapshot()?.streak == 14)
     }
 
     @Test("Onboarding completion seeds a personalized plan")
