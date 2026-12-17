@@ -1,0 +1,1013 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		09A62915E44E9DF593A4FD3D /* HomeComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BC5E1C9A1A179ED7C819AD9 /* HomeComponents.swift */; };
+		10D41EE03E1A6B0F32DA662F /* MirrieTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADC7AB000F4430CD01FC5B2 /* MirrieTheme.swift */; };
+		1103BAFFD5F8AB9FE6E09B97 /* RoutineRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 554493B07D842E15A9BA8D4A /* RoutineRepository.swift */; };
+		130FF25306B7ECC94AE29EC3 /* GrowthExperimentEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBD6F9F45AEDB1FF9DF2B8E2 /* GrowthExperimentEngineTests.swift */; };
+		14899C13409C71010246D4EB /* MirrieWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 81717E5C0C1EE6E9B7AF2AC2 /* MirrieWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		17B15EF71D153AF5FA54980A /* StreakEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E788EDD398A212DA9D0FFE /* StreakEngineTests.swift */; };
+		1CC017F681222F8B5165D1FC /* SharedAppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6753CF006DA6FEA9A236025 /* SharedAppGroupStore.swift */; };
+		20BCAA570D87908FFC0781EF /* VanityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 530763D2CB9B98D798CA0368 /* VanityView.swift */; };
+		248CE5BB0FD26DD231AF3E2B /* CameraController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCEC19B453A5B646B0BF3256 /* CameraController.swift */; };
+		2A31405DE044E1AAAB9E2E6E /* GlowScorecardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FA2B1E396D964687E89C33C /* GlowScorecardView.swift */; };
+		3023854C1C458F5EA3EAAF0A /* RoutinePlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8E50400817181D7918BE7F /* RoutinePlayerView.swift */; };
+		30AAC0A500D787925081F3BF /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C7E470054951E60A25F2992 /* RootView.swift */; };
+		30F72C10F901B4351203C77C /* ImportLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA95706AA764BC9440AA733A /* ImportLinkView.swift */; };
+		32AEA149DDBD3B7D05BDB8EA /* ShareTutorialStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE90055B3EF9258D8A63D2D3 /* ShareTutorialStepView.swift */; };
+		32DAB7CDDC382C2ECEFC663E /* SmartRoutineAnalyzerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493E56439D0BF0B41C5ACE92 /* SmartRoutineAnalyzerTests.swift */; };
+		3705013DD9508B5CBC31BE11 /* StoreKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB1FDCF1973C9038087DB71 /* StoreKitManager.swift */; };
+		3DED31081E4E883736D2C01C /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 71C6A0E134E95017358AD8CF /* SwiftUI.framework */; };
+		3ED54D4FEE39B1938FD3C34B /* MirrieModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 605C2381A9C4BB4E67FA50E5 /* MirrieModels.swift */; };
+		45609CCEBA2AB1C66338A54E /* SharedAppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6753CF006DA6FEA9A236025 /* SharedAppGroupStore.swift */; };
+		47920B1F4B057CA0CEFDF3C7 /* SmartRoutineAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E973FEF79B20E15E4661F870 /* SmartRoutineAnalyzer.swift */; };
+		66FCCCB286F79B36A9D1CBF5 /* PlanLoaderStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EAFF6B80EA43C1F20D35F43 /* PlanLoaderStepView.swift */; };
+		6C9B2AB448A8396213D7A792 /* BeautyTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35DC661DECA864B80F0D4BF1 /* BeautyTypes.swift */; };
+		6EE8573EE9652D9906B44B06 /* SharedAppGroupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6753CF006DA6FEA9A236025 /* SharedAppGroupStore.swift */; };
+		7977CD2545B593D028EF07B0 /* StreakEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E405B4A6900C969D458D784 /* StreakEngine.swift */; };
+		79BE89118546ED3509A12CE5 /* MirrieWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C51A8B22A4BE1F9BE684007 /* MirrieWidgets.swift */; };
+		79D29068F7CB021985101869 /* PersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 735BE7C86B883895BE7F1AA7 /* PersistenceTests.swift */; };
+		7A91D3AEAAD7A722787687E9 /* AhaDemoStepView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5468BDCD0F7A6489E7AFAA9B /* AhaDemoStepView.swift */; };
+		8409CD72B0097CB7F38CD13E /* MirrieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3A5323B1644452862D26DC7 /* MirrieApp.swift */; };
+		88DFBE32D3E487E13C2EA3CF /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 644C3CC4322CAA70546DA607 /* ShareViewController.swift */; };
+		8984AC447A57B97ED83093FB /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 434D46DDA4107451986F7EF7 /* WidgetKit.framework */; };
+		92044405CC718827ED399238 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3E4B188F167326F5F234D3D /* Assets.xcassets */; };
+		983BC2CD32F5535DF59C6A77 /* OnboardingFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDEDF0B86F4BF8E36D43C1C /* OnboardingFlowView.swift */; };
+		99EF04ED20BEC92AFC15220E /* MirrieMascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15E6D8D6CF0AA0D4A9A93975 /* MirrieMascotView.swift */; };
+		9BD770E3D08F99EF7B764B19 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D7896A7B3DFA88D0B30552 /* PaywallView.swift */; };
+		9E1AF66B4E5EACB5D4723351 /* BeautyRingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D9F5CC442819D8DE39CB11C /* BeautyRingsView.swift */; };
+		9EA9E2348D411432679451CB /* MirrieFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF8D14CACB5853FEB00B7BA /* MirrieFlowUITests.swift */; };
+		A5CB2B8EDA8C3C79A4455E46 /* ScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8285DD10BA1B1BD9569069D /* ScannerView.swift */; };
+		ADB40B73BEB1934E2FF710F5 /* CompletionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5ADB66C48EF91AA2193D3C /* CompletionView.swift */; };
+		B0731D4430139A2B25587130 /* StreakHeatmapSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFB9C0049A229F042571F814 /* StreakHeatmapSheet.swift */; };
+		B672CB9BB390337584CF10BD /* AnalysisResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DF0F3018A4678C77D4EB26 /* AnalysisResultView.swift */; };
+		C6F50CA19F746EC02E6944B1 /* MirrieShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B6D0113BDE9981CF85EE715D /* MirrieShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		CBEC1C86B62FD4053FA27A48 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E3C6E1080FF59F4E489EEB /* HomeView.swift */; };
+		D2DF08C77D5B9C821451EE1D /* GrowthExperimentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D0D3BBCD50E77646BEDC0B1 /* GrowthExperimentEngine.swift */; };
+		DE5C614C80F56F888D7C68E3 /* SoundAndHapticsEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB46789EEDC9EAE868562EA /* SoundAndHapticsEngine.swift */; };
+		E086719EC98B3C6DBDF1BBCB /* Tactile3DButtonStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5165657A0552CA188B280895 /* Tactile3DButtonStyle.swift */; };
+		F8086DF9C748F2B4D0132E18 /* DemoRoutines.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7D2A0359ACD80F16974553A /* DemoRoutines.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0ED14CD54BF0DEA9DEAD940C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 052758B2C9E074E79A00C9E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6858B5F420283BE398D29DB4;
+			remoteInfo = Mirrie;
+		};
+		741980B49914D0E2158C35C4 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 052758B2C9E074E79A00C9E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6858B5F420283BE398D29DB4;
+			remoteInfo = Mirrie;
+		};
+		9BE24201473981963296F40F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 052758B2C9E074E79A00C9E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9700AF3A79426926D0A57993;
+			remoteInfo = MirrieShareExtension;
+		};
+		BAFF8A4FFD1BB9941D8CB122 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 052758B2C9E074E79A00C9E1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9E4AB78296851C9E3B996147;
+			remoteInfo = MirrieWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		23398790198DD0C26FC21A7E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				C6F50CA19F746EC02E6944B1 /* MirrieShareExtension.appex in Embed Foundation Extensions */,
+				14899C13409C71010246D4EB /* MirrieWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		04AFA520AB164915A522C3B3 /* MirrieUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MirrieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		15E6D8D6CF0AA0D4A9A93975 /* MirrieMascotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrieMascotView.swift; sourceTree = "<group>"; };
+		1D9F5CC442819D8DE39CB11C /* BeautyRingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyRingsView.swift; sourceTree = "<group>"; };
+		1FA2B1E396D964687E89C33C /* GlowScorecardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowScorecardView.swift; sourceTree = "<group>"; };
+		2C7E470054951E60A25F2992 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		35DC661DECA864B80F0D4BF1 /* BeautyTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeautyTypes.swift; sourceTree = "<group>"; };
+		434D46DDA4107451986F7EF7 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		493E56439D0BF0B41C5ACE92 /* SmartRoutineAnalyzerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartRoutineAnalyzerTests.swift; sourceTree = "<group>"; };
+		49D7896A7B3DFA88D0B30552 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		5165657A0552CA188B280895 /* Tactile3DButtonStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tactile3DButtonStyle.swift; sourceTree = "<group>"; };
+		530763D2CB9B98D798CA0368 /* VanityView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VanityView.swift; sourceTree = "<group>"; };
+		5468BDCD0F7A6489E7AFAA9B /* AhaDemoStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AhaDemoStepView.swift; sourceTree = "<group>"; };
+		554493B07D842E15A9BA8D4A /* RoutineRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineRepository.swift; sourceTree = "<group>"; };
+		5CB1FDCF1973C9038087DB71 /* StoreKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitManager.swift; sourceTree = "<group>"; };
+		5E405B4A6900C969D458D784 /* StreakEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreakEngine.swift; sourceTree = "<group>"; };
+		605C2381A9C4BB4E67FA50E5 /* MirrieModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrieModels.swift; sourceTree = "<group>"; };
+		63DF0F3018A4678C77D4EB26 /* AnalysisResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisResultView.swift; sourceTree = "<group>"; };
+		644C3CC4322CAA70546DA607 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		6BC5E1C9A1A179ED7C819AD9 /* HomeComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeComponents.swift; sourceTree = "<group>"; };
+		71C6A0E134E95017358AD8CF /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		735BE7C86B883895BE7F1AA7 /* PersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceTests.swift; sourceTree = "<group>"; };
+		7A94A3EA2F84772F2DC4D1D2 /* Mirrie.storekit */ = {isa = PBXFileReference; path = Mirrie.storekit; sourceTree = "<group>"; };
+		7ADC7AB000F4430CD01FC5B2 /* MirrieTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrieTheme.swift; sourceTree = "<group>"; };
+		7C51A8B22A4BE1F9BE684007 /* MirrieWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrieWidgets.swift; sourceTree = "<group>"; };
+		7C5ADB66C48EF91AA2193D3C /* CompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompletionView.swift; sourceTree = "<group>"; };
+		7C8E50400817181D7918BE7F /* RoutinePlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutinePlayerView.swift; sourceTree = "<group>"; };
+		81717E5C0C1EE6E9B7AF2AC2 /* MirrieWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MirrieWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		8D0D3BBCD50E77646BEDC0B1 /* GrowthExperimentEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrowthExperimentEngine.swift; sourceTree = "<group>"; };
+		8EAFF6B80EA43C1F20D35F43 /* PlanLoaderStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanLoaderStepView.swift; sourceTree = "<group>"; };
+		A3A5323B1644452862D26DC7 /* MirrieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrieApp.swift; sourceTree = "<group>"; };
+		A3E4B188F167326F5F234D3D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A8285DD10BA1B1BD9569069D /* ScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScannerView.swift; sourceTree = "<group>"; };
+		B2E3C6E1080FF59F4E489EEB /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		B6D0113BDE9981CF85EE715D /* MirrieShareExtension.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = MirrieShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		CA95706AA764BC9440AA733A /* ImportLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportLinkView.swift; sourceTree = "<group>"; };
+		CFB9C0049A229F042571F814 /* StreakHeatmapSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreakHeatmapSheet.swift; sourceTree = "<group>"; };
+		D6753CF006DA6FEA9A236025 /* SharedAppGroupStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedAppGroupStore.swift; sourceTree = "<group>"; };
+		DB39C1175BF8B729F5ADEA14 /* MirrieTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MirrieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DCB46789EEDC9EAE868562EA /* SoundAndHapticsEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundAndHapticsEngine.swift; sourceTree = "<group>"; };
+		E0E788EDD398A212DA9D0FFE /* StreakEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreakEngineTests.swift; sourceTree = "<group>"; };
+		E7D2A0359ACD80F16974553A /* DemoRoutines.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRoutines.swift; sourceTree = "<group>"; };
+		E973FEF79B20E15E4661F870 /* SmartRoutineAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartRoutineAnalyzer.swift; sourceTree = "<group>"; };
+		EBD6F9F45AEDB1FF9DF2B8E2 /* GrowthExperimentEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrowthExperimentEngineTests.swift; sourceTree = "<group>"; };
+		EDDEDF0B86F4BF8E36D43C1C /* OnboardingFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingFlowView.swift; sourceTree = "<group>"; };
+		EF42766A9CA845A57456ED08 /* Mirrie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mirrie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FCEC19B453A5B646B0BF3256 /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
+		FE90055B3EF9258D8A63D2D3 /* ShareTutorialStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareTutorialStepView.swift; sourceTree = "<group>"; };
+		FFF8D14CACB5853FEB00B7BA /* MirrieFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrieFlowUITests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		55E11E10D59500DBE7C65539 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8984AC447A57B97ED83093FB /* WidgetKit.framework in Frameworks */,
+				3DED31081E4E883736D2C01C /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0563170D348709B7D64CCC9E /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				AD831ADF89E2F7D728224A6A /* Home */,
+				5FB9BAEAB269AA6DDB2B40EB /* Onboarding */,
+				FD2DA4ADB4523E7DCCEFD446 /* Player */,
+				98A704DEC76D814BE4261554 /* ScannerAndImport */,
+				2E0B10FA969466BE1750C48D /* Vanity */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		0764C031AE8D84C55C24163E /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				B06A248EC243EAE83820E339 /* App */,
+				82DE89466E0C58A6EF1A5A79 /* Core */,
+				1B9458E28E6D45EEF5E84328 /* DesignSystem */,
+				0563170D348709B7D64CCC9E /* Features */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		1B9458E28E6D45EEF5E84328 /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				1D9F5CC442819D8DE39CB11C /* BeautyRingsView.swift */,
+				15E6D8D6CF0AA0D4A9A93975 /* MirrieMascotView.swift */,
+				7ADC7AB000F4430CD01FC5B2 /* MirrieTheme.swift */,
+				DCB46789EEDC9EAE868562EA /* SoundAndHapticsEngine.swift */,
+				5165657A0552CA188B280895 /* Tactile3DButtonStyle.swift */,
+			);
+			path = DesignSystem;
+			sourceTree = "<group>";
+		};
+		2E0B10FA969466BE1750C48D /* Vanity */ = {
+			isa = PBXGroup;
+			children = (
+				530763D2CB9B98D798CA0368 /* VanityView.swift */,
+			);
+			path = Vanity;
+			sourceTree = "<group>";
+		};
+		3529421DC95EBED02166AA77 /* MirrieShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				644C3CC4322CAA70546DA607 /* ShareViewController.swift */,
+			);
+			path = MirrieShareExtension;
+			sourceTree = "<group>";
+		};
+		38832B4DDBB8FAF52E00AF4E /* MirrieUITests */ = {
+			isa = PBXGroup;
+			children = (
+				FFF8D14CACB5853FEB00B7BA /* MirrieFlowUITests.swift */,
+			);
+			path = MirrieUITests;
+			sourceTree = "<group>";
+		};
+		4299CC86F9958BF27BA84ABD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				71C6A0E134E95017358AD8CF /* SwiftUI.framework */,
+				434D46DDA4107451986F7EF7 /* WidgetKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		5AE486D1E6114A4C812F5776 = {
+			isa = PBXGroup;
+			children = (
+				3529421DC95EBED02166AA77 /* MirrieShareExtension */,
+				70EBC923CA783F488DBE52AF /* MirrieWidgets */,
+				FD5BB6188919D0EC6267A1C0 /* Resources */,
+				0764C031AE8D84C55C24163E /* Sources */,
+				D2AE40B4C4802E7B761A12A7 /* Tests */,
+				7A94A3EA2F84772F2DC4D1D2 /* Mirrie.storekit */,
+				4299CC86F9958BF27BA84ABD /* Frameworks */,
+				F3C3234BFCCC217A87E9454A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5FB9BAEAB269AA6DDB2B40EB /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				5468BDCD0F7A6489E7AFAA9B /* AhaDemoStepView.swift */,
+				EDDEDF0B86F4BF8E36D43C1C /* OnboardingFlowView.swift */,
+				49D7896A7B3DFA88D0B30552 /* PaywallView.swift */,
+				8EAFF6B80EA43C1F20D35F43 /* PlanLoaderStepView.swift */,
+				FE90055B3EF9258D8A63D2D3 /* ShareTutorialStepView.swift */,
+			);
+			path = Onboarding;
+			sourceTree = "<group>";
+		};
+		70EBC923CA783F488DBE52AF /* MirrieWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				7C51A8B22A4BE1F9BE684007 /* MirrieWidgets.swift */,
+			);
+			path = MirrieWidgets;
+			sourceTree = "<group>";
+		};
+		8167002FB49A6CE3A69022B7 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				35DC661DECA864B80F0D4BF1 /* BeautyTypes.swift */,
+				605C2381A9C4BB4E67FA50E5 /* MirrieModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		82DE89466E0C58A6EF1A5A79 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				8167002FB49A6CE3A69022B7 /* Models */,
+				E7D2A0359ACD80F16974553A /* DemoRoutines.swift */,
+				8D0D3BBCD50E77646BEDC0B1 /* GrowthExperimentEngine.swift */,
+				554493B07D842E15A9BA8D4A /* RoutineRepository.swift */,
+				D6753CF006DA6FEA9A236025 /* SharedAppGroupStore.swift */,
+				E973FEF79B20E15E4661F870 /* SmartRoutineAnalyzer.swift */,
+				5CB1FDCF1973C9038087DB71 /* StoreKitManager.swift */,
+				5E405B4A6900C969D458D784 /* StreakEngine.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		9167781D3902118CAAFCF324 /* MirrieTests */ = {
+			isa = PBXGroup;
+			children = (
+				EBD6F9F45AEDB1FF9DF2B8E2 /* GrowthExperimentEngineTests.swift */,
+				735BE7C86B883895BE7F1AA7 /* PersistenceTests.swift */,
+				493E56439D0BF0B41C5ACE92 /* SmartRoutineAnalyzerTests.swift */,
+				E0E788EDD398A212DA9D0FFE /* StreakEngineTests.swift */,
+			);
+			path = MirrieTests;
+			sourceTree = "<group>";
+		};
+		98A704DEC76D814BE4261554 /* ScannerAndImport */ = {
+			isa = PBXGroup;
+			children = (
+				63DF0F3018A4678C77D4EB26 /* AnalysisResultView.swift */,
+				FCEC19B453A5B646B0BF3256 /* CameraController.swift */,
+				CA95706AA764BC9440AA733A /* ImportLinkView.swift */,
+				A8285DD10BA1B1BD9569069D /* ScannerView.swift */,
+			);
+			path = ScannerAndImport;
+			sourceTree = "<group>";
+		};
+		AD831ADF89E2F7D728224A6A /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				6BC5E1C9A1A179ED7C819AD9 /* HomeComponents.swift */,
+				B2E3C6E1080FF59F4E489EEB /* HomeView.swift */,
+				CFB9C0049A229F042571F814 /* StreakHeatmapSheet.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		B06A248EC243EAE83820E339 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				A3A5323B1644452862D26DC7 /* MirrieApp.swift */,
+				2C7E470054951E60A25F2992 /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		D2AE40B4C4802E7B761A12A7 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				9167781D3902118CAAFCF324 /* MirrieTests */,
+				38832B4DDBB8FAF52E00AF4E /* MirrieUITests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		F3C3234BFCCC217A87E9454A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				EF42766A9CA845A57456ED08 /* Mirrie.app */,
+				B6D0113BDE9981CF85EE715D /* MirrieShareExtension.appex */,
+				DB39C1175BF8B729F5ADEA14 /* MirrieTests.xctest */,
+				04AFA520AB164915A522C3B3 /* MirrieUITests.xctest */,
+				81717E5C0C1EE6E9B7AF2AC2 /* MirrieWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FD2DA4ADB4523E7DCCEFD446 /* Player */ = {
+			isa = PBXGroup;
+			children = (
+				7C5ADB66C48EF91AA2193D3C /* CompletionView.swift */,
+				1FA2B1E396D964687E89C33C /* GlowScorecardView.swift */,
+				7C8E50400817181D7918BE7F /* RoutinePlayerView.swift */,
+			);
+			path = Player;
+			sourceTree = "<group>";
+		};
+		FD5BB6188919D0EC6267A1C0 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A3E4B188F167326F5F234D3D /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0B99AD4A537E724F00ADC61B /* MirrieUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0FD71C728FA5A33DE1F6192 /* Build configuration list for PBXNativeTarget "MirrieUITests" */;
+			buildPhases = (
+				12A0E3748F1FBFCCE80BE82B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				58E3BBF596C15AE4AF425DB0 /* PBXTargetDependency */,
+			);
+			name = MirrieUITests;
+			packageProductDependencies = (
+			);
+			productName = MirrieUITests;
+			productReference = 04AFA520AB164915A522C3B3 /* MirrieUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5D0B3D6140EA3093553D6CE3 /* MirrieTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9C5DD04C1C09C478AC2401FD /* Build configuration list for PBXNativeTarget "MirrieTests" */;
+			buildPhases = (
+				FE781AD4AB936BB2E397D14D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B84CAC9F3310FCB70A01439 /* PBXTargetDependency */,
+			);
+			name = MirrieTests;
+			packageProductDependencies = (
+			);
+			productName = MirrieTests;
+			productReference = DB39C1175BF8B729F5ADEA14 /* MirrieTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6858B5F420283BE398D29DB4 /* Mirrie */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 42BB3EF8BA8F84EA6C898AC9 /* Build configuration list for PBXNativeTarget "Mirrie" */;
+			buildPhases = (
+				D79973196276692193E2488B /* Sources */,
+				5CCEABB675FEB92BE476AF99 /* Resources */,
+				23398790198DD0C26FC21A7E /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4D1A0B80E736BDDE7543D905 /* PBXTargetDependency */,
+				B394E68C01630A475006ED76 /* PBXTargetDependency */,
+			);
+			name = Mirrie;
+			packageProductDependencies = (
+			);
+			productName = Mirrie;
+			productReference = EF42766A9CA845A57456ED08 /* Mirrie.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9700AF3A79426926D0A57993 /* MirrieShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7C602B275BBFBBBF1D717D8C /* Build configuration list for PBXNativeTarget "MirrieShareExtension" */;
+			buildPhases = (
+				217C68709A7CD255C871129B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MirrieShareExtension;
+			packageProductDependencies = (
+			);
+			productName = MirrieShareExtension;
+			productReference = B6D0113BDE9981CF85EE715D /* MirrieShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9E4AB78296851C9E3B996147 /* MirrieWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8871094DF7333192F4A65C6F /* Build configuration list for PBXNativeTarget "MirrieWidgets" */;
+			buildPhases = (
+				86BE50DF64491E3BA49835F9 /* Sources */,
+				55E11E10D59500DBE7C65539 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MirrieWidgets;
+			packageProductDependencies = (
+			);
+			productName = MirrieWidgets;
+			productReference = 81717E5C0C1EE6E9B7AF2AC2 /* MirrieWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		052758B2C9E074E79A00C9E1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					0B99AD4A537E724F00ADC61B = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+						TestTargetID = 6858B5F420283BE398D29DB4;
+					};
+					5D0B3D6140EA3093553D6CE3 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					6858B5F420283BE398D29DB4 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					9700AF3A79426926D0A57993 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					9E4AB78296851C9E3B996147 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 2630B58EA53491D2D2E0C6BD /* Build configuration list for PBXProject "Mirrie" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 5AE486D1E6114A4C812F5776;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F3C3234BFCCC217A87E9454A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6858B5F420283BE398D29DB4 /* Mirrie */,
+				9700AF3A79426926D0A57993 /* MirrieShareExtension */,
+				9E4AB78296851C9E3B996147 /* MirrieWidgets */,
+				5D0B3D6140EA3093553D6CE3 /* MirrieTests */,
+				0B99AD4A537E724F00ADC61B /* MirrieUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5CCEABB675FEB92BE476AF99 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				92044405CC718827ED399238 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		12A0E3748F1FBFCCE80BE82B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EA9E2348D411432679451CB /* MirrieFlowUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		217C68709A7CD255C871129B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				88DFBE32D3E487E13C2EA3CF /* ShareViewController.swift in Sources */,
+				45609CCEBA2AB1C66338A54E /* SharedAppGroupStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		86BE50DF64491E3BA49835F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79BE89118546ED3509A12CE5 /* MirrieWidgets.swift in Sources */,
+				6EE8573EE9652D9906B44B06 /* SharedAppGroupStore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D79973196276692193E2488B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A91D3AEAAD7A722787687E9 /* AhaDemoStepView.swift in Sources */,
+				B672CB9BB390337584CF10BD /* AnalysisResultView.swift in Sources */,
+				9E1AF66B4E5EACB5D4723351 /* BeautyRingsView.swift in Sources */,
+				6C9B2AB448A8396213D7A792 /* BeautyTypes.swift in Sources */,
+				248CE5BB0FD26DD231AF3E2B /* CameraController.swift in Sources */,
+				ADB40B73BEB1934E2FF710F5 /* CompletionView.swift in Sources */,
+				F8086DF9C748F2B4D0132E18 /* DemoRoutines.swift in Sources */,
+				2A31405DE044E1AAAB9E2E6E /* GlowScorecardView.swift in Sources */,
+				D2DF08C77D5B9C821451EE1D /* GrowthExperimentEngine.swift in Sources */,
+				09A62915E44E9DF593A4FD3D /* HomeComponents.swift in Sources */,
+				CBEC1C86B62FD4053FA27A48 /* HomeView.swift in Sources */,
+				30F72C10F901B4351203C77C /* ImportLinkView.swift in Sources */,
+				8409CD72B0097CB7F38CD13E /* MirrieApp.swift in Sources */,
+				99EF04ED20BEC92AFC15220E /* MirrieMascotView.swift in Sources */,
+				3ED54D4FEE39B1938FD3C34B /* MirrieModels.swift in Sources */,
+				10D41EE03E1A6B0F32DA662F /* MirrieTheme.swift in Sources */,
+				983BC2CD32F5535DF59C6A77 /* OnboardingFlowView.swift in Sources */,
+				9BD770E3D08F99EF7B764B19 /* PaywallView.swift in Sources */,
+				66FCCCB286F79B36A9D1CBF5 /* PlanLoaderStepView.swift in Sources */,
+				30AAC0A500D787925081F3BF /* RootView.swift in Sources */,
+				3023854C1C458F5EA3EAAF0A /* RoutinePlayerView.swift in Sources */,
+				1103BAFFD5F8AB9FE6E09B97 /* RoutineRepository.swift in Sources */,
+				A5CB2B8EDA8C3C79A4455E46 /* ScannerView.swift in Sources */,
+				32AEA149DDBD3B7D05BDB8EA /* ShareTutorialStepView.swift in Sources */,
+				1CC017F681222F8B5165D1FC /* SharedAppGroupStore.swift in Sources */,
+				47920B1F4B057CA0CEFDF3C7 /* SmartRoutineAnalyzer.swift in Sources */,
+				DE5C614C80F56F888D7C68E3 /* SoundAndHapticsEngine.swift in Sources */,
+				3705013DD9508B5CBC31BE11 /* StoreKitManager.swift in Sources */,
+				7977CD2545B593D028EF07B0 /* StreakEngine.swift in Sources */,
+				B0731D4430139A2B25587130 /* StreakHeatmapSheet.swift in Sources */,
+				E086719EC98B3C6DBDF1BBCB /* Tactile3DButtonStyle.swift in Sources */,
+				20BCAA570D87908FFC0781EF /* VanityView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FE781AD4AB936BB2E397D14D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				130FF25306B7ECC94AE29EC3 /* GrowthExperimentEngineTests.swift in Sources */,
+				79D29068F7CB021985101869 /* PersistenceTests.swift in Sources */,
+				32DAB7CDDC382C2ECEFC663E /* SmartRoutineAnalyzerTests.swift in Sources */,
+				17B15EF71D153AF5FA54980A /* StreakEngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1B84CAC9F3310FCB70A01439 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6858B5F420283BE398D29DB4 /* Mirrie */;
+			targetProxy = 0ED14CD54BF0DEA9DEAD940C /* PBXContainerItemProxy */;
+		};
+		4D1A0B80E736BDDE7543D905 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9700AF3A79426926D0A57993 /* MirrieShareExtension */;
+			targetProxy = 9BE24201473981963296F40F /* PBXContainerItemProxy */;
+		};
+		58E3BBF596C15AE4AF425DB0 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6858B5F420283BE398D29DB4 /* Mirrie */;
+			targetProxy = 741980B49914D0E2158C35C4 /* PBXContainerItemProxy */;
+		};
+		B394E68C01630A475006ED76 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9E4AB78296851C9E3B996147 /* MirrieWidgets */;
+			targetProxy = BAFF8A4FFD1BB9941D8CB122 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0B0623CA441ADD7C85524B03 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Mirrie;
+			};
+			name = Debug;
+		};
+		2D321F7E41D9E495813DEE78 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = NO;
+				INFOPLIST_FILE = SupportingFiles/MirrieShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.share;
+				PRODUCT_NAME = MirrieShareExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		3EC9BE74758057ED11D1FF88 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = SupportingFiles/MirrieWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.widgets;
+				PRODUCT_NAME = MirrieWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4DFEEDA23622C5A9A02230E0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mirrie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Mirrie";
+			};
+			name = Debug;
+		};
+		5D0D23CEF4E9901FCFF33107 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_TESTABILITY = YES;
+				INFOPLIST_FILE = SupportingFiles/Mirrie/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app;
+				PRODUCT_NAME = Mirrie;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		70AEE18C9574301FF7DA1C97 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				ENABLE_TESTABILITY = YES;
+				INFOPLIST_FILE = SupportingFiles/Mirrie/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app;
+				PRODUCT_NAME = Mirrie;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		71117CC4E2D737BA2304C100 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = NO;
+				INFOPLIST_FILE = SupportingFiles/MirrieShareExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.share;
+				PRODUCT_NAME = MirrieShareExtension;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		72F5D7B241F3DE31594C538E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Mirrie;
+			};
+			name = Release;
+		};
+		A6A9BD8DEB690E6F7799C642 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = SupportingFiles/MirrieWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.widgets;
+				PRODUCT_NAME = MirrieWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B377A0B826514E39CDC147E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C7E1AFB6465C54EA22718BCF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.mirrie.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mirrie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Mirrie";
+			};
+			name = Release;
+		};
+		D071AEB68B9B0D7CF918865D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				"CODE_SIGN_IDENTITY[sdk=iphonesimulator*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2630B58EA53491D2D2E0C6BD /* Build configuration list for PBXProject "Mirrie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B377A0B826514E39CDC147E7 /* Debug */,
+				D071AEB68B9B0D7CF918865D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		42BB3EF8BA8F84EA6C898AC9 /* Build configuration list for PBXNativeTarget "Mirrie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70AEE18C9574301FF7DA1C97 /* Debug */,
+				5D0D23CEF4E9901FCFF33107 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7C602B275BBFBBBF1D717D8C /* Build configuration list for PBXNativeTarget "MirrieShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				71117CC4E2D737BA2304C100 /* Debug */,
+				2D321F7E41D9E495813DEE78 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8871094DF7333192F4A65C6F /* Build configuration list for PBXNativeTarget "MirrieWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3EC9BE74758057ED11D1FF88 /* Debug */,
+				A6A9BD8DEB690E6F7799C642 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9C5DD04C1C09C478AC2401FD /* Build configuration list for PBXNativeTarget "MirrieTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4DFEEDA23622C5A9A02230E0 /* Debug */,
+				C7E1AFB6465C54EA22718BCF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C0FD71C728FA5A33DE1F6192 /* Build configuration list for PBXNativeTarget "MirrieUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0B0623CA441ADD7C85524B03 /* Debug */,
+				72F5D7B241F3DE31594C538E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 052758B2C9E074E79A00C9E1 /* Project object */;
+}
