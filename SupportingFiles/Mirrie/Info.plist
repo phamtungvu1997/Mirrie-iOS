@@ -36,9 +36,40 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Mirrie uses the camera to scan your product shelf and labels so it can build your routine and catch ingredient clashes.</string>
+	<string>Mirrie uses the camera to scan your product shelf and labels so it can build your routine and spot cosmetic layering clashes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Mirrie reads photos you choose of product labels or routine screenshots to build your routine.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Mirrie saves your 9:16 Glow Receipt story card to your Photos library when you tap Save to Photos.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>camera.viewfinder</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Scan Shelf</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.mirrie.quickaction.scan</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>square.and.arrow.down</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Import TikTok Link</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.mirrie.quickaction.import</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>play.fill</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Start Next Routine</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>com.mirrie.quickaction.play</string>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

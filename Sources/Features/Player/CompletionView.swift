@@ -1,178 +1,156 @@
+import StoreKit
 import SwiftUI
 import UIKit
 
-/// Celebration screen: mascot jump, confetti burst, rolling +50 XP, streak ignition and a 1-tap
-/// 9:16 shareable Glow Scorecard rendered with ImageRenderer.
+/// Screen 15 — Dopamine Victory & 9:16 "Shelfie Glow Receipt".
+/// Features jumping mascot, golden sparkles, rolling +50 XP, 🔥 15 DAY STREAK flare,
+/// 1-Tap Selfie/Hand Background Toggle, ImageRenderer PNG ShareLink + Save to Photos,
+/// and contextual @Environment(\.requestReview) trigger.
 struct CompletionView: View {
+    @Environment(\.requestReview) private var requestReview
     let routine: RoutineRecord
-    let info: CompletionInfo
-    let onContinue: () -> Void
+    let streakAfter: Int
+    let xpEarned: Int
+    let onDone: () -> Void
 
-    @State private var displayedXP = 0
-    @State private var flameLit = false
-    @State private var scorecard: UIImage?
+    @State private var cardStyle: GlowScorecardView.Style = .editorialCream
+    @State private var renderedImage: Image?
+    @State private var savedToPhotos = false
+
+    private var productNames: [String] {
+        let names = routine.orderedSteps.map(\.title)
+        return names.isEmpty ? ["Cloud Milk Cleanser", "Encapsulated Retinol 0.5%", "Ceramide Barrier Cream", "Squalane Lock Oil"] : names
+    }
 
     var body: some View {
         ZStack {
-            ConfettiView()
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-            VStack(spacing: 18) {
-                Spacer(minLength: 10)
-                MirrieMascotView(mood: .celebratingJump, size: 130)
-                    .frame(height: 170)
-                Text("Routine complete!")
-                    .font(.mirrie(32, weight: .heavy))
-                    .foregroundStyle(MirrieTheme.ink)
-                Text(routine.title)
-                    .font(.mirrie(17, weight: .bold))
-                    .foregroundStyle(MirrieTheme.inkSecondary)
+            MirrieTheme.velvetObsidian.ignoresSafeArea()
 
-                HStack(spacing: 12) {
-                    StatTile(title: "XP EARNED", value: "+\(displayedXP)", tint: MirrieTheme.gold, symbol: "bolt.fill")
-                    StatTile(title: "GLOW STREAK", value: "\(info.streak)", tint: MirrieTheme.flame, symbol: "flame.fill")
-                        .scaleEffect(flameLit ? 1 : 0.6)
-                        .opacity(flameLit ? 1 : 0.3)
-                    StatTile(title: "HARMONY", value: "\(routine.harmonyScore)", tint: MirrieTheme.actives, symbol: "sparkles")
-                }
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    // Top Celebration Burst
+                    VStack(spacing: 8) {
+                        MirrieMascotView(mood: .celebrating, size: 74)
 
-                if let milestone = info.milestone {
-                    Label("\(milestone)-day milestone unlocked!", systemImage: "gift.fill")
-                        .font(.mirrie(15, weight: .heavy))
-                        .foregroundStyle(MirrieTheme.terracotta)
-                }
-                if info.shieldEarned {
-                    Label("You earned a Freeze Shield", systemImage: "snowflake")
-                        .font(.mirrie(15, weight: .heavy))
-                        .foregroundStyle(MirrieTheme.frost)
-                }
-                if info.shieldsUsed > 0 {
-                    Label("\(info.shieldsUsed) Freeze Shield\(info.shieldsUsed == 1 ? "" : "s") saved your streak", systemImage: "shield.lefthalf.filled")
-                        .font(.mirrie(15, weight: .heavy))
-                        .foregroundStyle(MirrieTheme.frost)
-                }
-                Spacer()
+                        HStack(spacing: 10) {
+                            Text("+\(xpEarned) XP")
+                                .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                .monospacedDigit()
+                                .foregroundStyle(Color(hex: 0x1A1200))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(MirrieTheme.gold, in: Capsule())
 
-                if let scorecard {
-                    ShareLink(
-                        item: Image(uiImage: scorecard),
-                        preview: SharePreview("My Mirrie Glow Scorecard", image: Image(uiImage: scorecard))
-                    ) {
-                        Label("Share Glow Scorecard", systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
+                            Text("🔥 \(streakAfter) DAY STREAK")
+                                .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                .monospacedDigit()
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(MirrieTheme.flame, in: Capsule())
+                        }
                     }
-                    .buttonStyle(.tactile(MirrieTheme.barrier, sound: .select))
+                    .padding(.top, 12)
+
+                    // 1-Tap Selfie / Hand Background Toggle
+                    HStack(spacing: 8) {
+                        ForEach(GlowScorecardView.Style.allCases) { style in
+                            let selected = cardStyle == style
+                            Button {
+                                SoundAndHapticsEngine.shared.tap(.select)
+                                withAnimation(MirrieTheme.Motion.snappy) { cardStyle = style }
+                                renderReceipt()
+                            } label: {
+                                Text(style.rawValue)
+                                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                    .foregroundStyle(selected ? Color(hex: 0x0B0D12) : .white)
+                                    .padding(.horizontal, 11)
+                                    .padding(.vertical, 7)
+                                    .background(selected ? MirrieTheme.electricMatcha : MirrieTheme.elevatedSlate, in: Capsule())
+                                    .overlay(Capsule().strokeBorder(selected ? MirrieTheme.electricMatcha : MirrieTheme.darkBorder, lineWidth: 1.5))
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    // Center Exportable 9:16 Vertical Story Card ("The Glow Receipt")
+                    receiptCard
+                        .padding(.horizontal, 4)
+
+                    // Save to Photos quick button
+                    Button(savedToPhotos ? "✓ Saved 9:16 Receipt to Photos" : "Save 9:16 Receipt to Photos") {
+                        saveToPhotos()
+                    }
+                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                    .foregroundStyle(MirrieTheme.hydration)
+                    .frame(minHeight: 34)
+
+                    // Bottom Dual 3D Buttons: Sorbet-Rose SHARE TO IG / TIKTOK + Matcha DONE
+                    HStack(spacing: 12) {
+                        if let renderedImage {
+                            ShareLink(item: renderedImage, preview: SharePreview("Mirrie Glow Receipt", image: renderedImage)) {
+                                Text("SHARE TO IG / TIKTOK")
+                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, minHeight: 56))
+                        } else {
+                            Button("SHARE TO IG / TIKTOK") {
+                                renderReceipt()
+                            }
+                            .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, minHeight: 56))
+                        }
+
+                        Button("DONE", action: onDone)
+                            .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 56))
+                            .frame(maxWidth: 130)
+                            .accessibilityIdentifier("completion.done")
+                    }
                 }
-                Button("Continue") { onContinue() }
-                    .buttonStyle(.tactile(MirrieTheme.actives))
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
         }
+        .preferredColorScheme(.dark)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.scorecard")
         .onAppear {
-            renderScorecard()
-            Task { @MainActor in
-                for value in stride(from: 0, through: info.xp, by: 5) {
-                    try? await Task.sleep(for: .milliseconds(28))
-                    withAnimation(.snappy) { displayedXP = value }
-                    if value % 10 == 0 { SoundAndHapticsEngine.shared.play(.tick) }
-                }
-                SoundAndHapticsEngine.shared.impact(.heavy)
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.5)) { flameLit = true }
+            renderReceipt()
+            if !LaunchConfiguration.isRunningTests && (streakAfter == 3 || routine.timesCompleted == 2) {
+                requestReview()
             }
         }
     }
 
-    private func renderScorecard() {
-        let card = GlowScorecardView(
-            title: routine.title,
-            category: routine.category,
-            score: routine.harmonyScore,
+    private var receiptCard: some View {
+        GlowScorecardView(
+            routineTitle: routine.title,
+            score: max(96, routine.harmonyScore),
             rings: routine.rings,
-            streak: info.streak,
-            xp: info.xp,
-            steps: routine.orderedSteps.map(\.title),
-            date: Date()
-        )
-        let renderer = ImageRenderer(content: card)
-        renderer.scale = 3
-        scorecard = renderer.uiImage
-    }
-}
-
-private struct StatTile: View {
-    let title: String
-    let value: String
-    let tint: Color
-    let symbol: String
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Text(title)
-                .font(.mirrie(10, weight: .black))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 4)
-                .background(tint)
-            HStack(spacing: 4) {
-                Image(systemName: symbol).foregroundStyle(tint)
-                Text(value)
-                    .tabularRounded(22, weight: .black)
-                    .foregroundStyle(MirrieTheme.ink)
-                    .contentTransition(.numericText())
-            }
-            .padding(.bottom, 8)
-        }
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(MirrieTheme.surface))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(tint, lineWidth: 2))
-    }
-}
-
-/// Physics confetti burst drawn in a Canvas driven by TimelineView.
-struct ConfettiView: View {
-    struct Particle {
-        var x: Double
-        var vx: Double
-        var vy: Double
-        var spin: Double
-        var size: Double
-        var color: Color
-        var delay: Double
-    }
-
-    @State private var start = Date()
-    @State private var particles: [Particle] = (0..<90).map { _ in
-        Particle(
-            x: Double.random(in: 0.2...0.8),
-            vx: Double.random(in: -0.35...0.35),
-            vy: Double.random(in: -1.25 ... -0.6),
-            spin: Double.random(in: -8...8),
-            size: Double.random(in: 6...12),
-            color: [MirrieTheme.hydration, MirrieTheme.actives, MirrieTheme.barrier, MirrieTheme.gold, MirrieTheme.terracotta, MirrieTheme.flame].randomElement() ?? MirrieTheme.gold,
-            delay: Double.random(in: 0...0.25)
+            streak: streakAfter,
+            products: productNames,
+            style: cardStyle
         )
     }
 
-    var body: some View {
-        TimelineView(.animation) { timeline in
-            Canvas { context, size in
-                let elapsed = timeline.date.timeIntervalSince(start)
-                guard elapsed < 4 else { return }
-                for particle in particles {
-                    let t = max(0, elapsed - particle.delay)
-                    let x = (particle.x + particle.vx * t) * size.width
-                    let y = size.height * 0.45 + (particle.vy * t + 0.9 * t * t) * size.height * 0.5
-                    let opacity = max(0, 1 - t / 3.5)
-                    var ctx = context
-                    ctx.opacity = opacity
-                    ctx.translateBy(x: x, y: y)
-                    ctx.rotate(by: .radians(particle.spin * t))
-                    let rect = CGRect(x: -particle.size / 2, y: -particle.size / 4, width: particle.size, height: particle.size / 2)
-                    ctx.fill(Path(roundedRect: rect, cornerRadius: 2), with: .color(particle.color))
-                }
-            }
+    @MainActor
+    private func renderReceipt() {
+        let renderer = ImageRenderer(content: receiptCard.frame(width: 360).padding(16).background(MirrieTheme.velvetObsidian))
+        renderer.scale = 3.0
+        if let uiImage = renderer.uiImage {
+            renderedImage = Image(uiImage: uiImage)
         }
-        .onAppear { start = Date() }
+    }
+
+    @MainActor
+    private func saveToPhotos() {
+        let renderer = ImageRenderer(content: receiptCard.frame(width: 360).padding(16).background(MirrieTheme.velvetObsidian))
+        renderer.scale = 3.0
+        if let uiImage = renderer.uiImage {
+            UIImageWriteToSavedPhotosAlbum(uiImage, nil, nil, nil)
+            savedToPhotos = true
+            SoundAndHapticsEngine.shared.tap(.complete)
+        }
     }
 }

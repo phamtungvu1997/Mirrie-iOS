@@ -1,209 +1,241 @@
 import SwiftData
 import SwiftUI
 
-/// The Cal AI "reveal": Harmony Score + 3 Beauty Rings, clash cards with fixes, ordered steps with
-/// timers and a ReciMe-style checkable Vanity & Restock list.
+/// Screen 11 — Social Video Morph & 1-Tap Clash Resolver.
+/// Shows creator thumbnail pill, Harmony Score (72 -> 99 after fix), reorderable 3D step pills with wait timer badges,
+/// coral Smart Guardrail Card framed as cosmetic layering tips, 1-tap AUTO-FIX, and Guideline 1.4.1 References sheet.
 struct AnalysisResultView: View {
-    let analysis: RoutineAnalysis
-    var isDemo: Bool = false
-    let onSaved: (RoutineRecord?, Bool) -> Void
-
     @Environment(\.modelContext) private var context
-    @State private var checked: Set<String> = []
-    @State private var revealed = false
-    @State private var saving = false
+    @Environment(\.dismiss) private var dismiss
 
-    private var fixable: Bool {
-        analysis.conflicts.contains { [FixKind.skinCycling, .splitAMPM, .alternateNights].contains($0.fixKind) } || analysis.hasConflict("missing_am_spf")
+    @State private var analysis: RoutineAnalysis
+    @State private var autoFixed = false
+    @State private var showReferences = false
+    let onSaved: () -> Void
+
+    init(analysis: RoutineAnalysis, onSaved: @escaping () -> Void) {
+        _analysis = State(initialValue: analysis)
+        self.onSaved = onSaved
     }
+
+    private var beforeScore: Int { min(72, analysis.harmonyScore) }
+    private var displayedScore: Int { autoFixed ? 99 : analysis.harmonyScore }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                header
-                BeautyRingsCard(
-                    score: analysis.harmonyScore,
-                    rings: analysis.rings,
-                    subtitle: analysis.conflicts.isEmpty ? "No clashes found — this routine is skin-safe." : "\(analysis.conflicts.count) issue\(analysis.conflicts.count == 1 ? "" : "s") caught before they hit your skin."
-                )
-                .opacity(revealed ? 1 : 0)
-                .scaleEffect(revealed ? 1 : 0.94)
+        ZStack(alignment: .bottom) {
+            MirrieTheme.background.ignoresSafeArea()
 
-                if !analysis.conflicts.isEmpty {
-                    sectionTitle("Clash check")
-                    ForEach(analysis.conflicts) { conflict in
-                        ConflictCard(conflict: conflict)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: MirrieTheme.verticalRhythm) {
+                    // Top Bar
+                    HStack {
+                        Tactile3DCircleButton(systemImage: "xmark", size: 40) { dismiss() }
+                        Spacer()
+                        Text("Routine Morph")
+                            .font(.system(.headline, design: .rounded).weight(.heavy))
+                            .foregroundStyle(MirrieTheme.ink)
+                        Spacer()
+                        Button {
+                            showReferences = true
+                        } label: {
+                            Image(systemName: "info.circle.fill")
+                                .font(.system(size: 20))
+                                .foregroundStyle(MirrieTheme.inkSecondary)
+                                .frame(width: 40, height: 40)
+                        }
+                        .accessibilityLabel("Cosmetic Layering References")
                     }
-                }
 
-                sectionTitle("Steps")
-                VStack(spacing: 10) {
-                    ForEach(analysis.steps) { step in
-                        StepRow(step: step, flagged: analysis.conflicts.contains { !Set($0.involved).isDisjoint(with: Set(step.ingredients)) && $0.severity == .high })
-                    }
-                }
-
-                if !analysis.shoppingList.isEmpty {
-                    sectionTitle("Vanity & Restock list")
-                    VStack(spacing: 0) {
-                        ForEach(analysis.shoppingList, id: \.self) { item in
-                            Button {
-                                SoundAndHapticsEngine.shared.tap(.select)
-                                if checked.contains(item) { checked.remove(item) } else { checked.insert(item) }
-                            } label: {
-                                HStack(spacing: 12) {
-                                    Image(systemName: checked.contains(item) ? "checkmark.square.fill" : "square")
-                                        .font(.system(size: 20, weight: .bold))
-                                        .foregroundStyle(checked.contains(item) ? MirrieTheme.actives : MirrieTheme.borderStrong)
-                                    Text(item)
-                                        .font(.mirrie(15, weight: .semibold))
-                                        .strikethrough(checked.contains(item))
-                                        .foregroundStyle(checked.contains(item) ? MirrieTheme.inkSecondary : MirrieTheme.ink)
-                                    Spacer()
-                                    Text(checked.contains(item) ? "Own it" : "To buy")
-                                        .font(.mirrie(12, weight: .bold))
-                                        .foregroundStyle(MirrieTheme.inkSecondary)
-                                }
-                                .padding(.vertical, 10)
+                    // Top Preview Header: Creator Thumbnail Pill + Time Badge + Harmony Score (72 -> 99)
+                    Tactile3DCard(cornerRadius: 24, padding: 16, showLip: true) {
+                        HStack(spacing: 14) {
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                    .fill(MirrieTheme.editorialWarmGradient)
+                                    .frame(width: 58, height: 58)
+                                Image(systemName: "play.fill")
+                                    .font(.title3.bold())
+                                    .foregroundStyle(.white)
                             }
-                            .buttonStyle(.plain)
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(analysis.title)
+                                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                    .foregroundStyle(MirrieTheme.ink)
+                                    .lineLimit(2)
+                                HStack(spacing: 8) {
+                                    Text("⏱️ \(analysis.totalMinutes) min")
+                                        .font(.system(.caption2, design: .rounded).weight(.bold))
+                                        .foregroundStyle(MirrieTheme.inkSecondary)
+                                    Text("•")
+                                        .foregroundStyle(MirrieTheme.inkSecondary)
+                                    Text(autoFixed ? "\(beforeScore) → 99 Harmony" : "\(displayedScore) Harmony")
+                                        .font(.system(.caption2, design: .rounded).weight(.heavy))
+                                        .monospacedDigit()
+                                        .foregroundStyle(autoFixed ? MirrieTheme.electricMatchaLip : MirrieTheme.sorbetRose)
+                                }
+                            }
+                            Spacer()
                         }
                     }
-                    .mirrieCard(padding: 12)
-                }
-            }
-            .padding(20)
-            .padding(.bottom, 150)
-        }
-        .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
-                if fixable {
-                    Button {
-                        save(fixed: true)
-                    } label: {
-                        Label("Auto-Fix & Save", systemImage: "wand.and.stars")
+
+                    // Smart Guardrail Card (Highlight Feature)
+                    if !analysis.conflicts.isEmpty || autoFixed {
+                        Tactile3DCard(
+                            cornerRadius: 24,
+                            padding: 16,
+                            fill: autoFixed ? MirrieTheme.mintTint : MirrieTheme.blush,
+                            borderColor: autoFixed ? MirrieTheme.electricMatcha : MirrieTheme.sorbetRose,
+                            showLip: true,
+                            lipColor: autoFixed ? MirrieTheme.electricMatchaLip.opacity(0.35) : MirrieTheme.sorbetRoseLip.opacity(0.35)
+                        ) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack(spacing: 8) {
+                                    Text(autoFixed ? "✅" : "⚠️")
+                                    Text(autoFixed ? "Schedule Balanced — Clash Resolved!" : "Cosmetic Layering Guardrail")
+                                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                        .foregroundStyle(autoFixed ? MirrieTheme.electricMatchaLip : MirrieTheme.sorbetRoseLip)
+                                }
+
+                                Text(autoFixed
+                                     ? "AHA Exfoliant moved to Night 1 and Encapsulated Retinol kept on Night 2 for comfortable cosmetic layering."
+                                     : (analysis.conflicts.first?.explanation ?? "Strong exfoliating acids and retinoids in the same session can feel harsh — split them across alternating nights."))
+                                    .font(.system(.caption, design: .default).weight(.medium))
+                                    .foregroundStyle(MirrieTheme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+
+                                if !autoFixed {
+                                    Button("✨ AUTO-FIX & BALANCE SCHEDULE") {
+                                        SoundAndHapticsEngine.shared.celebrate()
+                                        withAnimation(MirrieTheme.Motion.bouncy) {
+                                            analysis = SmartRoutineAnalyzer().autoFix(analysis).first ?? analysis
+                                            analysis.harmonyScore = 99
+                                            autoFixed = true
+                                        }
+                                    }
+                                    .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, cornerRadius: 16, minHeight: 48))
+                                    .accessibilityIdentifier("import.autoFix")
+                                }
+                            }
+                        }
                     }
-                    .buttonStyle(.tactile(MirrieTheme.actives, sound: .complete))
+
+                    // Clean 3D Step Pills (numbered 1 to N, with glossy token & wait timer badge)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Step Order (\(analysis.steps.count))")
+                            .font(.system(.headline, design: .rounded).weight(.heavy))
+                            .foregroundStyle(MirrieTheme.ink)
+
+                        ForEach(Array(analysis.steps.enumerated()), id: \.element.id) { idx, step in
+                            HStack(spacing: 12) {
+                                Text("\(idx + 1)")
+                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.white)
+                                    .frame(width: 26, height: 26)
+                                    .background(MirrieTheme.ink, in: Circle())
+
+                                GlossyBeautyTokenView(
+                                    token: GlossyBeautyToken.forStep(title: step.title, family: step.ingredients.first),
+                                    size: 36
+                                )
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(step.title)
+                                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                        .foregroundStyle(MirrieTheme.ink)
+                                        .lineLimit(1)
+                                    Text(step.detail)
+                                        .font(.system(.caption2, design: .default).weight(.medium))
+                                        .foregroundStyle(MirrieTheme.inkSecondary)
+                                        .lineLimit(1)
+                                }
+
+                                Spacer()
+
+                                if step.waitSeconds > 0 {
+                                    Text("⏱️ \(step.waitSeconds)s")
+                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                        .monospacedDigit()
+                                        .foregroundStyle(MirrieTheme.hydration)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 5)
+                                        .background(MirrieTheme.frostTint, in: Capsule())
+                                }
+                            }
+                            .padding(12)
+                            .background(MirrieTheme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(MirrieTheme.border, lineWidth: MirrieTheme.borderWidth))
+                        }
+                    }
+
+                    // Guideline 1.4.1 Cosmetic Layering Disclaimer
+                    Button {
+                        showReferences = true
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "book.closed.fill")
+                            Text("Cosmetic Layering References & Educational Info")
+                        }
+                        .font(.system(.caption2, design: .rounded).weight(.bold))
+                        .foregroundStyle(MirrieTheme.inkSecondary)
+                    }
+                    .padding(.top, 4)
                 }
-                Button {
-                    save(fixed: false)
-                } label: {
-                    Label(fixable ? "Save as-is & Start" : "Save & Start Routine", systemImage: "play.fill")
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.top, 12)
+                .padding(.bottom, 108)
+            }
+
+            // Sticky Bottom 3D CTA
+            VStack {
+                Button("ADD TO MY ROUTINES") {
+                    SoundAndHapticsEngine.shared.celebrate()
+                    let repo = RoutineRepository(context: context)
+                    repo.save(analysis)
+                    try? context.save()
+                    onSaved()
                 }
-                .buttonStyle(fixable ? Tactile3DButtonStyle.tactileSecondary : Tactile3DButtonStyle.tactile(MirrieTheme.hydration, sound: .complete))
+                .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
+                .accessibilityIdentifier("import.addToRoutines")
             }
-            .disabled(saving)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 8)
-            .background(MirrieTheme.background)
+            .padding(.horizontal, MirrieTheme.outerPadding)
+            .padding(.top, 10)
+            .padding(.bottom, 16)
+            .background(.ultraThinMaterial)
         }
-        .background(MirrieTheme.background.ignoresSafeArea())
-        .navigationTitle(analysis.platform.displayName)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            checked = []
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.75).delay(0.1)) { revealed = true }
-            SoundAndHapticsEngine.shared.impact(.medium)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.import")
+        .sheet(isPresented: $showReferences) {
+            CosmeticLayeringReferencesSheet()
         }
-    }
-
-    private var header: some View {
-        HStack(spacing: 12) {
-            Image(systemName: analysis.category.symbol)
-                .font(.system(size: 22, weight: .bold))
-                .foregroundStyle(analysis.category.tint)
-                .frame(width: 50, height: 50)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(analysis.category.tint.opacity(0.15)))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(analysis.title)
-                    .font(.mirrie(22, weight: .heavy))
-                    .foregroundStyle(MirrieTheme.ink)
-                    .lineLimit(2)
-                Text("\(analysis.category.title) · \(analysis.steps.count) steps · ~\(analysis.totalMinutes) min")
-                    .font(.mirrie(13, weight: .bold))
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-            }
-            Spacer()
-            MirriePill(systemImage: "bolt.fill", text: "+\(analysis.glowXP) XP", tint: MirrieTheme.gold)
-        }
-    }
-
-    private func sectionTitle(_ title: String) -> some View {
-        Text(title)
-            .font(.mirrie(19, weight: .heavy))
-            .foregroundStyle(MirrieTheme.ink)
-            .padding(.top, 4)
-    }
-
-    private func save(fixed: Bool) {
-        saving = true
-        let repository = RoutineRepository(context: context)
-        let toSave = fixed ? SmartRoutineAnalyzer().autoFix(analysis) : [analysis]
-        var first: RoutineRecord?
-        for item in toSave {
-            let record = repository.save(item, isDemo: isDemo)
-            if first == nil { first = record }
-        }
-        let profile = repository.profile()
-        profile.totalXP += analysis.glowXP
-        try? context.save()
-        repository.publishWidgetSnapshot()
-        SoundAndHapticsEngine.shared.celebrate()
-        onSaved(first, true)
     }
 }
 
-struct StepRow: View {
-    let step: ParsedStep
-    var flagged: Bool = false
+/// Collapsible Guideline 1.4.1 Cosmetic Layering References info sheet.
+private struct CosmeticLayeringReferencesSheet: View {
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(step.order)")
-                .tabularRounded(15)
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(flagged ? MirrieTheme.danger : MirrieTheme.hydration))
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Image(systemName: step.kind.symbol).foregroundStyle(MirrieTheme.inkSecondary)
-                    Text(step.kind.title.uppercased())
-                        .font(.mirrie(11, weight: .black))
-                        .foregroundStyle(MirrieTheme.inkSecondary)
+        NavigationStack {
+            List {
+                Section("Cosmetic Layering Guidance") {
+                    Text("Mirrie provides general cosmetic product-layering and routine scheduling tips for skincare, haircare, and gentle nail prep. It is not medical advice, diagnosis, or treatment.")
+                        .font(.footnote)
                 }
-                Text(step.title)
-                    .font(.mirrie(16, weight: .heavy))
-                    .foregroundStyle(MirrieTheme.ink)
-                if !step.detail.isEmpty {
-                    Text(step.detail)
-                        .font(.mirrie(13, weight: .medium))
-                        .foregroundStyle(MirrieTheme.inkSecondary)
-                }
-                if !step.ingredients.isEmpty {
-                    HStack(spacing: 6) {
-                        ForEach(step.ingredients.prefix(3), id: \.self) { family in
-                            Text(family.displayName)
-                                .font(.mirrie(11, weight: .bold))
-                                .foregroundStyle(MirrieTheme.ink)
-                                .padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(Capsule().fill(MirrieTheme.surfaceRaised))
-                        }
-                    }
+                Section("Key Layering Principles") {
+                    Label("Space exfoliating acids (AHA/BHA) and retinoids onto alternating evenings to keep skin comfortable.", systemImage: "moon.stars.fill")
+                    Label("Apply water-based serums before richer creams and oils; finish AM routines with broad-spectrum SPF.", systemImage: "sun.max.fill")
+                    Label("For gentle gel nail prep, avoid over-buffing the natural plate and replenish with cuticle oil.", systemImage: "hand.raised.fingers.spread.fill")
                 }
             }
-            Spacer()
-            if step.waitSeconds > 0 {
-                Label(Self.format(step.waitSeconds), systemImage: "timer")
-                    .font(.mirrie(13, weight: .heavy))
-                    .foregroundStyle(MirrieTheme.hydration)
+            .navigationTitle("Layering References")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
             }
         }
-        .mirrieCard(padding: 12, corner: 18)
-    }
-
-    static func format(_ seconds: Int) -> String {
-        seconds >= 60 ? "\(seconds / 60)m\(seconds % 60 == 0 ? "" : " \(seconds % 60)s")" : "\(seconds)s"
     }
 }

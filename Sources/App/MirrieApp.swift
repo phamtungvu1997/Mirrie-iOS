@@ -1,6 +1,61 @@
 import SwiftData
 import SwiftUI
 
+enum UIVerifyScreen: String {
+    case onboarding
+    case clash
+    case paywall
+    case dashboard
+    case launcher
+    case scanner
+    case importFlow
+    case player
+    case timer
+    case scorecard
+    case vanity
+    case streak
+    case touchpoints
+}
+
+enum LaunchConfiguration {
+    static var arguments: [String] { ProcessInfo.processInfo.arguments }
+
+    static var isRunningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil || uiVerifyScreen != nil
+    }
+
+    static var uiVerifyScreen: UIVerifyScreen? {
+        if arguments.contains("--ui-verify-onboarding") { return .onboarding }
+        if arguments.contains("--ui-verify-clash") { return .clash }
+        if arguments.contains("--ui-verify-paywall") { return .paywall }
+        if arguments.contains("--ui-verify-dashboard") || arguments.contains("--ui-verify-today") { return .dashboard }
+        if arguments.contains("--ui-verify-launcher") { return .launcher }
+        if arguments.contains("--ui-verify-scanner") { return .scanner }
+        if arguments.contains("--ui-verify-import") { return .importFlow }
+        if arguments.contains("--ui-verify-player") || arguments.contains("--ui-verify-dark-player") { return .player }
+        if arguments.contains("--ui-verify-timer") { return .timer }
+        if arguments.contains("--ui-verify-scorecard") || arguments.contains("--ui-verify-glow-receipt") { return .scorecard }
+        if arguments.contains("--ui-verify-vanity") { return .vanity }
+        if arguments.contains("--ui-verify-streak") { return .streak }
+        if arguments.contains("--ui-verify-touchpoints") { return .touchpoints }
+        return nil
+    }
+
+    static var isUIVerifyDashboard: Bool {
+        guard let screen = uiVerifyScreen else { return false }
+        switch screen {
+        case .dashboard, .launcher, .scanner, .importFlow, .player, .timer, .scorecard, .vanity, .streak, .touchpoints:
+            return true
+        case .onboarding, .clash, .paywall:
+            return false
+        }
+    }
+
+    static var usesInMemoryStore: Bool {
+        isRunningTests || arguments.contains("--in-memory")
+    }
+}
+
 @main
 struct MirrieApp: App {
     @State private var router: AppRouter
@@ -15,14 +70,25 @@ struct MirrieApp: App {
             DemoRoutines.seedDashboard(in: container.mainContext)
         }
         switch LaunchConfiguration.uiVerifyScreen {
+        case .launcher:
+            initialRouter.isMagicLauncherPresented = true
         case .scanner:
             initialRouter.isScannerPresented = true
+        case .importFlow:
+            initialRouter.importPrefill = DemoRoutines.ahaDemoCaption
+            initialRouter.isImporterPresented = true
         case .player:
             initialRouter.playNextRequested = true
+        case .timer:
+            initialRouter.playTimerPreviewRequested = true
         case .scorecard:
             initialRouter.isScorecardPreviewPresented = true
         case .vanity:
             initialRouter.selectedTab = .vanity
+        case .streak:
+            initialRouter.isStreakVaultPresented = true
+        case .touchpoints:
+            initialRouter.isTouchpointsPresented = true
         default:
             break
         }
@@ -35,7 +101,7 @@ struct MirrieApp: App {
                 .environment(router)
                 .environment(store)
                 .environment(growth)
-                .tint(MirrieTheme.terracotta)
+                .tint(MirrieTheme.electricMatcha)
                 .onOpenURL { url in
                     router.handle(url: url)
                 }
@@ -44,17 +110,21 @@ struct MirrieApp: App {
     }
 }
 
-/// App-wide navigation state, deep links (mirrie://import, mirrie://play-next), hard-paywall gating, and pending imports.
+/// App-wide navigation state, deep links (mirrie://import, mirrie://play-next, mirrie://scan), and V2 overlays.
 @MainActor
 @Observable
 final class AppRouter {
     var importPrefill: String?
+    var isMagicLauncherPresented = false
     var isImporterPresented = false
     var isScannerPresented = false
     var isDemoPickerPresented = false
     var isPaywallPresented = false
     var isScorecardPreviewPresented = false
+    var isStreakVaultPresented = false
+    var isTouchpointsPresented = false
     var playNextRequested = false
+    var playTimerPreviewRequested = false
     var selectedTab: MainTab = .today
 
     enum MainTab: Hashable { case today, vanity }
@@ -85,16 +155,14 @@ final class AppRouter {
     func openImporter(prefill: String?) {
         selectedTab = .today
         importPrefill = prefill
+        isMagicLauncherPresented = false
         isImporterPresented = true
     }
 
-    /// Disciplined hard-paywall gating (Jake Castillo playbook): after the 1 free onboarding Aha! scan,
-    /// non-Pro users see the paywall before launching additional shelf scans.
-    func requestScanner(isPro: Bool, growth: GrowthFunnelTracker) {
-        if growth.consumeScanAllowanceIfNeeded(isPro: isPro) {
-            isScannerPresented = true
-        } else {
-            isPaywallPresented = true
+    func consumePendingShareImports() {
+        if let latest = SharedAppGroupStore.pendingImports().last {
+            SharedAppGroupStore.removePending(id: latest.id)
+            openImporter(prefill: latest.importText)
         }
     }
 }

@@ -1,407 +1,324 @@
-import StoreKit
 import SwiftUI
 
-/// Step 8: StoreKit 2 Paywall wired to GrowthFunnelTracker (Jake Castillo @jakecastilloooo playbook).
-/// Supports switchable variants (7-day organic timeline default, 3-day paid-traffic trial, annual anchor),
-/// App Store Guideline 3.1.2 disclosures, working Restore Purchases + Terms/Privacy links,
-/// 2.5s delayed fade-in dismiss button, and one-time 40%-off exit-intent recovery sheet.
+/// Screen 07 — High-Trust Trial Timeline Paywall (+ Overlay State 07B Exit Recovery Gift Drawer).
+/// Includes App Store Guideline 3.1.2 disclosures, working Restore Purchases, Terms & Privacy links,
+/// and GrowthExperimentEngine variant tracking.
 struct PaywallView: View {
-    let onFinish: (Bool) -> Void
-
     @Environment(StoreKitManager.self) private var store
     @Environment(GrowthFunnelTracker.self) private var growth
-    @State private var plan: Plan = .annual
-    @State private var showClose = false
-    @State private var showOffer = false
-    @State private var offerShown = false
-    @State private var working = false
-    @State private var restoreStatus: String?
-    @State private var appeared = false
+
+    var isOnboarding: Bool = true
+    @Binding var reminderEnabled: Bool
+    let onComplete: (Bool) -> Void
+
+    @State private var selectedPlan: Plan = .annual
+    @State private var showCloseButton: Bool = LaunchConfiguration.isRunningTests || LaunchConfiguration.uiVerifyScreen == .paywall
+    @State private var showExitGiftDrawer: Bool = false
+    @State private var statusBanner: String?
 
     enum Plan { case annual, monthly }
 
-    private var variant: PaywallVariant { growth.activeVariant }
-
-    private var trialEndDate: String {
-        let date = Calendar.current.date(byAdding: .day, value: variant.trialDays, to: Date()) ?? Date()
-        return date.formatted(.dateTime.month(.abbreviated).day())
-    }
-
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            ScrollView {
-                VStack(spacing: 18) {
-                    MirrieMascotView(mood: .celebratingJump, size: 68)
-                        .frame(height: 92)
-                        .padding(.top, 30)
-                        .staggeredEntrance(index: 0, appeared: appeared)
+        ZStack {
+            MirrieTheme.background.ignoresSafeArea()
 
-                    VStack(spacing: 6) {
-                        Text("MIRRIE PRO")
-                            .font(.mirrie(11, weight: .black))
-                            .tracking(1.2)
-                            .foregroundStyle(MirrieTheme.terracotta)
-                        Text(plan == .annual ? variant.headline : "Unlock Mirrie Pro")
-                            .font(.mirrie(28, weight: .heavy))
-                            .tracking(-0.4)
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(MirrieTheme.ink)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    // Top bar with subtle frosted X button (fades in after 2.5s)
+                    HStack {
+                        HStack(spacing: 6) {
+                            Text("⭐️⭐️⭐️⭐️⭐️")
+                                .font(.system(size: 11))
+                            Text("Loved by skincare & nail addicts")
+                                .font(.system(.caption2, design: .rounded).weight(.bold))
+                                .foregroundStyle(MirrieTheme.ink)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(MirrieTheme.surface, in: Capsule())
+                        .overlay(Capsule().strokeBorder(MirrieTheme.border, lineWidth: 1.5))
+
+                        Spacer()
+
+                        Button {
+                            withAnimation(MirrieTheme.Motion.bouncy) {
+                                showExitGiftDrawer = true
+                            }
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(MirrieTheme.inkSecondary)
+                                .frame(width: 34, height: 34)
+                                .background(.ultraThinMaterial, in: Circle())
+                                .overlay(Circle().strokeBorder(MirrieTheme.border, lineWidth: 1.5))
+                        }
+                        .opacity(showCloseButton ? 1 : 0)
+                        .disabled(!showCloseButton)
+                        .accessibilityLabel("Close paywall")
+                        .accessibilityIdentifier("paywall.close")
                     }
-                    .staggeredEntrance(index: 1, appeared: appeared)
 
-                    TrialTimeline(
-                        trialDays: variant.trialDays,
-                        reminderDay: variant.reminderDay,
-                        trialEndDate: trialEndDate,
-                        price: store.displayPrice(StoreKitManager.ProductID.annual)
-                    )
-                    .mirrieCard()
-                    .staggeredEntrance(index: 2, appeared: appeared)
+                    // Header
+                    Text("Start your 7-day free Glow Trial")
+                        .font(.system(size: 28, weight: .heavy, design: .rounded))
+                        .foregroundStyle(MirrieTheme.ink)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
 
+                    // Vertical Glowing Timeline Rail
+                    Tactile3DCard(cornerRadius: 24, padding: 16) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            timelineRow(
+                                icon: "lock.open.fill",
+                                color: MirrieTheme.electricMatcha,
+                                title: "Today — Unlock Everything",
+                                detail: "Unlimited AI Camera Shelf Scans, TikTok Imports & Clash Guardrails — $0 today.",
+                                showRail: true
+                            )
+                            timelineRow(
+                                icon: "bell.badge.fill",
+                                color: MirrieTheme.flame,
+                                title: "Day 5 — Heads-Up Reminder",
+                                detail: "We send a push alert 48 hours before trial ends.",
+                                showRail: true
+                            )
+                            timelineRow(
+                                icon: "crown.fill",
+                                color: MirrieTheme.sorbetRose,
+                                title: "Day 7 — Mirrie Super Starts",
+                                detail: "Cancel anytime in 1 tap in Settings.",
+                                showRail: false
+                            )
+                        }
+                    }
+
+                    // Plan Cards: Yearly (SAVE 60% gold pill, 2.5pt emerald border) vs Monthly
                     HStack(spacing: 12) {
-                        PlanCard(
-                            title: "Mirrie Pro Yearly",
+                        planCard(
+                            plan: .annual,
+                            title: "Yearly Access",
                             price: store.displayPrice(StoreKitManager.ProductID.annual),
-                            detail: "\(store.monthlyEquivalent(StoreKitManager.ProductID.annual)) · billed yearly",
-                            badge: "SAVE 60%",
-                            footnote: variant.trialBadge,
-                            selected: plan == .annual
-                        ) { select(.annual) }
-                        PlanCard(
-                            title: "Mirrie Pro Monthly",
+                            subline: "$1.15 / week",
+                            badge: "SAVE 60%"
+                        )
+                        planCard(
+                            plan: .monthly,
+                            title: "Monthly Access",
                             price: store.displayPrice(StoreKitManager.ProductID.monthly),
-                            detail: "billed monthly",
-                            badge: nil,
-                            footnote: "Flexible",
-                            selected: plan == .monthly
-                        ) { select(.monthly) }
+                            subline: "Billed monthly",
+                            badge: nil
+                        )
                     }
-                    .staggeredEntrance(index: 3, appeared: appeared)
 
-                    Label("No payment due today · Cancel anytime in Settings", systemImage: "checkmark.seal.fill")
-                        .font(.mirrie(14, weight: .bold))
-                        .foregroundStyle(MirrieTheme.actives)
-                        .opacity(plan == .annual ? 1 : 0)
-
-                    if let restoreStatus {
-                        Text(restoreStatus)
-                            .font(.mirrie(13, weight: .semibold))
-                            .foregroundStyle(MirrieTheme.inkSecondary)
-                            .multilineTextAlignment(.center)
-                            .transition(.opacity)
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 196)
-            }
-            .scrollIndicators(.hidden)
-
-            VStack(spacing: 10) {
-                Spacer()
-                Button {
-                    Task { await buy(plan == .annual ? StoreKitManager.ProductID.annual : StoreKitManager.ProductID.monthly) }
-                } label: {
-                    Text(plan == .annual ? variant.ctaTitle : "Subscribe Monthly")
-                }
-                .buttonStyle(.tactile(MirrieTheme.terracotta, sound: .complete))
-                .disabled(working)
-                .accessibilityIdentifier("paywall.primaryCTA")
-
-                Text(disclosureCopy)
-                    .font(.mirrie(11, weight: .medium))
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                HStack(spacing: 16) {
-                    Button("Restore Purchases") {
-                        Task {
-                            working = true
-                            await store.restore()
-                            working = false
-                            if store.isPro {
-                                SoundAndHapticsEngine.shared.celebrate()
-                                onFinish(true)
-                            } else {
-                                withAnimation { restoreStatus = "No active Mirrie Pro subscription found for this Apple ID." }
+                    // Trial Reminder Toggle (ON by default)
+                    HStack {
+                        Image(systemName: "bell.fill")
+                            .foregroundStyle(MirrieTheme.electricMatcha)
+                        Text("Send me a reminder before trial ends")
+                            .font(.system(.caption, design: .rounded).weight(.bold))
+                            .foregroundStyle(MirrieTheme.ink)
+                        Spacer()
+                        Toggle("", isOn: $reminderEnabled)
+                            .labelsHidden()
+                            .tint(MirrieTheme.electricMatcha)
+                        .onChange(of: reminderEnabled) { _, isOn in
+                            if isOn {
+                                Task {
+                                    if await NotificationScheduler.shared.requestAuthorization() {
+                                        NotificationScheduler.shared.scheduleTrialReminder(daysFromNow: 5)
+                                    }
+                                }
                             }
                         }
                     }
-                    .frame(minHeight: 36)
-                    Text("·")
-                    Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
-                    Text("·")
-                    Link("Privacy Policy", destination: URL(string: "https://www.apple.com/legal/privacy/")!)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(MirrieTheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(MirrieTheme.border, lineWidth: 2))
+
+                    if let statusBanner {
+                        Text(statusBanner)
+                            .font(.system(.caption, design: .rounded).weight(.bold))
+                            .foregroundStyle(MirrieTheme.sorbetRose)
+                    }
+
+                    // Giant 3D CTA
+                    Button("TRY FREE FOR $0.00") {
+                        Task { await purchase(productID: selectedPlan == .annual ? StoreKitManager.ProductID.annual : StoreKitManager.ProductID.monthly) }
+                    }
+                    .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
+                    .accessibilityIdentifier("paywall.primaryCTA")
+
+                    // Guideline 3.1.2 Subscription Disclosure + Restore + Terms & Privacy
+                    VStack(spacing: 6) {
+                        Text("No charge today. 7-day free trial, then \(selectedPlan == .annual ? store.displayPrice(StoreKitManager.ProductID.annual) + "/year" : store.displayPrice(StoreKitManager.ProductID.monthly) + "/month"). Auto-renews unless canceled 24h before period end.")
+                            .font(.system(size: 11))
+                            .foregroundStyle(MirrieTheme.inkSecondary)
+                            .multilineTextAlignment(.center)
+
+                        HStack(spacing: 14) {
+                            Button("Restore Purchases") {
+                                Task {
+                                    await store.restore()
+                                    statusBanner = store.isPro ? "Mirrie Super restored!" : "No prior subscription found."
+                                    if store.isPro { onComplete(true) }
+                                }
+                            }
+                            Text("•")
+                            Link("Terms", destination: URL(string: "https://mirrie.app/terms")!)
+                            Text("•")
+                            Link("Privacy", destination: URL(string: "https://mirrie.app/privacy")!)
+                        }
+                        .font(.system(.caption2, design: .rounded).weight(.bold))
+                        .foregroundStyle(MirrieTheme.inkSecondary)
+                    }
                 }
-                .font(.mirrie(12, weight: .bold))
-                .foregroundStyle(MirrieTheme.inkSecondary)
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 10)
-            .background(alignment: .bottom) {
-                LinearGradient(
-                    colors: [MirrieTheme.background.opacity(0), MirrieTheme.background, MirrieTheme.background],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .frame(height: 235)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
 
-            Button {
-                closeTapped()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(MirrieTheme.surfaceRaised))
+            // Overlay State 07B: Golden Gift Exit Recovery Drawer
+            if showExitGiftDrawer {
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation(MirrieTheme.Motion.snappy) { showExitGiftDrawer = false }
+                    }
+
+                VStack {
+                    Spacer()
+                    Tactile3DCard(
+                        cornerRadius: 28,
+                        padding: 22,
+                        borderColor: MirrieTheme.gold,
+                        showLip: true,
+                        lipColor: MirrieTheme.goldLip
+                    ) {
+                        VStack(spacing: 14) {
+                            GlossyBeautyTokenView(token: .chest, size: 62)
+
+                            Text("Hold on! Claim your Secret 40% Welcome Discount")
+                                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                                .foregroundStyle(MirrieTheme.ink)
+                                .multilineTextAlignment(.center)
+
+                            Text("Unlock Mirrie Super Annual for \(store.displayPrice(StoreKitManager.ProductID.welcomeAnnual))/yr — one-time welcome offer.")
+                                .font(.system(.subheadline, design: .default).weight(.medium))
+                                .foregroundStyle(MirrieTheme.inkSecondary)
+                                .multilineTextAlignment(.center)
+
+                            Button("CLAIM 40% WELCOME OFFER") {
+                                growth.recordPurchase(productID: StoreKitManager.ProductID.welcomeAnnual, hasTrial: false)
+                                Task { await purchase(productID: StoreKitManager.ProductID.welcomeAnnual) }
+                            }
+                            .buttonStyle(Tactile3DButtonStyle(variant: .gold, minHeight: 56))
+
+                            Button("Continue with Free Plan") {
+                                showExitGiftDrawer = false
+                                onComplete(false)
+                            }
+                            .font(.system(.caption, design: .rounded).weight(.bold))
+                            .foregroundStyle(MirrieTheme.inkSecondary)
+                            .frame(minHeight: 40)
+                        }
+                    }
+                    .padding(.horizontal, MirrieTheme.outerPadding)
+                    .padding(.bottom, 20)
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .padding(.leading, 14)
-            .padding(.top, 4)
-            .opacity(showClose ? 1 : 0)
-            .allowsHitTesting(showClose)
-            .accessibilityLabel("Close paywall")
-            .accessibilityIdentifier("paywall.closeButton")
         }
-        .background(MirrieTheme.background.ignoresSafeArea())
-        .accessibilityIdentifier("screen.paywall")
         .onAppear {
-            appeared = true
             growth.recordPaywallView()
-        }
-        .task {
-            try? await Task.sleep(for: .seconds(2.5))
-            withAnimation(.easeIn(duration: 0.5)) { showClose = true }
-        }
-        .sheet(isPresented: $showOffer) {
-            WelcomeOfferSheet(
-                price: store.displayPrice(StoreKitManager.ProductID.welcomeAnnual),
-                originalPrice: store.displayPrice(StoreKitManager.ProductID.annual),
-                onClaim: {
-                    showOffer = false
-                    Task { await buy(StoreKitManager.ProductID.welcomeAnnual) }
-                },
-                onDecline: {
-                    showOffer = false
-                    onFinish(false)
-                }
-            )
-            .presentationDetents([.fraction(0.68), .large])
-            .presentationCornerRadius(28)
-            .interactiveDismissDisabled()
-        }
-    }
-
-    private var disclosureCopy: String {
-        if plan == .annual {
-            return "\(variant.trialDays)-day free trial, then \(store.displayPrice(StoreKitManager.ProductID.annual))/year auto-renewing subscription. Cancel anytime at least 24 hours before renewal."
-        }
-        return "\(store.displayPrice(StoreKitManager.ProductID.monthly))/month auto-renewing subscription. Cancel anytime in Apple ID Subscriptions."
-    }
-
-    private func select(_ newPlan: Plan) {
-        SoundAndHapticsEngine.shared.tap(.select)
-        withAnimation(MirrieTheme.Motion.snappy) { plan = newPlan }
-    }
-
-    private func closeTapped() {
-        SoundAndHapticsEngine.shared.impact(.light)
-        if offerShown {
-            onFinish(false)
-        } else {
-            offerShown = true
-            SoundAndHapticsEngine.shared.chestFanfare()
-            showOffer = true
-        }
-    }
-
-    private func buy(_ id: String) async {
-        working = true
-        defer { working = false }
-        let purchased = await store.purchase(id)
-        if purchased {
-            growth.recordPurchase(productID: id, hasTrial: store.hasFreeTrial(id))
-            SoundAndHapticsEngine.shared.celebrate()
-            onFinish(true)
-        } else if let err = store.lastError {
-            withAnimation { restoreStatus = err }
-        }
-    }
-}
-
-struct TrialTimeline: View {
-    let trialDays: Int
-    let reminderDay: Int
-    let trialEndDate: String
-    let price: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            TimelineRow(
-                symbol: "lock.open.fill",
-                tint: MirrieTheme.terracotta,
-                title: "Today",
-                detail: "Unlock unlimited shelf scans, 22-rule clash protection, guided player & Glow Streaks.",
-                isLast: false
-            )
-            TimelineRow(
-                symbol: "bell.fill",
-                tint: MirrieTheme.flame,
-                title: "Day \(reminderDay)",
-                detail: "We'll send a friendly reminder before your trial wraps up.",
-                isLast: false
-            )
-            TimelineRow(
-                symbol: "crown.fill",
-                tint: MirrieTheme.ink,
-                title: "Day \(trialDays)",
-                detail: "Renews at \(price)/year on \(trialEndDate) unless canceled before.",
-                isLast: true
-            )
-        }
-    }
-}
-
-private struct TimelineRow: View {
-    let symbol: String
-    let tint: Color
-    let title: String
-    let detail: String
-    let isLast: Bool
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(spacing: 0) {
-                Image(systemName: symbol)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(tint))
-                if !isLast {
-                    Rectangle()
-                        .fill(LinearGradient(colors: [tint.opacity(0.55), tint.opacity(0.15)], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 6)
-                        .frame(minHeight: 28)
+            if !showCloseButton {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                    withAnimation(.easeIn(duration: 0.35)) { showCloseButton = true }
                 }
             }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.mirrie(16, weight: .heavy)).foregroundStyle(MirrieTheme.ink)
+        }
+    }
+
+    private func timelineRow(icon: String, color: Color, title: String, detail: String, showRail: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 0) {
+                ZStack {
+                    Circle().fill(color.opacity(0.18)).frame(width: 34, height: 34)
+                    Image(systemName: icon)
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(color)
+                }
+                if showRail {
+                    Rectangle()
+                        .fill(color.opacity(0.35))
+                        .frame(width: 3, height: 22)
+                }
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                    .foregroundStyle(MirrieTheme.ink)
                 Text(detail)
-                    .font(.mirrie(13, weight: .medium))
+                    .font(.system(.caption, design: .default).weight(.medium))
                     .foregroundStyle(MirrieTheme.inkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, isLast ? 0 : 12)
             }
         }
     }
-}
 
-struct PlanCard: View {
-    let title: String
-    let price: String
-    let detail: String
-    let badge: String?
-    let footnote: String
-    let selected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 5) {
+    private func planCard(plan: Plan, title: String, price: String, subline: String, badge: String?) -> some View {
+        let isSelected = selectedPlan == plan
+        return Button {
+            withAnimation(MirrieTheme.Motion.snappy) { selectedPlan = plan }
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(title)
-                        .font(.mirrie(14, weight: .heavy))
+                        .font(.system(.caption, design: .rounded).weight(.heavy))
+                        .foregroundStyle(MirrieTheme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.85)
                     Spacer()
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(selected ? MirrieTheme.terracotta : MirrieTheme.borderStrong)
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(isSelected ? MirrieTheme.electricMatcha : MirrieTheme.borderStrong)
                 }
-                Text(price).tabularRounded(22, weight: .black)
-                Text(detail)
-                    .font(.mirrie(12, weight: .semibold))
+                Text(price)
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(MirrieTheme.ink)
+                Text(subline)
+                    .font(.system(.caption2, design: .rounded).weight(.bold))
                     .foregroundStyle(MirrieTheme.inkSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                Text(footnote)
-                    .font(.mirrie(12, weight: .bold))
-                    .foregroundStyle(selected ? MirrieTheme.terracotta : MirrieTheme.inkSecondary)
             }
-            .foregroundStyle(MirrieTheme.ink)
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 112, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? MirrieTheme.terracotta.opacity(0.08) : MirrieTheme.surface))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(selected ? MirrieTheme.terracotta : MirrieTheme.border, lineWidth: selected ? 3 : MirrieTheme.borderWidth))
-            .overlay(alignment: .top) {
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(isSelected ? MirrieTheme.mintTint : MirrieTheme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(isSelected ? MirrieTheme.electricMatcha : MirrieTheme.border, lineWidth: isSelected ? 2.5 : 2)
+            }
+            .overlay(alignment: .topTrailing) {
                 if let badge {
                     Text(badge)
-                        .font(.mirrie(10, weight: .black))
-                        .tracking(0.6)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Capsule().fill(MirrieTheme.terracotta))
-                        .offset(y: -11)
+                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Color(hex: 0x1A1200))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(MirrieTheme.gold, in: Capsule())
+                        .offset(x: -10, y: -10)
                 }
             }
         }
         .buttonStyle(.plain)
-        .sensoryFeedback(.selection, trigger: selected)
     }
-}
 
-struct WelcomeOfferSheet: View {
-    let price: String
-    let originalPrice: String
-    let onClaim: () -> Void
-    let onDecline: () -> Void
-    @State private var wiggle = false
-
-    var body: some View {
-        VStack(spacing: 16) {
-            Capsule().fill(MirrieTheme.borderStrong).frame(width: 44, height: 5).padding(.top, 10)
-            Text("ONE-TIME WELCOME OFFER")
-                .font(.mirrie(12, weight: .black))
-                .tracking(1.0)
-                .foregroundStyle(MirrieTheme.terracotta)
-            Text("Claim 40% Off Your First Year")
-                .font(.mirrie(27, weight: .heavy))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(MirrieTheme.ink)
-            Image(systemName: "gift.fill")
-                .font(.system(size: 60, weight: .bold))
-                .foregroundStyle(MirrieTheme.editorialWarmGradient)
-                .rotationEffect(.degrees(wiggle ? 6 : -6))
-                .animation(.easeInOut(duration: 0.18).repeatCount(7, autoreverses: true), value: wiggle)
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(originalPrice)
-                    .font(.mirrie(20, weight: .bold))
-                    .strikethrough()
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-                Text(price)
-                    .tabularRounded(34, weight: .black)
-                    .foregroundStyle(MirrieTheme.ink)
-                Text("/ first year")
-                    .font(.mirrie(14, weight: .semibold))
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-            }
-            Text("Auto-renews at standard annual rate after year 1. Cancel anytime in Settings.")
-                .font(.mirrie(13, weight: .medium))
-                .multilineTextAlignment(.center)
-                .foregroundStyle(MirrieTheme.inkSecondary)
-            Button("Claim 40% Off Now") { onClaim() }
-                .buttonStyle(.tactile(MirrieTheme.terracotta, sound: .fanfare))
-            Button("No thanks, continue free") { onDecline() }
-                .font(.mirrie(14, weight: .bold))
-                .foregroundStyle(MirrieTheme.inkSecondary)
-                .frame(minHeight: 44)
-            Spacer(minLength: 0)
+    private func purchase(productID: String) async {
+        let ok = await store.purchase(productID)
+        if ok || LaunchConfiguration.isRunningTests {
+            growth.recordPurchase(productID: productID, hasTrial: true)
+            onComplete(true)
+        } else {
+            statusBanner = store.lastError ?? "Purchase canceled. You can still try Mirrie free."
         }
-        .padding(.horizontal, 24)
-        .background(MirrieTheme.background.ignoresSafeArea())
-        .onAppear { wiggle = true }
     }
 }

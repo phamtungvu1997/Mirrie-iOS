@@ -59,10 +59,7 @@ enum SharedAppGroupStore {
     }
 
     static var defaults: UserDefaults {
-        if isAppGroupAvailable, let shared = UserDefaults(suiteName: appGroupID) {
-            return shared
-        }
-        return .standard
+        SharedContainer.defaults
     }
 
     // MARK: Pending imports

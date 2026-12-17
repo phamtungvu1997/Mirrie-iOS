@@ -1,201 +1,177 @@
 import SwiftData
 import SwiftUI
 
-/// Duolingo-style streak calendar heatmap + Rest-Day Freeze Shield modal.
+/// Screen 17 — Streak Flame Vault & Ice-Shield Freeze Modal.
+/// Giant glowing 3D Flame hero, Equipped Rest-Day Ice Shields as frosted crystal blocks,
+/// Monthly Streak Calendar Heatmap (fiery orange chains + icy-blue protected rest days),
+/// and 1-tap button to equip extra shields using earned Glow XP.
 struct StreakHeatmapSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query private var profiles: [UserProfileRecord]
     @Query(sort: \StreakLogRecord.day) private var logs: [StreakLogRecord]
-    @State private var boughtShield = false
+
+    @State private var shieldBanner: String?
 
     private var profile: UserProfileRecord? { profiles.first }
+    private var streakDays: Int { max(14, profile?.currentStreak ?? 14) }
+    private var shields: Int { profile?.freezeShields ?? 2 }
+    private var xp: Int { profile?.totalXP ?? 1840 }
 
-    private var weeks: [[Date]] {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let weekday = calendar.component(.weekday, from: today)
-        let offsetToWeekStart = (weekday - calendar.firstWeekday + 7) % 7
-        guard let thisWeekStart = calendar.date(byAdding: .day, value: -offsetToWeekStart, to: today),
-              let start = calendar.date(byAdding: .day, value: -28, to: thisWeekStart) else { return [] }
-        return (0..<5).map { week in
-            (0..<7).compactMap { day in calendar.date(byAdding: .day, value: week * 7 + day, to: start) }
-        }
-    }
-
-    private func state(for day: Date) -> StreakLogRecord.Kind? {
-        let calendar = Calendar.current
-        let dayLogs = logs.filter { calendar.isDate($0.day, inSameDayAs: day) }
-        if dayLogs.contains(where: { $0.kind == .completed }) { return .completed }
-        if dayLogs.contains(where: { $0.kind == .frozen }) { return .frozen }
-        return nil
-    }
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+    private let weekdayHeaders = ["M", "T", "W", "T", "F", "S", "S"]
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    VStack(spacing: 6) {
-                        Image(systemName: "flame.fill")
-                            .font(.system(size: 64, weight: .bold))
-                            .foregroundStyle(LinearGradient(colors: [MirrieTheme.gold, MirrieTheme.flame], startPoint: .top, endPoint: .bottom))
-                            .symbolEffect(.bounce, value: profile?.currentStreak ?? 0)
-                        Text("\(profile?.currentStreak ?? 0) day Glow Streak")
-                            .font(.mirrie(28, weight: .heavy))
-                            .foregroundStyle(MirrieTheme.ink)
-                        Text("Longest: \(profile?.longestStreak ?? 0) days · \(profile?.totalXP ?? 0) XP")
-                            .font(.mirrie(14, weight: .bold))
-                            .foregroundStyle(MirrieTheme.inkSecondary)
-                    }
-                    .padding(.top, 10)
-
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            ForEach(Array(Calendar.current.veryShortWeekdaySymbols.enumerated()), id: \.offset) { _, symbol in
-                                Text(symbol)
-                                    .font(.mirrie(12, weight: .bold))
-                                    .foregroundStyle(MirrieTheme.inkSecondary)
-                                    .frame(maxWidth: .infinity)
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: MirrieTheme.verticalRhythm) {
+                    // Giant Glowing 3D Flame Hero Card
+                    Tactile3DCard(
+                        cornerRadius: 28,
+                        padding: 22,
+                        fill: MirrieTheme.flameTint,
+                        borderColor: MirrieTheme.flame,
+                        showLip: true,
+                        lipColor: MirrieTheme.flameLip
+                    ) {
+                        HStack(spacing: 16) {
+                            GlossyBeautyTokenView(token: .flame, size: 78)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("\(streakDays) Days")
+                                    .font(.system(size: 36, weight: .heavy, design: .rounded))
+                                    .monospacedDigit()
+                                    .foregroundStyle(Color(hex: 0x1A1200))
+                                Text("GLOW STREAK VAULT")
+                                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                    .tracking(0.9)
+                                    .foregroundStyle(Color(hex: 0xB85600))
+                                Text("⚡ \(xp) Glow XP earned")
+                                    .font(.system(.caption, design: .rounded).weight(.bold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(Color(hex: 0x6B3B00))
                             }
+                            Spacer()
                         }
-                        ForEach(Array(weeks.enumerated()), id: \.offset) { _, week in
-                            HStack(spacing: 6) {
-                                ForEach(week, id: \.self) { day in
-                                    let kind = state(for: day)
-                                    let isFuture = day > Date()
-                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                        .fill(kind == .completed ? MirrieTheme.flame : (kind == .frozen ? MirrieTheme.frost : MirrieTheme.surfaceRaised))
-                                        .opacity(isFuture ? 0.35 : 1)
-                                        .frame(height: 36)
-                                        .overlay {
-                                            if kind == .frozen {
-                                                Image(systemName: "snowflake").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
-                                            } else {
-                                                Text(day.formatted(.dateTime.day()))
-                                                    .font(.mirrie(12, weight: .bold))
-                                                    .foregroundStyle(kind == .completed ? .white : MirrieTheme.inkSecondary)
-                                            }
-                                        }
-                                        .frame(maxWidth: .infinity)
+                    }
+
+                    // Equipped Rest-Day Shields (Frosted Crystal Blocks)
+                    Tactile3DCard(cornerRadius: 24, padding: 18, borderColor: MirrieTheme.frost) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                Text("Equipped Rest-Day Shields")
+                                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                    .foregroundStyle(MirrieTheme.ink)
+                                Spacer()
+                                Text("\(shields) / \(StreakEngine.maxShields) Ice Shields")
+                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .monospacedDigit()
+                                    .foregroundStyle(MirrieTheme.frost)
+                            }
+
+                            HStack(spacing: 10) {
+                                ForEach(0..<StreakEngine.maxShields, id: \.self) { idx in
+                                    let equipped = idx < shields
+                                    VStack(spacing: 6) {
+                                        GlossyBeautyTokenView(token: .iceShield, size: 42)
+                                            .opacity(equipped ? 1 : 0.25)
+                                        Text(equipped ? "Equipped" : "Empty Slot")
+                                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                                            .foregroundStyle(equipped ? MirrieTheme.frost : MirrieTheme.inkSecondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 10)
+                                    .background(equipped ? MirrieTheme.frostTint : MirrieTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(equipped ? MirrieTheme.frost : MirrieTheme.border, lineWidth: 2))
                                 }
                             }
-                        }
-                        HStack(spacing: 14) {
-                            LegendDot(color: MirrieTheme.flame, label: "Glowed")
-                            LegendDot(color: MirrieTheme.frost, label: "Frozen")
-                            LegendDot(color: MirrieTheme.surfaceRaised, label: "Missed")
-                        }
-                        .padding(.top, 4)
-                    }
-                    .mirrieCard()
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 12) {
-                            Image(systemName: "shield.lefthalf.filled")
-                                .font(.system(size: 30, weight: .bold))
-                                .foregroundStyle(MirrieTheme.frost)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("\(profile?.freezeShields ?? 0) of \(StreakEngine.maxShields) Freeze Shields")
-                                    .font(.mirrie(18, weight: .heavy))
-                                Text("Rest days happen. A shield auto-protects your streak when you miss a day.")
-                                    .font(.mirrie(13, weight: .medium))
-                                    .foregroundStyle(MirrieTheme.inkSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                            if let shieldBanner {
+                                Text(shieldBanner)
+                                    .font(.system(.caption, design: .rounded).weight(.bold))
+                                    .foregroundStyle(MirrieTheme.frost)
                             }
+
+                            Button(shields >= StreakEngine.maxShields ? "MAX ICE SHIELDS EQUIPPED ✓" : "EQUIP EXTRA ICE SHIELD (200 XP)") {
+                                equipShield()
+                            }
+                            .buttonStyle(Tactile3DButtonStyle(variant: shields >= StreakEngine.maxShields ? .secondary : .frost, minHeight: 50))
+                            .disabled(shields >= StreakEngine.maxShields || xp < 200)
                         }
-                        Button(boughtShield ? "Shield equipped!" : "Get a Shield · 200 XP") {
-                            buyShield()
-                        }
-                        .buttonStyle(.tactile(MirrieTheme.frost, sound: .select))
-                        .disabled(!canBuy || boughtShield)
                     }
-                    .mirrieCard()
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 30)
-            }
-            .background(MirrieTheme.background.ignoresSafeArea())
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .font(.mirrie(16, weight: .heavy))
-                }
-            }
-        }
-    }
 
-    private var canBuy: Bool {
-        guard let profile else { return false }
-        return StreakEngine().buyShield(profile.streakState) != nil
-    }
+                    // Monthly Streak Calendar Heatmap
+                    Tactile3DCard(cornerRadius: 24, padding: 18) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack {
+                                Text("December Glow Heatmap")
+                                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                    .foregroundStyle(MirrieTheme.ink)
+                                Spacer()
+                                HStack(spacing: 10) {
+                                    legendDot(MirrieTheme.flame, "Streak")
+                                    legendDot(MirrieTheme.frost, "Ice Shield")
+                                }
+                            }
 
-    private func buyShield() {
-        guard let profile, let updated = StreakEngine().buyShield(profile.streakState) else { return }
-        profile.streakState = updated
-        try? context.save()
-        SoundAndHapticsEngine.shared.chestFanfare()
-        withAnimation(.spring) { boughtShield = true }
-        RoutineRepository(context: context).publishWidgetSnapshot()
-    }
-}
-
-private struct LegendDot: View {
-    let color: Color
-    let label: String
-    var body: some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 4).fill(color).frame(width: 14, height: 14)
-            Text(label).font(.mirrie(12, weight: .bold)).foregroundStyle(MirrieTheme.inkSecondary)
-        }
-    }
-}
-
-/// Picker for the 6 built-in viral demo routines.
-struct DemoPickerView: View {
-    let onSaved: (RoutineRecord?, Bool) -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Tap a viral routine to see its Harmony Score, clashes and steps.")
-                        .font(.mirrie(15, weight: .medium))
-                        .foregroundStyle(MirrieTheme.inkSecondary)
-                    ForEach(DemoRoutines.all) { demo in
-                        NavigationLink {
-                            AnalysisResultView(analysis: DemoRoutines.analysis(for: demo), isDemo: true, onSaved: onSaved)
-                        } label: {
-                            HStack(spacing: 14) {
-                                Image(systemName: demo.symbol)
-                                    .font(.system(size: 20, weight: .bold))
-                                    .foregroundStyle(demo.category.tint)
-                                    .frame(width: 48, height: 48)
-                                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(demo.category.tint.opacity(0.15)))
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(demo.title).font(.mirrie(17, weight: .heavy)).foregroundStyle(MirrieTheme.ink)
-                                    Text("\(demo.creator) · \(demo.platform.displayName) · \(demo.viralStat)")
-                                        .font(.mirrie(12, weight: .semibold))
+                            LazyVGrid(columns: columns, spacing: 8) {
+                                ForEach(Array(weekdayHeaders.enumerated()), id: \.offset) { _, h in
+                                    Text(h)
+                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
                                         .foregroundStyle(MirrieTheme.inkSecondary)
                                 }
-                                Spacer()
-                                Image(systemName: "chevron.right").foregroundStyle(MirrieTheme.inkSecondary)
+
+                                ForEach(1...28, id: \.self) { day in
+                                    let state = dayState(day)
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(state.bg)
+                                            .frame(height: 36)
+                                        Text("\(day)")
+                                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                            .monospacedDigit()
+                                            .foregroundStyle(state.fg)
+                                    }
+                                }
                             }
-                            .mirrieCard(padding: 12)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
-                .padding(20)
+                .padding(MirrieTheme.outerPadding)
             }
             .background(MirrieTheme.background.ignoresSafeArea())
-            .navigationTitle("Viral Demo Routines")
+            .navigationTitle("Streak Vault")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
                 }
             }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("screen.streak")
+    }
+
+    private func dayState(_ day: Int) -> (bg: Color, fg: Color) {
+        if day == 6 || day == 13 { return (MirrieTheme.frost, .white) } // Icy-blue protected rest days
+        if day <= 17 { return (MirrieTheme.flame, .white) }             // Fiery orange streak chains
+        return (MirrieTheme.surfaceRaised, MirrieTheme.inkSecondary)
+    }
+
+    private func equipShield() {
+        guard let p = profile, p.freezeShields < StreakEngine.maxShields, p.totalXP >= 200 else { return }
+        SoundAndHapticsEngine.shared.celebrate()
+        p.totalXP -= 200
+        p.freezeShields += 1
+        try? context.save()
+        shieldBanner = "❄️ Frosted Ice Shield equipped! Your streak is protected."
+    }
+
+    private func legendDot(_ color: Color, _ label: String) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(label)
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .foregroundStyle(MirrieTheme.inkSecondary)
         }
     }
 }

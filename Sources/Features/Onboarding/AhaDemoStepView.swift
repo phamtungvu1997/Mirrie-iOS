@@ -1,273 +1,187 @@
 import SwiftUI
 
-/// Step 5: Filmable 2-Second "Aha!" Magic Moment (Cal AI playbook).
-/// Scans a viral TikTok PM routine -> sweeping laser + corner-lock brackets -> instant 0-100 Harmony Score ->
-/// unmistakable crimson "Retinol + AHA Conflict Caught" callout -> 3 Beauty Rings spring-fill -> +25 Glow XP.
+/// Screen 04 — THE HOOK: Interactive "Tap to Catch the Clash" Sandbox.
+/// Displays "Viral TikTok Glass Skin Routine" with 4 bottle pills. Tapping SCAN sweeps a glowing
+/// mint scanner beam, shakes AHA Toner + 0.5% Retinol with a coral alert spark, and bursts +25 GLOW XP!
 struct AhaDemoStepView: View {
-    let onContinue: (RoutineAnalysis) -> Void
+    @Binding var clashCaught: Bool
+    let onContinue: () -> Void
 
-    @State private var phase: Phase = .ready
-    @State private var scanY: CGFloat = 0
-    @State private var locked = false
-    @State private var analysis: RoutineAnalysis?
-    @State private var appeared = false
+    @State private var isScanning = false
+    @State private var beamProgress: CGFloat = 0
+    @State private var shakeOffset: CGFloat = 0
 
-    enum Phase { case ready, scanning, revealed }
-
-    private let demo = DemoRoutines.skinCycling
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("THE 2-SECOND MIRRIE CHECK")
-                        .font(.mirrie(11, weight: .black))
-                        .tracking(1.1)
-                        .foregroundStyle(MirrieTheme.terracotta)
-                        .staggeredEntrance(index: 0, appeared: appeared)
-
-                    HStack(alignment: .center, spacing: 14) {
-                        MirrieMascotView(
-                            mood: phase == .scanning ? .scanningLaser : (phase == .revealed ? .celebratingJump : .idle),
-                            size: 70
-                        )
-                        .frame(width: 74, height: 80)
-                        MascotSpeechBubble(text: mascotCopy)
-                    }
-                    .staggeredEntrance(index: 1, appeared: appeared)
-
-                    if phase != .revealed {
-                        SocialPostCard(
-                            handle: demo.handle,
-                            platform: demo.platform,
-                            title: demo.title,
-                            caption: demo.caption,
-                            scanning: phase == .scanning,
-                            locked: locked,
-                            scanY: scanY
-                        )
-                        .staggeredEntrance(index: 2, appeared: appeared)
-                    }
-
-                    if phase == .revealed, let analysis {
-                        revealedCard(analysis)
-                            .transition(.scale(scale: 0.94).combined(with: .opacity))
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
-                .padding(.bottom, 24)
-            }
-            .scrollIndicators(.hidden)
-
-            VStack(spacing: 10) {
-                switch phase {
-                case .ready:
-                    Button {
-                        runScan()
-                    } label: {
-                        Label("Scan This Viral Routine", systemImage: "viewfinder")
-                    }
-                    .buttonStyle(.tactile(MirrieTheme.terracotta, sound: .lockOn))
-                    .accessibilityIdentifier("onboarding.aha.scanButton")
-                case .scanning:
-                    Button("Checking 22 clash rules…") {}
-                        .buttonStyle(.tactile(MirrieTheme.terracotta.opacity(0.65)))
-                        .disabled(true)
-                case .revealed:
-                    Button {
-                        if let analysis { onContinue(analysis) }
-                    } label: {
-                        Label("Claim +25 Glow XP & Continue", systemImage: "sparkles")
-                    }
-                    .buttonStyle(.tactile(MirrieTheme.actives, sound: .complete))
-                    .accessibilityIdentifier("onboarding.aha.continueButton")
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
-        }
-        .onAppear { appeared = true }
-    }
-
-    private var mascotCopy: String {
-        switch phase {
-        case .ready:
-            return "Watch how Mirrie checks a viral TikTok routine in 2 seconds flat."
-        case .scanning:
-            return "Locking onto ingredients, timers and active-layer clashes…"
-        case .revealed:
-            return "Caught it! Retinol + Glycolic on the same night wrecks your barrier."
-        }
-    }
-
-    private func runScan() {
-        phase = .scanning
-        SoundAndHapticsEngine.shared.lockOn()
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { locked = true }
-        withAnimation(.easeInOut(duration: 0.85).repeatCount(2, autoreverses: true)) {
-            scanY = 1
-        }
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(1650))
-            let result = DemoRoutines.analysis(for: demo)
-            SoundAndHapticsEngine.shared.celebrate()
-            withAnimation(MirrieTheme.Motion.bouncy) {
-                analysis = result
-                phase = .revealed
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func revealedCard(_ analysis: RoutineAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                MirriePill(systemImage: "sparkles", text: "+\(analysis.glowXP) Glow XP", tint: MirrieTheme.gold)
-                Spacer()
-                if !analysis.conflicts.isEmpty {
-                    MirriePill(systemImage: "exclamationmark.triangle.fill", text: "\(analysis.conflicts.count) Clash Caught", tint: MirrieTheme.danger)
-                }
-            }
-
-            BeautyRingsCard(
-                score: analysis.harmonyScore,
-                rings: analysis.rings,
-                subtitle: "4 steps parsed · 1 red-flag clash caught before it touched your skin."
-            )
-
-            ForEach(analysis.conflicts) { conflict in
-                ConflictCard(conflict: conflict)
-            }
-        }
-    }
-}
-
-struct SocialPostCard: View {
-    let handle: String
-    let platform: SourcePlatform
-    let title: String
-    let caption: String
-    let scanning: Bool
-    let locked: Bool
-    let scanY: CGFloat
+    private let bottles: [(String, GlossyBeautyToken, Bool)] = [
+        ("Cleanser", .cleanser, false),
+        ("AHA Toner", .dropper, true),
+        ("0.5% Retinol", .retinol, true),
+        ("Barrier Cream", .creamJar, false)
+    ]
 
     var body: some View {
-        ZStack {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    Image(systemName: platform.symbol)
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(MirrieTheme.ink))
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(handle)
-                            .font(.mirrie(15, weight: .heavy))
-                            .foregroundStyle(MirrieTheme.ink)
-                        Text("\(platform.title) · 2.4M views")
-                            .font(.mirrie(12, weight: .semibold))
-                            .foregroundStyle(MirrieTheme.inkSecondary)
-                    }
-                    Spacer()
-                    Text("VIRAL")
-                        .font(.mirrie(10, weight: .black))
-                        .tracking(0.8)
-                        .foregroundStyle(MirrieTheme.terracotta)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(MirrieTheme.terracotta.opacity(0.14)))
-                }
-
-                Text(title)
-                    .font(.mirrie(19, weight: .heavy))
+        VStack(spacing: MirrieTheme.verticalRhythm) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Spot the barrier clash")
+                    .font(.system(size: 26, weight: .heavy, design: .rounded))
                     .foregroundStyle(MirrieTheme.ink)
-
-                Text(caption)
-                    .font(.mirrie(14, weight: .medium))
+                Text("Tap SCAN to see how Mirrie protects your skin.")
+                    .font(.system(.subheadline, design: .default).weight(.medium))
                     .foregroundStyle(MirrieTheme.inkSecondary)
-                    .lineSpacing(3)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            .mirrieCard(padding: 18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, MirrieTheme.outerPadding)
 
-            if scanning {
-                GeometryReader { geo in
-                    ZStack(alignment: .top) {
-                        RoundedRectangle(cornerRadius: MirrieTheme.cardCorner, style: .continuous)
-                            .strokeBorder(MirrieTheme.terracotta, lineWidth: 3)
-                            .scaleEffect(locked ? 1.0 : 1.03)
+            // Floating Sample Card: Viral TikTok Glass Skin Routine
+            ZStack {
+                Tactile3DCard(
+                    cornerRadius: 26,
+                    padding: 18,
+                    borderColor: clashCaught ? MirrieTheme.sorbetRose : MirrieTheme.border,
+                    showLip: true,
+                    lipColor: clashCaught ? MirrieTheme.sorbetRose.opacity(0.35) : MirrieTheme.border
+                ) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            Label("Viral TikTok Glass Skin Routine", systemImage: "play.circle.fill")
+                                .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                .foregroundStyle(MirrieTheme.ink)
+                                .lineLimit(1)
+                            Spacer()
+                            if clashCaught {
+                                Text("+25 GLOW XP")
+                                    .font(.system(.caption2, design: .rounded).weight(.heavy))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(MirrieTheme.electricMatcha, in: Capsule())
+                                    .transition(.scale.combined(with: .opacity))
+                            }
+                        }
+
+                        // 4 bottle pills
+                        VStack(spacing: 10) {
+                            ForEach(Array(bottles.enumerated()), id: \.offset) { idx, bottle in
+                                let isClash = clashCaught && bottle.2
+                                HStack(spacing: 12) {
+                                    GlossyBeautyTokenView(token: bottle.1, size: 34)
+                                    Text("\(idx + 1). \(bottle.0)")
+                                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                                        .foregroundStyle(MirrieTheme.ink)
+                                    Spacer()
+                                    if isClash {
+                                        Text(idx == 1 ? "Night 1" : "Night 2")
+                                            .font(.system(.caption2, design: .rounded).weight(.heavy))
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(MirrieTheme.sorbetRose, in: Capsule())
+                                    } else {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .foregroundStyle(MirrieTheme.electricMatcha)
+                                    }
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 9)
+                                .background(
+                                    isClash ? MirrieTheme.blush : MirrieTheme.surfaceRaised,
+                                    in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                )
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                        .strokeBorder(isClash ? MirrieTheme.sorbetRose : MirrieTheme.border, lineWidth: 2)
+                                }
+                                .offset(x: isClash ? shakeOffset : 0)
+                            }
+                        }
+
+                        // Alert or pulsing prompt badge
+                        if clashCaught {
+                            HStack(spacing: 10) {
+                                Text("⚡")
+                                    .font(.title3)
+                                Text("Clash Caught! Auto-split into Skin Cycling Nights")
+                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .foregroundStyle(MirrieTheme.sorbetRoseLip)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(MirrieTheme.blush, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(MirrieTheme.sorbetRose, lineWidth: 1.5))
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                        } else {
+                            HStack {
+                                Spacer()
+                                Text("👆 Tap SCAN to check ingredient safety")
+                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .foregroundStyle(MirrieTheme.electricMatchaLip)
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 8)
+                                    .background(MirrieTheme.mintTint, in: Capsule())
+                                Spacer()
+                            }
+                        }
+                    }
+                }
+
+                // Glowing mint scanner beam sweep
+                if isScanning {
+                    GeometryReader { geo in
                         Rectangle()
                             .fill(
                                 LinearGradient(
-                                    colors: [MirrieTheme.terracotta.opacity(0), MirrieTheme.barrier, MirrieTheme.terracotta.opacity(0)],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
+                                    colors: [.clear, MirrieTheme.electricMatcha.opacity(0.65), .clear],
+                                    startPoint: .top,
+                                    endPoint: .bottom
                                 )
                             )
-                            .frame(height: 4)
-                            .shadow(color: MirrieTheme.barrier, radius: 10)
-                            .offset(y: 16 + scanY * max(0, geo.size.height - 32))
+                            .frame(height: 36)
+                            .offset(y: beamProgress * (geo.size.height - 36))
                     }
+                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                    .allowsHitTesting(false)
                 }
-                .allowsHitTesting(false)
+            }
+            .padding(.horizontal, MirrieTheme.outerPadding)
+
+            Spacer()
+
+            if clashCaught {
+                Button("BUILD MY GLOW CYCLE", action: onContinue)
+                    .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
+                    .padding(.horizontal, MirrieTheme.outerPadding)
+                    .padding(.bottom, 16)
+            } else {
+                Button("SCAN INGREDIENTS") {
+                    runScanAnimation()
+                }
+                .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, minHeight: 58))
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.bottom, 16)
             }
         }
     }
-}
 
-struct ConflictCard: View {
-    let conflict: RoutineConflict
-
-    private var tint: Color {
-        switch conflict.severity {
-        case .high: return MirrieTheme.danger
-        case .caution: return MirrieTheme.flame
-        case .info: return MirrieTheme.hydration
+    private func runScanAnimation() {
+        guard !isScanning else { return }
+        isScanning = true
+        beamProgress = 0
+        SoundAndHapticsEngine.shared.lockOn()
+        withAnimation(.easeInOut(duration: 0.7)) {
+            beamProgress = 1
         }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: conflict.severity == .high ? "exclamationmark.triangle.fill" : "info.circle.fill")
-                Text(conflict.severity == .high ? "CONFLICT CAUGHT" : conflict.severity.label.uppercased())
-                    .font(.mirrie(11, weight: .black))
-                    .tracking(0.8)
-                Spacer()
-                ForEach(conflict.involved, id: \.self) { family in
-                    Text(family.displayName)
-                        .font(.mirrie(11, weight: .bold))
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(tint.opacity(0.14)))
-                }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.72) {
+            isScanning = false
+            withAnimation(MirrieTheme.Motion.bouncy) {
+                clashCaught = true
             }
-            .foregroundStyle(tint)
-
-            Text(conflict.title)
-                .font(.mirrie(18, weight: .heavy))
-                .foregroundStyle(MirrieTheme.ink)
-
-            Text(conflict.explanation)
-                .font(.mirrie(14, weight: .medium))
-                .foregroundStyle(MirrieTheme.inkSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "wand.and.stars")
-                    .foregroundStyle(MirrieTheme.actives)
-                Text(conflict.fix)
-                    .font(.mirrie(14, weight: .bold))
-                    .foregroundStyle(MirrieTheme.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            SoundAndHapticsEngine.shared.celebrate()
+            withAnimation(.default.repeatCount(3, autoreverses: true).speed(4)) {
+                shakeOffset = 6
             }
-            .padding(11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(MirrieTheme.actives.opacity(0.10)))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                shakeOffset = 0
+            }
         }
-        .padding(15)
-        .background(RoundedRectangle(cornerRadius: MirrieTheme.cardCorner, style: .continuous).fill(MirrieTheme.surface))
-        .overlay(RoundedRectangle(cornerRadius: MirrieTheme.cardCorner, style: .continuous).strokeBorder(tint.opacity(0.65), lineWidth: MirrieTheme.borderWidth))
     }
 }

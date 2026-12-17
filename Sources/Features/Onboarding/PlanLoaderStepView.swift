@@ -1,146 +1,113 @@
-import Charts
 import SwiftUI
 
-/// Step 7: Cal AI-style custom plan builder with tactile checklist ticks and a 30-day Harmony projection chart.
+/// Screen 05 — Personalized Cycle & Streak Commitment.
+/// Visual preview of the auto-built 4-Night Glow Cycle Ring + 4 chunky 3D Streak Pledge pills (7, 14, 30 [Popular], 50 Days).
 struct PlanLoaderStepView: View {
-    let answers: OnboardingAnswers
+    @Binding var pledgeDays: Int
     let onContinue: () -> Void
 
-    @State private var percent = 0
-    @State private var checked = 0
-    @State private var done = false
-
-    private var checklist: [String] {
-        [
-            "Calibrating for \(answers.skinType.isEmpty ? "your" : answers.skinType.lowercased()) skin",
-            "Loading 22 ingredient clash rules",
-            "Building AM, PM, hair & nail slots",
-            "Setting your 30-day Glow Streak goal"
-        ]
-    }
-
-    struct ProjectionPoint: Identifiable {
-        let id = UUID()
-        let day: Int
-        let score: Double
-        let series: String
-    }
-
-    private var projection: [ProjectionPoint] {
-        var points: [ProjectionPoint] = []
-        for day in stride(from: 0, through: 30, by: 3) {
-            let t = Double(day) / 30
-            points.append(ProjectionPoint(day: day, score: 56 + 36 * (1 - pow(1 - t, 2.2)), series: "With Mirrie"))
-            points.append(ProjectionPoint(day: day, score: 55 + 4 * sin(Double(day) / 4), series: "Guessing"))
-        }
-        return points
-    }
+    private let pledges: [(Int, String?)] = [
+        (7, nil),
+        (14, nil),
+        (30, "POPULAR"),
+        (50, nil)
+    ]
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(done ? "PLAN READY" : "PERSONALIZING")
-                        .font(.mirrie(11, weight: .black))
-                        .tracking(1.1)
-                        .foregroundStyle(done ? MirrieTheme.actives : MirrieTheme.terracotta)
+        VStack(spacing: MirrieTheme.verticalRhythm) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Your 4-Night Glow Cycle")
+                    .font(.system(size: 26, weight: .heavy, design: .rounded))
+                    .foregroundStyle(MirrieTheme.ink)
+                Text("Zero active clashes. Built for steady barrier radiance.")
+                    .font(.system(.subheadline, design: .default).weight(.medium))
+                    .foregroundStyle(MirrieTheme.inkSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, MirrieTheme.outerPadding)
 
-                    Text(done ? "Your glow plan is ready" : "Building your custom plan…")
-                        .font(.mirrie(29, weight: .heavy))
-                        .tracking(-0.4)
+            // Auto-built 4-Night Glow Cycle Ring card
+            Tactile3DCard(cornerRadius: 26, padding: 18, showLip: true) {
+                HStack(spacing: 16) {
+                    ZStack {
+                        SingleBeautyRing(progress: 0.98, color: MirrieTheme.electricMatcha, lineWidth: 10, size: 96)
+                        GlossyBeautyTokenView(token: .flame, size: 48)
+                    }
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        cycleRow("Night 1", "Exfoliate (AHA 7%)", MirrieTheme.hydration)
+                        cycleRow("Night 2", "Retinoid (0.5%)", MirrieTheme.flame)
+                        cycleRow("Night 3–4", "Barrier Recovery", MirrieTheme.electricMatcha)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(.horizontal, MirrieTheme.outerPadding)
+
+            // Streak Pledge Section
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text("Pick your Glow Streak pledge")
+                        .font(.system(.headline, design: .rounded).weight(.heavy))
                         .foregroundStyle(MirrieTheme.ink)
-                        .contentTransition(.opacity)
+                    Spacer()
+                    Text("🔥 \(pledgeDays) Days")
+                        .font(.system(.caption, design: .rounded).weight(.heavy))
+                        .monospacedDigit()
+                        .foregroundStyle(MirrieTheme.flame)
+                }
 
-                    HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        Text("\(percent)")
-                            .tabularRounded(60, weight: .black)
-                            .foregroundStyle(MirrieTheme.ink)
-                            .contentTransition(.numericText(value: Double(percent)))
-                        Text("%")
-                            .font(.mirrie(26, weight: .heavy))
-                            .foregroundStyle(MirrieTheme.inkSecondary)
-                    }
-                    ChunkyProgressBar(progress: Double(percent) / 100, tint: MirrieTheme.terracotta)
-                        .frame(height: 14)
-
-                    VStack(alignment: .leading, spacing: 14) {
-                        ForEach(Array(checklist.enumerated()), id: \.offset) { index, item in
-                            HStack(spacing: 12) {
-                                ZStack {
-                                    Circle()
-                                        .strokeBorder(index < checked ? MirrieTheme.actives : MirrieTheme.borderStrong, lineWidth: 2)
-                                        .background(Circle().fill(index < checked ? MirrieTheme.actives : .clear))
-                                    if index < checked {
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 12, weight: .black))
-                                            .foregroundStyle(.white)
-                                            .transition(.scale)
-                                    }
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    ForEach(pledges, id: \.0) { days, badge in
+                        let selected = pledgeDays == days
+                        Button {
+                            withAnimation(MirrieTheme.Motion.bouncy) { pledgeDays = days }
+                        } label: {
+                            VStack(spacing: 4) {
+                                if let badge {
+                                    Text(badge)
+                                        .font(.system(size: 9, weight: .heavy, design: .rounded))
+                                        .foregroundStyle(selected ? MirrieTheme.flame : .white)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 2)
+                                        .background(selected ? Color.white : MirrieTheme.gold, in: Capsule())
                                 }
-                                .frame(width: 26, height: 26)
-                                Text(item)
-                                    .font(.mirrie(15, weight: .semibold))
-                                    .foregroundStyle(index < checked ? MirrieTheme.ink : MirrieTheme.inkSecondary)
+                                Text("\(days) Days")
+                                    .font(.system(.headline, design: .rounded).weight(.heavy))
+                                    .monospacedDigit()
                             }
                         }
-                    }
-                    .mirrieCard()
-
-                    if done {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("30-Day Projected Harmony Score")
-                                .font(.mirrie(17, weight: .heavy))
-                                .foregroundStyle(MirrieTheme.ink)
-                            Text("Consistent, clash-free routines typically climb past 90 within 4 weeks.")
-                                .font(.mirrie(13, weight: .medium))
-                                .foregroundStyle(MirrieTheme.inkSecondary)
-                            Chart(projection) { point in
-                                LineMark(
-                                    x: .value("Day", point.day),
-                                    y: .value("Score", point.score),
-                                    series: .value("Plan", point.series)
-                                )
-                                .foregroundStyle(by: .value("Plan", point.series))
-                                .interpolationMethod(.catmullRom)
-                                .lineStyle(StrokeStyle(lineWidth: point.series == "With Mirrie" ? 4 : 2.5, lineCap: .round, dash: point.series == "With Mirrie" ? [] : [5, 5]))
-                            }
-                            .chartForegroundStyleScale(["With Mirrie": MirrieTheme.actives, "Guessing": MirrieTheme.inkSecondary])
-                            .chartYScale(domain: 40...100)
-                            .chartXAxis { AxisMarks(values: [0, 10, 20, 30]) }
-                            .frame(height: 176)
-                        }
-                        .mirrieCard()
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .buttonStyle(
+                            Tactile3DButtonStyle(
+                                variant: selected ? .flame : .secondary,
+                                cornerRadius: 20,
+                                minHeight: 62
+                            )
+                        )
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
-                .padding(.bottom, 24)
             }
-            .scrollIndicators(.hidden)
+            .padding(.horizontal, MirrieTheme.outerPadding)
 
-            Button(done ? "See my custom plan" : "Building…") { onContinue() }
-                .buttonStyle(.tactile(MirrieTheme.actives, sound: .complete))
-                .disabled(!done)
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
+            Spacer()
+
+            Button("LOCK IN \(pledgeDays)-DAY PLEDGE", action: onContinue)
+                .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.bottom, 16)
         }
-        .task { await runLoader() }
     }
 
-    private func runLoader() async {
-        guard !done else { return }
-        for value in stride(from: 0, through: 100, by: 2) {
-            try? await Task.sleep(for: .milliseconds(50))
-            withAnimation(.snappy) { percent = value }
-            let shouldCheck = min(checklist.count, value / 25)
-            if shouldCheck > checked {
-                withAnimation(MirrieTheme.Motion.bouncy) { checked = shouldCheck }
-                SoundAndHapticsEngine.shared.play(.select)
-                SoundAndHapticsEngine.shared.impact(.light)
-            }
+    private func cycleRow(_ night: String, _ detail: String, _ color: Color) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(color).frame(width: 9, height: 9)
+            Text(night)
+                .font(.system(.caption, design: .rounded).weight(.heavy))
+                .foregroundStyle(MirrieTheme.ink)
+            Text("• " + detail)
+                .font(.system(.caption, design: .default).weight(.medium))
+                .foregroundStyle(MirrieTheme.inkSecondary)
+                .lineLimit(1)
         }
-        SoundAndHapticsEngine.shared.celebrate()
-        withAnimation(MirrieTheme.Motion.editorial) { done = true }
     }
 }

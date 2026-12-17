@@ -1,167 +1,142 @@
+import Charts
 import SwiftUI
 
-/// Step 6: ReciMe-inspired 1-tap Share Sheet viral loop tutorial — styled in Mirrie's warm editorial palette.
+/// Screen 06 — 1-Tap TikTok / IG Share-Sheet Pin Card + SwiftCharts Projection Curve.
 struct ShareTutorialStepView: View {
     let onContinue: () -> Void
-    @State private var pulse = false
-    @State private var importedVisible = false
-    @State private var appeared = false
 
-    var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text("1-TAP SOCIAL IMPORT")
-                        .font(.mirrie(11, weight: .black))
-                        .tracking(1.1)
-                        .foregroundStyle(MirrieTheme.terracotta)
-                        .staggeredEntrance(index: 0, appeared: appeared)
-
-                    Text("Save any routine in 1 tap")
-                        .font(.mirrie(29, weight: .heavy))
-                        .tracking(-0.4)
-                        .foregroundStyle(MirrieTheme.ink)
-                        .staggeredEntrance(index: 1, appeared: appeared)
-
-                    Text("Watching a routine on TikTok, Reels, or Shorts? Tap Share → Mirrie. We extract every step, timer, and restock item.")
-                        .font(.mirrie(15, weight: .medium))
-                        .foregroundStyle(MirrieTheme.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .staggeredEntrance(index: 2, appeared: appeared)
-
-                    phoneMock
-                        .frame(maxWidth: .infinity)
-                        .staggeredEntrance(index: 3, appeared: appeared)
-
-                    VStack(alignment: .leading, spacing: 14) {
-                        TutorialRow(number: 1, text: "Tap Share on any beauty video")
-                        TutorialRow(number: 2, text: "Choose Mirrie in the iOS Share Sheet")
-                        TutorialRow(number: 3, text: "Get a clash-checked routine + restock list")
-                    }
-                    .mirrieCard()
-                    .staggeredEntrance(index: 4, appeared: appeared)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 10)
-                .padding(.bottom, 24)
-            }
-            .scrollIndicators(.hidden)
-
-            Button("Got it — keep going") { onContinue() }
-                .buttonStyle(.tactile(MirrieTheme.actives, sound: .select))
-                .padding(.horizontal, 20)
-                .padding(.bottom, 12)
-        }
-        .onAppear {
-            appeared = true
-            withAnimation(.easeInOut(duration: 0.85).repeatForever(autoreverses: true)) { pulse = true }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(1100))
-                SoundAndHapticsEngine.shared.impact(.light)
-                withAnimation(MirrieTheme.Motion.bouncy) { importedVisible = true }
-            }
-        }
+    private struct ProjectionPoint: Identifiable {
+        let id = UUID()
+        let week: Int
+        let score: Double
+        let series: String
     }
 
-    private var phoneMock: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                LinearGradient(
-                    colors: [Color(hex: 0x26211F), Color(hex: 0x4A342E)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                VStack(spacing: 6) {
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 40))
-                        .foregroundStyle(.white.opacity(0.9))
-                    Text("my 5-step glass skin PM routine")
-                        .font(.mirrie(13, weight: .bold))
-                        .foregroundStyle(.white.opacity(0.92))
-                }
-                if importedVisible {
-                    HStack(spacing: 8) {
-                        Image(systemName: "checkmark.seal.fill").foregroundStyle(MirrieTheme.actives)
-                        Text("Imported · 5 steps · 1 clash fixed")
-                            .font(.mirrie(12, weight: .heavy))
-                            .foregroundStyle(MirrieTheme.ink)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Capsule().fill(MirrieTheme.surface))
-                    .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .padding(.top, 12)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                }
-            }
-            .frame(height: 164)
+    private let chartData: [ProjectionPoint] = [
+        ProjectionPoint(week: 1, score: 42, series: "Guided Mirrie Cycle"),
+        ProjectionPoint(week: 2, score: 61, series: "Guided Mirrie Cycle"),
+        ProjectionPoint(week: 3, score: 78, series: "Guided Mirrie Cycle"),
+        ProjectionPoint(week: 4, score: 94, series: "Guided Mirrie Cycle"),
+        ProjectionPoint(week: 1, score: 42, series: "Random Mixing"),
+        ProjectionPoint(week: 2, score: 54, series: "Random Mixing"),
+        ProjectionPoint(week: 3, score: 34, series: "Random Mixing"),
+        ProjectionPoint(week: 4, score: 46, series: "Random Mixing")
+    ]
 
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Share to")
-                    .font(.mirrie(12, weight: .bold))
+    var body: some View {
+        VStack(spacing: MirrieTheme.verticalRhythm) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("1-tap imports from any reel")
+                    .font(.system(size: 26, weight: .heavy, design: .rounded))
+                    .foregroundStyle(MirrieTheme.ink)
+                Text("Pin Mirrie in TikTok & Reels for instant clash checks.")
+                    .font(.system(.subheadline, design: .default).weight(.medium))
                     .foregroundStyle(MirrieTheme.inkSecondary)
-                HStack(spacing: 14) {
-                    ShareTarget(symbol: "message.fill", title: "Messages", tint: MirrieTheme.actives)
-                    ShareTarget(symbol: "doc.on.doc.fill", title: "Copy", tint: MirrieTheme.inkSecondary)
-                    ShareTarget(symbol: "drop.fill", title: "Mirrie", tint: MirrieTheme.terracotta, highlighted: true, pulse: pulse)
-                    ShareTarget(symbol: "note.text", title: "Notes", tint: MirrieTheme.gold)
-                }
             }
-            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(MirrieTheme.surface)
-        }
-        .frame(width: 280)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(MirrieTheme.ink.opacity(0.85), lineWidth: 5))
-    }
-}
+            .padding(.horizontal, MirrieTheme.outerPadding)
 
-private struct ShareTarget: View {
-    let symbol: String
-    let title: String
-    let tint: Color
-    var highlighted = false
-    var pulse = false
-
-    var body: some View {
-        VStack(spacing: 6) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(highlighted ? AnyShapeStyle(MirrieTheme.editorialWarmGradient) : AnyShapeStyle(tint))
-                    .frame(width: 50, height: 50)
-                Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
-            }
-            .overlay {
-                if highlighted {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(MirrieTheme.terracotta, lineWidth: 3)
-                        .frame(width: 60, height: 60)
-                        .scaleEffect(pulse ? 1.12 : 0.96)
-                        .opacity(pulse ? 0.35 : 1)
+            // Top Half: Native iOS Share-Sheet Pin Card
+            Tactile3DCard(cornerRadius: 24, padding: 16) {
+                HStack(spacing: 14) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(MirrieTheme.mintTint)
+                            .frame(width: 54, height: 54)
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: 24, weight: .bold))
+                            .foregroundStyle(MirrieTheme.electricMatchaLip)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Pin Mirrie in Share Sheet")
+                            .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                            .foregroundStyle(MirrieTheme.ink)
+                        Text("Tap Share → Mirrie on TikTok, IG Reels, or YouTube Shorts.")
+                            .font(.system(.caption, design: .default).weight(.medium))
+                            .foregroundStyle(MirrieTheme.inkSecondary)
+                            .lineLimit(2)
+                    }
                 }
             }
-            Text(title)
-                .font(.mirrie(11, weight: highlighted ? .heavy : .semibold))
-                .foregroundStyle(highlighted ? MirrieTheme.terracotta : MirrieTheme.inkSecondary)
+            .padding(.horizontal, MirrieTheme.outerPadding)
+
+            // Bottom Half: SwiftCharts Projection Curve
+            Tactile3DCard(cornerRadius: 24, padding: 18, showLip: true) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text("30-Day Barrier Harmony")
+                            .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                            .foregroundStyle(MirrieTheme.ink)
+                        Spacer()
+                        Text("+52% Glow")
+                            .font(.system(.caption2, design: .rounded).weight(.heavy))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 4)
+                            .background(MirrieTheme.electricMatcha, in: Capsule())
+                    }
+
+                    Chart(chartData) { point in
+                        if point.series == "Guided Mirrie Cycle" {
+                            AreaMark(
+                                x: .value("Week", point.week),
+                                y: .value("Score", point.score)
+                            )
+                            .interpolationMethod(.catmullRom)
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [MirrieTheme.electricMatcha.opacity(0.32), MirrieTheme.electricMatcha.opacity(0.02)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                        }
+                        LineMark(
+                            x: .value("Week", point.week),
+                            y: .value("Score", point.score),
+                            series: .value("Series", point.series)
+                        )
+                        .interpolationMethod(point.series == "Guided Mirrie Cycle" ? .catmullRom : .linear)
+                        .lineStyle(StrokeStyle(lineWidth: point.series == "Guided Mirrie Cycle" ? 3.5 : 2.5, dash: point.series == "Guided Mirrie Cycle" ? [] : [5, 4]))
+                        .foregroundStyle(point.series == "Guided Mirrie Cycle" ? MirrieTheme.electricMatcha : MirrieTheme.barrier)
+                    }
+                    .chartYScale(domain: 20...100)
+                    .chartXAxis {
+                        AxisMarks(values: [1, 2, 3, 4]) { value in
+                            AxisValueLabel {
+                                if let w = value.as(Int.self) {
+                                    Text("Wk \(w)")
+                                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                                }
+                            }
+                        }
+                    }
+                    .chartYAxis(.hidden)
+                    .frame(height: 155)
+
+                    HStack(spacing: 16) {
+                        legendDot(MirrieTheme.electricMatcha, "Guided Mirrie Cycle")
+                        legendDot(MirrieTheme.barrier, "Random Product Mixing")
+                    }
+                }
+            }
+            .padding(.horizontal, MirrieTheme.outerPadding)
+
+            Spacer()
+
+            Button("SEE MY FREE TRIAL", action: onContinue)
+                .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.bottom, 16)
         }
     }
-}
 
-struct TutorialRow: View {
-    let number: Int
-    let text: String
-    var body: some View {
-        HStack(spacing: 12) {
-            Text("\(number)")
-                .tabularRounded(14)
-                .foregroundStyle(.white)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(MirrieTheme.terracotta))
-            Text(text)
-                .font(.mirrie(15, weight: .bold))
-                .foregroundStyle(MirrieTheme.ink)
+    private func legendDot(_ color: Color, _ label: String) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(label)
+                .font(.system(.caption2, design: .rounded).weight(.bold))
+                .foregroundStyle(MirrieTheme.inkSecondary)
         }
     }
 }

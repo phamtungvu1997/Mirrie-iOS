@@ -2,118 +2,90 @@ name: iOS Verify (Xcode 26)
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: ios-verify-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  verify:
-    name: Generate, Build, Test & Screenshot (7 Flows)
+  build-test-verify:
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 45
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Show toolchain
+      - name: Select Xcode 26 & print environment
         run: |
-          xcodebuild -version
-          swift --version
-          sw_vers
-
-      - name: Generate Mirrie.xcodeproj with XcodeGen
-        run: |
-          brew install xcodegen && xcodegen generate
-          ls -la Mirrie.xcodeproj Mirrie.xcodeproj/xcshareddata/xcschemes
-
-      - name: Commit generated Mirrie.xcodeproj back to main
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A Mirrie.xcodeproj
-          if git diff --cached --quiet; then
-            echo "Mirrie.xcodeproj is already up to date."
-          else
-            git commit -m "chore: regenerate Mirrie.xcodeproj with XcodeGen on macos-26 [skip ci]"
-            for attempt in 1 2 3 4 5; do
-              git pull --rebase origin main && git push origin HEAD:main && break
-              echo "Push attempt $attempt failed, retrying..."
-              sleep $((attempt * 5))
-            done
+          if [ -d /Applications/Xcode_26.app ]; then
+            sudo xcode-select -s /Applications/Xcode_26.app
+          elif ls -d /Applications/Xcode_26*.app >/dev/null 2>&1; then
+            sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | head -n 1)"
           fi
+          xcodebuild -version
+          xcrun simctl list runtimes
 
-      - name: Pick an available iPhone simulator
+      - name: Install XcodeGen and generate Mirrie.xcodeproj
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate --spec project.yml
+          test -d Mirrie.xcodeproj
+          test -f Mirrie.xcodeproj/xcshareddata/xcschemes/Mirrie.xcscheme
+
+      - name: Pick available iPhone 16 Pro simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          preferred = ["iPhone 16 Pro", "iPhone 17 Pro", "iPhone 16", "iPhone 15 Pro"]
+          for name in preferred:
+              for runtime, devs in sorted(data.items(), reverse=True):
+                  if "iOS" not in runtime: continue
+                  for d in devs:
+                      if d.get("isAvailable") and d.get("name") == name:
+                          print(d["udid"]); sys.exit(0)
+          for runtime, devs in sorted(data.items(), reverse=True):
+              if "iOS" not in runtime: continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      print(d["udid"]); sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Build & run unit + UI tests (MirrieTests + MirrieUITests)
         run: |
           mkdir -p artifacts
-          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys, re
-          data = json.load(sys.stdin)["devices"]
-          best = None
-          for runtime, devices in data.items():
-              if "iOS" not in runtime:
-                  continue
-              version = tuple(int(x) for x in re.findall(r"\d+", runtime.split("iOS")[-1]))
-              for dev in devices:
-                  if dev.get("isAvailable", True) and dev.get("name", "").startswith("iPhone"):
-                      key = (version, "Pro" in dev["name"] and "Max" not in dev["name"], dev["name"])
-                      if best is None or key > best[0]:
-                          best = (key, dev["udid"], dev["name"], runtime)
-          if best:
-              print(best[1])
-              print("Selected %s on %s" % (best[2], best[3]), file=sys.stderr)
-          ')
-          if [ -z "$SIM_UDID" ]; then
-            echo "No available iPhone simulator found; creating one."
-            RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS"]; print(r[-1]["identifier"])')
-            DEVICE_TYPE=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=[x for x in json.load(sys.stdin)["devicetypes"] if x["name"].startswith("iPhone")]; print(d[-1]["identifier"])')
-            SIM_UDID=$(xcrun simctl create "Mirrie iPhone" "$DEVICE_TYPE" "$RUNTIME")
-          fi
-          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
-          echo "Using simulator $SIM_UDID"
-
-      - name: Boot simulator
-        run: |
-          xcrun simctl boot "$SIM_UDID" || true
-          xcrun simctl bootstatus "$SIM_UDID" -b
-          xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
-
-      - name: Build & run unit + UI tests (xcodebuild test)
-        run: |
           set -o pipefail
           xcodebuild test \
             -project Mirrie.xcodeproj \
             -scheme Mirrie \
-            -destination "platform=iOS Simulator,id=$SIM_UDID" \
-            -derivedDataPath DerivedData \
-            -resultBundlePath artifacts/MirrieTests.xcresult \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee artifacts/xcodebuild-test.log
-          echo "---- Test summary ----"
-          grep -E "(Test Suite|Executed|passed|failed|error:)" artifacts/xcodebuild-test.log | tail -n 80 || true
 
-      - name: Install & launch Mirrie across all 7 flows, capture screenshots
+      - name: Capture V2 screenshots & zip Simulator Mirrie.app
         run: |
-          set -euo pipefail
-          APP_PATH="DerivedData/Build/Products/Debug-iphonesimulator/Mirrie.app"
-          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
-          echo "Bundle id: $BUNDLE_ID"
-          xcrun simctl uninstall "$SIM_UDID" "$BUNDLE_ID" || true
+          SIM_UDID="${{ steps.sim.outputs.udid }}"
+          BUNDLE_ID="com.mirrie.app"
+          APP_PATH=$(find build/DerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "Mirrie.app" | head -n 1)
+          test -n "$APP_PATH"
           xcrun simctl install "$SIM_UDID" "$APP_PATH"
 
           capture_flow() {
             local arg="$1"
             local out="$2"
-            xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" || true
+            xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
             sleep 1
             xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" "$arg"
             sleep 4
@@ -122,30 +94,32 @@ jobs:
           }
 
           capture_flow "--ui-verify-onboarding" "01-onboarding.png"
-          capture_flow "--ui-verify-paywall" "02-paywall.png"
-          capture_flow "--ui-verify-dashboard" "03-dashboard-rings.png"
-          cp artifacts/03-dashboard-rings.png artifacts/02-dashboard-rings.png
-          capture_flow "--ui-verify-scanner" "04-scanner-import.png"
-          capture_flow "--ui-verify-player" "05-routine-player.png"
-          capture_flow "--ui-verify-scorecard" "06-glow-scorecard.png"
-          capture_flow "--ui-verify-vanity" "07-vanity-restock.png"
+          capture_flow "--ui-verify-today" "02-today-3rings.png"
+          capture_flow "--ui-verify-dark-player" "03-dark-pm-player.png"
+          capture_flow "--ui-verify-glow-receipt" "04-glow-receipt.png"
+          capture_flow "--ui-verify-paywall" "05-paywall.png"
+          capture_flow "--ui-verify-scanner" "06-scanner-lens.png"
+          capture_flow "--ui-verify-vanity" "07-vanity-shelf.png"
+          capture_flow "--ui-verify-streak" "08-streak-vault.png"
+          capture_flow "--ui-verify-touchpoints" "09-touchpoints.png"
 
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/Mirrie-Simulator.app.zip
           ls -la artifacts
 
-      - name: Upload 7-flow screenshots
+      - name: Upload V2 screenshots
         uses: actions/upload-artifact@v4
         with:
           name: mirrie-screenshots
           path: |
             artifacts/01-onboarding.png
-            artifacts/02-paywall.png
-            artifacts/02-dashboard-rings.png
-            artifacts/03-dashboard-rings.png
-            artifacts/04-scanner-import.png
-            artifacts/05-routine-player.png
-            artifacts/06-glow-scorecard.png
-            artifacts/07-vanity-restock.png
+            artifacts/02-today-3rings.png
+            artifacts/03-dark-pm-player.png
+            artifacts/04-glow-receipt.png
+            artifacts/05-paywall.png
+            artifacts/06-scanner-lens.png
+            artifacts/07-vanity-shelf.png
+            artifacts/08-streak-vault.png
+            artifacts/09-touchpoints.png
           if-no-files-found: error
 
       - name: Upload Simulator Mirrie.app
@@ -162,3 +136,15 @@ jobs:
           name: xcodebuild-logs
           path: artifacts/xcodebuild-test.log
           if-no-files-found: ignore
+
+      - name: Commit verified Mirrie.xcodeproj back to main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f Mirrie.xcodeproj
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update verified Mirrie.xcodeproj from Xcode 26 CI [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

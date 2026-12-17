@@ -17,42 +17,36 @@ final class MirrieFlowUITests: XCTestCase {
         return app
     }
 
-    func test01OnboardingFlow() {
+    func test01OnboardingSplash() {
         let app = launch(argument: "--ui-verify-onboarding", screenshotName: "01-onboarding")
-        XCTAssertTrue(app.otherElements["screen.onboarding"].waitForExistence(timeout: 5) || app.staticTexts["How does your skin feel most days?"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["onboarding.option.0"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["onboarding.getStarted"].waitForExistence(timeout: 6))
     }
 
     func test02PaywallFlow() {
-        let app = launch(argument: "--ui-verify-paywall", screenshotName: "02-paywall")
-        XCTAssertTrue(app.buttons["paywall.primaryCTA"].waitForExistence(timeout: 5))
+        let app = launch(argument: "--ui-verify-paywall", screenshotName: "05-paywall")
+        XCTAssertTrue(app.buttons["paywall.primaryCTA"].waitForExistence(timeout: 6))
         XCTAssertTrue(app.buttons["Restore Purchases"].exists)
     }
 
-    func test03DashboardRingsFlow() {
-        let app = launch(argument: "--ui-verify-dashboard", screenshotName: "03-dashboard-rings")
-        XCTAssertTrue(app.staticTexts["Glow Score"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["Today"].exists)
-        XCTAssertTrue(app.tabBars.buttons["Vanity"].exists)
+    func test03TodayDashboard() {
+        let app = launch(argument: "--ui-verify-today", screenshotName: "02-today-3rings")
+        XCTAssertTrue(app.buttons["home.startPM"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["dock.magicPlus"].exists)
     }
 
-    func test04ScannerFlow() {
-        let app = launch(argument: "--ui-verify-scanner", screenshotName: "04-scanner-import")
-        XCTAssertTrue(app.otherElements["screen.scanner"].waitForExistence(timeout: 5) || app.buttons.firstMatch.waitForExistence(timeout: 5))
+    func test04DarkPMPlayer() {
+        let app = launch(argument: "--ui-verify-dark-player", screenshotName: "03-dark-pm-player")
+        XCTAssertTrue(app.buttons["player.appliedNext"].waitForExistence(timeout: 6))
     }
 
-    func test05RoutinePlayerFlow() {
-        let app = launch(argument: "--ui-verify-player", screenshotName: "05-routine-player")
-        XCTAssertTrue(app.otherElements["screen.player"].waitForExistence(timeout: 5) || app.buttons.firstMatch.waitForExistence(timeout: 5))
+    func test05GlowReceipt() {
+        let app = launch(argument: "--ui-verify-glow-receipt", screenshotName: "04-glow-receipt")
+        XCTAssertTrue(app.buttons["completion.done"].waitForExistence(timeout: 6))
     }
 
-    func test06GlowScorecardFlow() {
-        let app = launch(argument: "--ui-verify-scorecard", screenshotName: "06-glow-scorecard")
-        XCTAssertTrue(app.staticTexts["GLOW SCORECARD"].waitForExistence(timeout: 5) || app.navigationBars["Glow Scorecard"].waitForExistence(timeout: 5))
-    }
-
-    func test07VanityRestockFlow() {
-        let app = launch(argument: "--ui-verify-vanity", screenshotName: "07-vanity-restock")
-        XCTAssertTrue(app.otherElements["screen.vanity"].waitForExistence(timeout: 5) || app.tabBars.buttons["Vanity"].isSelected)
+    func test06VanityShelf() {
+        let app = launch(argument: "--ui-verify-vanity", screenshotName: "07-vanity-shelf")
+        XCTAssertTrue(app.buttons["vanity.tab.shelf"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["vanity.tab.restock"].exists)
     }
 }

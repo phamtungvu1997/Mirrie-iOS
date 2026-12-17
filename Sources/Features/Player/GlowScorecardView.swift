@@ -1,156 +1,121 @@
 import SwiftUI
 
-/// 9:16 vertical editorial "receipt" scorecard built for TikTok / IG Stories. Uses static (non-animated)
-/// rings so ImageRenderer captures the crisp final state with zero generic purple gradients.
+/// Center Exportable 9:16 Vertical Story Card ("The Glow Receipt") — Spotify Wrapped / Strava Run overlay style.
 struct GlowScorecardView: View {
-    let title: String
-    let category: RoutineCategory
+    enum Style: String, CaseIterable, Identifiable {
+        case editorialCream = "Editorial Cream"
+        case transparentOverlay = "Selfie Glass"
+        case velvetDark = "PM Velvet"
+        var id: String { rawValue }
+    }
+
+    let routineTitle: String
     let score: Int
     let rings: BeautyRings
     let streak: Int
-    let xp: Int
-    let steps: [String]
-    let date: Date
+    let products: [String]
+    var style: Style = .editorialCream
+
+    private var isDarkCard: Bool { style == .velvetDark }
+    private var ink: Color { isDarkCard ? .white : Color(hex: 0x111521) }
+    private var subInk: Color { isDarkCard ? Color(hex: 0x99A3B8) : Color(hex: 0x626C82) }
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(hex: 0x1A1514), Color(hex: 0x3D231C), Color(hex: 0xC95D3A)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            VStack(spacing: 14) {
-                HStack {
-                    Text("mirrie")
-                        .font(.mirrie(30, weight: .black))
-                        .tracking(-0.6)
-                        .foregroundStyle(Color(hex: 0xFAF7F2))
-                    Spacer()
-                    HStack(spacing: 4) {
-                        Image(systemName: "flame.fill")
-                        Text("\(streak)").monospacedDigit()
-                    }
-                    .font(.mirrie(19, weight: .heavy))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Capsule().fill(Color(hex: 0xE87424)))
+        VStack(alignment: .leading, spacing: 14) {
+            // Top Receipt Header
+            HStack {
+                HStack(spacing: 6) {
+                    MirrieMascotView(mood: .celebrating, size: 28)
+                    Text("MIRRIE GLOW RECEIPT")
+                        .font(.system(size: 10, weight: .heavy, design: .rounded))
+                        .tracking(1.0)
+                        .foregroundStyle(subInk)
                 }
-                VStack(spacing: 12) {
-                    Text("GLOW SCORECARD")
-                        .font(.mirrie(12, weight: .black))
-                        .kerning(2.2)
-                        .foregroundStyle(Color(hex: 0x6D635B))
-                    Text(title)
-                        .font(.mirrie(22, weight: .heavy))
-                        .multilineTextAlignment(.center)
-                        .foregroundStyle(Color(hex: 0x1C1917))
-                    Text("\(category.title) · \(date.formatted(date: .abbreviated, time: .omitted))")
-                        .font(.mirrie(12, weight: .bold))
-                        .foregroundStyle(Color(hex: 0x6D635B))
-
-                    ZStack {
-                        StaticRing(progress: rings.hydration, color: Color(hex: 0x2D8CFF), lineWidth: 12)
-                            .frame(width: 150, height: 150)
-                        StaticRing(progress: rings.activesBalance, color: Color(hex: 0x2FA36B), lineWidth: 12)
-                            .frame(width: 120, height: 120)
-                        StaticRing(progress: rings.barrierSafety, color: Color(hex: 0xE85D75), lineWidth: 12)
-                            .frame(width: 90, height: 90)
-                        Text("\(score)")
-                            .font(.mirrie(30, weight: .black))
-                            .monospacedDigit()
-                            .foregroundStyle(Color(hex: 0x1C1917))
-                    }
+                Spacer()
+                Text("🔥 \(streak)-DAY STREAK")
+                    .font(.system(size: 10, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(MirrieTheme.flame)
+                    .padding(.horizontal, 9)
                     .padding(.vertical, 4)
-
-                    HStack(spacing: 16) {
-                        ringLegend("Hydration", rings.hydration, Color(hex: 0x2D8CFF))
-                        ringLegend("Actives", rings.activesBalance, Color(hex: 0x2FA36B))
-                        ringLegend("Barrier", rings.barrierSafety, Color(hex: 0xE85D75))
-                    }
-
-                    dashed
-                    VStack(alignment: .leading, spacing: 6) {
-                        ForEach(Array(steps.prefix(7).enumerated()), id: \.offset) { index, step in
-                            HStack {
-                                Text("\(index + 1). \(step)")
-                                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                                    .lineLimit(1)
-                                Spacer()
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 11, weight: .black))
-                                    .foregroundStyle(Color(hex: 0x2FA36B))
-                            }
-                            .foregroundStyle(Color(hex: 0x1C1917))
-                        }
-                    }
-                    dashed
-                    HStack {
-                        Text("TOTAL GLOW")
-                            .font(.system(size: 14, weight: .black, design: .monospaced))
-                        Spacer()
-                        Text("+\(xp) XP")
-                            .font(.system(size: 16, weight: .black, design: .monospaced))
-                            .foregroundStyle(Color(hex: 0xD96B43))
-                    }
-                    .foregroundStyle(Color(hex: 0x1C1917))
-                }
-                .padding(20)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(hex: 0xFAF7F2)))
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color(hex: 0xE7DFD3), lineWidth: 1.5))
-
-                Spacer(minLength: 0)
-                Text("Clash-checked with Mirrie")
-                    .font(.mirrie(14, weight: .heavy))
-                    .foregroundStyle(Color(hex: 0xFAF7F2).opacity(0.92))
+                    .background(MirrieTheme.flame.opacity(0.16), in: Capsule())
             }
-            .padding(24)
+
+            // Routine Title + Score Pill
+            HStack(alignment: .center) {
+                Text(routineTitle)
+                    .font(.system(size: 20, weight: .heavy, design: .rounded))
+                    .foregroundStyle(ink)
+                    .lineLimit(2)
+                Spacer()
+                Text("\(score)%")
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(MirrieTheme.electricMatcha)
+            }
+
+            // 3 Filled Harmony Rings
+            ThreeHarmonyRingsRow(rings: rings, ringSize: 50, lineWidth: 5.5, textColor: ink)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+
+            // Aesthetic Stacked Product List
+            VStack(alignment: .leading, spacing: 7) {
+                ForEach(Array(products.prefix(4).enumerated()), id: \.offset) { idx, name in
+                    HStack(spacing: 8) {
+                        Text("0\(idx + 1)")
+                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(MirrieTheme.sorbetRose)
+                        Text(name)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .foregroundStyle(ink)
+                            .lineLimit(1)
+                        Spacer()
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(MirrieTheme.electricMatcha)
+                    }
+                }
+            }
+            .padding(12)
+            .background((isDarkCard ? Color.white.opacity(0.06) : Color.black.opacity(0.035)), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+            // Footer watermark
+            HStack {
+                Text("Clash-Free ✓ • Skin Cycling")
+                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                    .foregroundStyle(subInk)
+                Spacer()
+                Text("mirrie.app")
+                    .font(.system(size: 10, weight: .heavy, design: .rounded))
+                    .foregroundStyle(MirrieTheme.sorbetRose)
+            }
         }
-        .frame(width: 360, height: 640)
-    }
-
-    private var dashed: some View {
-        Line()
-            .stroke(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-            .foregroundStyle(Color(hex: 0xD5C9B8))
-            .frame(height: 1)
-    }
-
-    private func ringLegend(_ title: String, _ value: Double, _ color: Color) -> some View {
-        VStack(spacing: 2) {
-            Text("\(Int((value * 100).rounded()))%")
-                .font(.mirrie(15, weight: .heavy))
-                .monospacedDigit()
-                .foregroundStyle(color)
-            Text(title)
-                .font(.mirrie(10, weight: .bold))
-                .foregroundStyle(Color(hex: 0x6D635B))
+        .padding(18)
+        .frame(maxWidth: .infinity)
+        .background {
+            switch style {
+            case .editorialCream:
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(Color(hex: 0xFFFDF8))
+            case .transparentOverlay:
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: 0xFFEAF0).opacity(0.92), Color(hex: 0xE8F7FE).opacity(0.92)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            case .velvetDark:
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(MirrieTheme.elevatedSlate)
+            }
         }
-    }
-}
-
-struct StaticRing: View {
-    let progress: Double
-    let color: Color
-    let lineWidth: CGFloat
-
-    var body: some View {
-        ZStack {
-            Circle().stroke(color.opacity(0.18), lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: max(0.001, min(1, progress)))
-                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+        .overlay {
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(isDarkCard ? MirrieTheme.darkBorder : MirrieTheme.coolPearl, lineWidth: 2)
         }
-        .padding(lineWidth / 2)
-    }
-}
-
-private struct Line: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: 0, y: rect.midY))
-        p.addLine(to: CGPoint(x: rect.width, y: rect.midY))
-        return p
     }
 }

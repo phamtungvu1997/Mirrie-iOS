@@ -218,19 +218,3 @@ final class SoundAndHapticsEngine {
                     let glide = note.frequency * (1 + 0.9 * (1 - exp(-t * 45)))
                     phase += 2 * .pi * glide / sampleRate
                     sample = sin(phase) * exp(-t * 32)
-                case .chirp:
-                    let sweep = note.frequency * (1 + t * 6)
-                    phase += 2 * .pi * sweep / sampleRate
-                    sample = sin(phase) * exp(-t * 26)
-                case .bell:
-                    phase += 2 * .pi * note.frequency / sampleRate
-                    overtonePhase += 2 * .pi * note.frequency * 2.76 / sampleRate
-                    sample = (sin(phase) + 0.4 * sin(overtonePhase)) * exp(-t * 5)
-                }
-                channel[index] += Float(sample * attack * note.gain)
-            }
-        }
-        for i in 0..<count { channel[i] = max(-0.95, min(0.95, channel[i])) }
-        return buffer
-    }
-}
