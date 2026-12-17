@@ -229,7 +229,7 @@ struct ScannerView: View {
         .onDisappear { camera.stop() }
         .onChange(of: selectedPhotoItem) { _, item in
             guard item != nil else { return }
-            analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .camera)
+            analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .demo)
         }
         .sheet(item: $analysisResult) { result in
             AnalysisResultView(analysis: result) {
@@ -247,10 +247,10 @@ struct ScannerView: View {
                     isLiveCameraActive = true
                     camera.start()
                 }
-                analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .camera)
+                analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .demo)
             }
         } else {
-            analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .camera)
+            analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .demo)
         }
     }
 
