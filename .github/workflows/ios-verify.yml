@@ -1,0 +1,150 @@
+name: iOS Verify (Xcode 26)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Generate, Build, Test & Screenshot
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          sw_vers
+
+      - name: Generate Mirrie.xcodeproj with XcodeGen
+        run: |
+          brew install xcodegen && xcodegen generate
+          ls -la Mirrie.xcodeproj Mirrie.xcodeproj/xcshareddata/xcschemes
+
+      - name: Commit generated Mirrie.xcodeproj back to main
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Mirrie.xcodeproj
+          if git diff --cached --quiet; then
+            echo "Mirrie.xcodeproj is already up to date."
+          else
+            git commit -m "chore: regenerate Mirrie.xcodeproj with XcodeGen on macos-26 [skip ci]"
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main && git push origin HEAD:main && break
+              echo "Push attempt $attempt failed, retrying..."
+              sleep $((attempt * 5))
+            done
+          fi
+
+      - name: Pick an available iPhone simulator
+        run: |
+          mkdir -p artifacts
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys, re
+          data = json.load(sys.stdin)["devices"]
+          best = None
+          for runtime, devices in data.items():
+              if "iOS" not in runtime:
+                  continue
+              version = tuple(int(x) for x in re.findall(r"\d+", runtime.split("iOS")[-1]))
+              for dev in devices:
+                  if dev.get("isAvailable", True) and dev.get("name", "").startswith("iPhone"):
+                      key = (version, "Pro" in dev["name"] and "Max" not in dev["name"], dev["name"])
+                      if best is None or key > best[0]:
+                          best = (key, dev["udid"], dev["name"], runtime)
+          if best:
+              print(best[1])
+              print("Selected %s on %s" % (best[2], best[3]), file=sys.stderr)
+          ')
+          if [ -z "$SIM_UDID" ]; then
+            echo "No available iPhone simulator found; creating one."
+            RUNTIME=$(xcrun simctl list runtimes available -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS"]; print(r[-1]["identifier"])')
+            DEVICE_TYPE=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=[x for x in json.load(sys.stdin)["devicetypes"] if x["name"].startswith("iPhone")]; print(d[-1]["identifier"])')
+            SIM_UDID=$(xcrun simctl create "Mirrie iPhone" "$DEVICE_TYPE" "$RUNTIME")
+          fi
+          echo "SIM_UDID=$SIM_UDID" >> "$GITHUB_ENV"
+          echo "Using simulator $SIM_UDID"
+
+      - name: Boot simulator
+        run: |
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+
+      - name: Build & run unit tests (xcodebuild test)
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Mirrie.xcodeproj \
+            -scheme Mirrie \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -derivedDataPath DerivedData \
+            -resultBundlePath artifacts/MirrieTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee artifacts/xcodebuild-test.log
+          echo "---- Test summary ----"
+          grep -E "(Test Suite|Executed|passed|failed|error:)" artifacts/xcodebuild-test.log | tail -n 80 || true
+
+      - name: Install & launch Mirrie, capture screenshots
+        run: |
+          set -euo pipefail
+          APP_PATH="DerivedData/Build/Products/Debug-iphonesimulator/Mirrie.app"
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
+          echo "Bundle id: $BUNDLE_ID"
+          xcrun simctl uninstall "$SIM_UDID" "$BUNDLE_ID" || true
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID"
+          sleep 4
+          xcrun simctl io "$SIM_UDID" screenshot artifacts/01-onboarding.png
+          xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie is not running after onboarding launch (crash?)"; exit 1; }
+
+          xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" || true
+          sleep 1
+          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" --ui-verify-dashboard
+          sleep 4
+          xcrun simctl io "$SIM_UDID" screenshot artifacts/02-dashboard-rings.png
+          xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie is not running after dashboard launch (crash?)"; exit 1; }
+
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/Mirrie-Simulator.app.zip
+          ls -la artifacts
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: mirrie-screenshots
+          path: |
+            artifacts/01-onboarding.png
+            artifacts/02-dashboard-rings.png
+          if-no-files-found: error
+
+      - name: Upload Simulator Mirrie.app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mirrie-Simulator-app
+          path: artifacts/Mirrie-Simulator.app.zip
+          if-no-files-found: error
+
+      - name: Upload xcodebuild logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-logs
+          path: artifacts/xcodebuild-test.log
+          if-no-files-found: ignore

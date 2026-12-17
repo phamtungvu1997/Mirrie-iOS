@@ -1,0 +1,107 @@
+name: Mirrie
+options:
+  bundleIdPrefix: com.mirrie
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "26.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ENABLE_PREVIEWS: YES
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Mirrie:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+      - path: Mirrie.storekit
+        buildPhase: none
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mirrie.app
+        PRODUCT_NAME: Mirrie
+        INFOPLIST_FILE: SupportingFiles/Mirrie/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_TESTABILITY: YES
+    dependencies:
+      - target: MirrieShareExtension
+        embed: true
+      - target: MirrieWidgets
+        embed: true
+  MirrieShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MirrieShareExtension
+      - path: Sources/Core/SharedAppGroupStore.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mirrie.app.share
+        PRODUCT_NAME: MirrieShareExtension
+        INFOPLIST_FILE: SupportingFiles/MirrieShareExtension/Info.plist
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: NO
+  MirrieWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MirrieWidgets
+      - path: Sources/Core/SharedAppGroupStore.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mirrie.app.widgets
+        PRODUCT_NAME: MirrieWidgets
+        INFOPLIST_FILE: SupportingFiles/MirrieWidgets/Info.plist
+        SKIP_INSTALL: YES
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+  MirrieTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/MirrieTests
+    dependencies:
+      - target: Mirrie
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mirrie.app.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Mirrie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Mirrie"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Mirrie:
+    build:
+      targets:
+        Mirrie: all
+        MirrieTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Mirrie.storekit
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - name: MirrieTests
+          parallelizable: false
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

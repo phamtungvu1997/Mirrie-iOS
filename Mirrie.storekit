@@ -1,0 +1,98 @@
+{
+  "identifier": "7A3E1C52",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_applicationInternalID": "6740000000",
+    "_compatibilityTimeRate": {
+      "3": 6
+    },
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21590001",
+      "localizations": [],
+      "name": "Mirrie Pro",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "59.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6740000101",
+          "introductoryOffer": {
+            "internalID": "6740000111",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Unlimited scans, conflict checks, routine player and Glow Streaks. 7-day free trial.",
+              "displayName": "Mirrie Pro Annual",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.mirrie.pro.annual",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Mirrie Pro Annual",
+          "subscriptionGroupID": "21590001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "12.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "6740000102",
+          "localizations": [
+            {
+              "description": "All Mirrie Pro features, billed monthly.",
+              "displayName": "Mirrie Pro Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.mirrie.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Mirrie Pro Monthly",
+          "subscriptionGroupID": "21590001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "35.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6740000103",
+          "localizations": [
+            {
+              "description": "Welcome offer: 40% off your first year of Mirrie Pro.",
+              "displayName": "Mirrie Pro Annual (Welcome 40% Off)",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.mirrie.pro.annual.welcome",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Mirrie Pro Welcome Offer Annual",
+          "subscriptionGroupID": "21590001",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

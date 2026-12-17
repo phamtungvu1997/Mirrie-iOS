@@ -1,0 +1,6 @@
+# Build products only. Mirrie.xcodeproj and its shared schemes are intentionally committed.
+DerivedData/
+build/
+xcuserdata/
+.DS_Store
+artifacts/
