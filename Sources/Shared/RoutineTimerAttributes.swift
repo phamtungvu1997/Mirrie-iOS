@@ -17,11 +17,12 @@ struct RoutineTimerAttributes: ActivityAttributes {
     var emoji: String
 }
 
-/// Safe ActivityKit controller that no-ops gracefully on simulator or when Live Activities are disabled.
+/// Safe, Swift 6 strict-concurrency ActivityKit controller that no-ops gracefully on simulator
+/// or when Live Activities are disabled.
 @MainActor
 final class MirrieLiveActivityController {
     static let shared = MirrieLiveActivityController()
-    private var currentActivity: Activity<RoutineTimerAttributes>?
+    private var currentActivityID: String?
 
     private init() {}
 
@@ -38,11 +39,13 @@ final class MirrieLiveActivityController {
             isPaused: false
         )
         let content = ActivityContent(state: state, staleDate: state.endDate.addingTimeInterval(60))
-        currentActivity = try? Activity<RoutineTimerAttributes>.request(attributes: attrs, content: content, pushType: nil)
+        if let activity = try? Activity<RoutineTimerAttributes>.request(attributes: attrs, content: content, pushType: nil) {
+            currentActivityID = activity.id
+        }
     }
 
     func update(stepTitle: String, nextStepTitle: String, secondsRemaining: Int, totalSeconds: Int, isPaused: Bool) {
-        guard let currentActivity else { return }
+        guard let id = currentActivityID else { return }
         let state = RoutineTimerAttributes.ContentState(
             stepTitle: stepTitle,
             nextStepTitle: nextStepTitle,
@@ -52,12 +55,20 @@ final class MirrieLiveActivityController {
             isPaused: isPaused
         )
         let content = ActivityContent(state: state, staleDate: state.endDate.addingTimeInterval(60))
-        Task { await currentActivity.update(content) }
+        Task {
+            if let activity = Activity<RoutineTimerAttributes>.activities.first(where: { $0.id == id }) {
+                await activity.update(content)
+            }
+        }
     }
 
     func end() {
-        guard let currentActivity else { return }
-        self.currentActivity = nil
-        Task { await currentActivity.end(nil, dismissalPolicy: .immediate) }
+        guard let id = currentActivityID else { return }
+        currentActivityID = nil
+        Task {
+            if let activity = Activity<RoutineTimerAttributes>.activities.first(where: { $0.id == id }) {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
     }
 }
