@@ -21,14 +21,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Select Xcode 26 & print environment
+      - name: Show Xcode 26 toolchain
         run: |
-          if [ -d /Applications/Xcode_26.app ]; then
-            sudo xcode-select -s /Applications/Xcode_26.app
-          elif ls -d /Applications/Xcode_26*.app >/dev/null 2>&1; then
-            sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | head -n 1)"
-          fi
           xcodebuild -version
+          swift --version
           xcrun simctl list runtimes
 
       - name: Install XcodeGen and generate Mirrie.xcodeproj
