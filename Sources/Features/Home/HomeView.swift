@@ -6,6 +6,8 @@ import UIKit
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppRouter.self) private var router
+    @Environment(StoreKitManager.self) private var store
+    @Environment(GrowthFunnelTracker.self) private var growth
     @Query(sort: \RoutineRecord.createdAt) private var routines: [RoutineRecord]
     @Query private var profiles: [UserProfileRecord]
     @Query(sort: \StreakLogRecord.day) private var logs: [StreakLogRecord]
@@ -69,7 +71,7 @@ struct HomeView: View {
             FloatingActionMenu(isOpen: $fabOpen) { action in
                 fabOpen = false
                 switch action {
-                case .scan: router.isScannerPresented = true
+                case .scan: router.requestScanner(isPro: store.isPro || (profile?.isPro == true), growth: growth)
                 case .importLink: router.openImporter(prefill: nil)
                 case .demo: router.isDemoPickerPresented = true
                 }
@@ -78,6 +80,7 @@ struct HomeView: View {
             .padding(.bottom, 18)
         }
         .background(MirrieTheme.background.ignoresSafeArea())
+        .accessibilityIdentifier("screen.dashboard")
         .sheet(isPresented: $showHeatmap) {
             StreakHeatmapSheet()
                 .presentationDetents([.large])
@@ -108,7 +111,13 @@ struct HomeView: View {
             router.playNextRequested = false
             playing = activeRoutines.first { !$0.isCompleted(on: Date()) } ?? activeRoutines.first
         }
-        .task { refreshImportSignals() }
+        .task {
+            refreshImportSignals()
+            if router.playNextRequested {
+                router.playNextRequested = false
+                playing = activeRoutines.first { !$0.isCompleted(on: Date()) } ?? activeRoutines.first
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             refreshImportSignals()
         }

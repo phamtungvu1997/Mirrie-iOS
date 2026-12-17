@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 9:16 vertical "receipt" scorecard built for TikTok / IG Stories. Uses static (non-animated)
-/// rings so ImageRenderer captures the final state.
+/// 9:16 vertical editorial "receipt" scorecard built for TikTok / IG Stories. Uses static (non-animated)
+/// rings so ImageRenderer captures the crisp final state with zero generic purple gradients.
 struct GlowScorecardView: View {
     let title: String
     let category: RoutineCategory
@@ -14,53 +14,59 @@ struct GlowScorecardView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(hex: 0x1CB0F6), Color(hex: 0xA560F0), Color(hex: 0xFF6B8B)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(
+                colors: [Color(hex: 0x1A1514), Color(hex: 0x3D231C), Color(hex: 0xC95D3A)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
             VStack(spacing: 14) {
                 HStack {
                     Text("mirrie")
                         .font(.mirrie(30, weight: .black))
-                        .foregroundStyle(.white)
+                        .tracking(-0.6)
+                        .foregroundStyle(Color(hex: 0xFAF7F2))
                     Spacer()
                     HStack(spacing: 4) {
                         Image(systemName: "flame.fill")
                         Text("\(streak)").monospacedDigit()
                     }
-                    .font(.mirrie(20, weight: .heavy))
+                    .font(.mirrie(19, weight: .heavy))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(Capsule().fill(Color(hex: 0xFF9600)))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(Color(hex: 0xE87424)))
                 }
                 VStack(spacing: 12) {
                     Text("GLOW SCORECARD")
-                        .font(.mirrie(14, weight: .black))
-                        .kerning(2)
-                        .foregroundStyle(Color(hex: 0x6E6E78))
+                        .font(.mirrie(12, weight: .black))
+                        .kerning(2.2)
+                        .foregroundStyle(Color(hex: 0x6D635B))
                     Text(title)
                         .font(.mirrie(22, weight: .heavy))
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(Color(hex: 0x14151A))
+                        .foregroundStyle(Color(hex: 0x1C1917))
                     Text("\(category.title) · \(date.formatted(date: .abbreviated, time: .omitted))")
                         .font(.mirrie(12, weight: .bold))
-                        .foregroundStyle(Color(hex: 0x6E6E78))
+                        .foregroundStyle(Color(hex: 0x6D635B))
 
                     ZStack {
-                        StaticRing(progress: rings.hydration, color: Color(hex: 0x1CB0F6), lineWidth: 12)
+                        StaticRing(progress: rings.hydration, color: Color(hex: 0x2D8CFF), lineWidth: 12)
                             .frame(width: 150, height: 150)
-                        StaticRing(progress: rings.activesBalance, color: Color(hex: 0x34C759), lineWidth: 12)
+                        StaticRing(progress: rings.activesBalance, color: Color(hex: 0x2FA36B), lineWidth: 12)
                             .frame(width: 120, height: 120)
-                        StaticRing(progress: rings.barrierSafety, color: Color(hex: 0xFF6B8B), lineWidth: 12)
+                        StaticRing(progress: rings.barrierSafety, color: Color(hex: 0xE85D75), lineWidth: 12)
                             .frame(width: 90, height: 90)
                         Text("\(score)")
                             .font(.mirrie(30, weight: .black))
                             .monospacedDigit()
-                            .foregroundStyle(Color(hex: 0x14151A))
+                            .foregroundStyle(Color(hex: 0x1C1917))
                     }
                     .padding(.vertical, 4)
 
-                    HStack(spacing: 14) {
-                        ringLegend("Hydration", rings.hydration, Color(hex: 0x1CB0F6))
-                        ringLegend("Actives", rings.activesBalance, Color(hex: 0x34C759))
-                        ringLegend("Barrier", rings.barrierSafety, Color(hex: 0xFF6B8B))
+                    HStack(spacing: 16) {
+                        ringLegend("Hydration", rings.hydration, Color(hex: 0x2D8CFF))
+                        ringLegend("Actives", rings.activesBalance, Color(hex: 0x2FA36B))
+                        ringLegend("Barrier", rings.barrierSafety, Color(hex: 0xE85D75))
                     }
 
                     dashed
@@ -73,8 +79,9 @@ struct GlowScorecardView: View {
                                 Spacer()
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 11, weight: .black))
+                                    .foregroundStyle(Color(hex: 0x2FA36B))
                             }
-                            .foregroundStyle(Color(hex: 0x14151A))
+                            .foregroundStyle(Color(hex: 0x1C1917))
                         }
                     }
                     dashed
@@ -84,16 +91,18 @@ struct GlowScorecardView: View {
                         Spacer()
                         Text("+\(xp) XP")
                             .font(.system(size: 16, weight: .black, design: .monospaced))
+                            .foregroundStyle(Color(hex: 0xD96B43))
                     }
-                    .foregroundStyle(Color(hex: 0x14151A))
+                    .foregroundStyle(Color(hex: 0x1C1917))
                 }
                 .padding(20)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(hex: 0xFAFAFC)))
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color(hex: 0xFAF7F2)))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color(hex: 0xE7DFD3), lineWidth: 1.5))
 
                 Spacer(minLength: 0)
-                Text("Clash-checked with Mirrie ✨")
-                    .font(.mirrie(15, weight: .heavy))
-                    .foregroundStyle(.white)
+                Text("Clash-checked with Mirrie")
+                    .font(.mirrie(14, weight: .heavy))
+                    .foregroundStyle(Color(hex: 0xFAF7F2).opacity(0.92))
             }
             .padding(24)
         }
@@ -103,7 +112,7 @@ struct GlowScorecardView: View {
     private var dashed: some View {
         Line()
             .stroke(style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-            .foregroundStyle(Color(hex: 0xD1D1D8))
+            .foregroundStyle(Color(hex: 0xD5C9B8))
             .frame(height: 1)
     }
 
@@ -115,7 +124,7 @@ struct GlowScorecardView: View {
                 .foregroundStyle(color)
             Text(title)
                 .font(.mirrie(10, weight: .bold))
-                .foregroundStyle(Color(hex: 0x6E6E78))
+                .foregroundStyle(Color(hex: 0x6D635B))
         }
     }
 }

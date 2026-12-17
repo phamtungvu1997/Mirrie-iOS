@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Step 7: Cal AI "Building your custom plan…" animated checklist + 30-day projection curve.
+/// Step 7: Cal AI-style custom plan builder with tactile checklist ticks and a 30-day Harmony projection chart.
 struct PlanLoaderStepView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
@@ -12,10 +12,10 @@ struct PlanLoaderStepView: View {
 
     private var checklist: [String] {
         [
-            "Reading your \(answers.skinType.isEmpty ? "skin" : answers.skinType.lowercased()) skin profile",
+            "Calibrating for \(answers.skinType.isEmpty ? "your" : answers.skinType.lowercased()) skin",
             "Loading 22 ingredient clash rules",
-            "Building AM, PM, hair & nail routines",
-            "Setting your Glow Streak goal"
+            "Building AM, PM, hair & nail slots",
+            "Setting your 30-day Glow Streak goal"
         ]
     }
 
@@ -40,21 +40,27 @@ struct PlanLoaderStepView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    Text(done ? "PLAN READY" : "PERSONALIZING")
+                        .font(.mirrie(11, weight: .black))
+                        .tracking(1.1)
+                        .foregroundStyle(done ? MirrieTheme.actives : MirrieTheme.terracotta)
+
                     Text(done ? "Your glow plan is ready" : "Building your custom plan…")
-                        .font(.mirrie(28, weight: .heavy))
+                        .font(.mirrie(29, weight: .heavy))
+                        .tracking(-0.4)
                         .foregroundStyle(MirrieTheme.ink)
                         .contentTransition(.opacity)
 
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text("\(percent)")
-                            .tabularRounded(64, weight: .black)
+                            .tabularRounded(60, weight: .black)
                             .foregroundStyle(MirrieTheme.ink)
                             .contentTransition(.numericText(value: Double(percent)))
                         Text("%")
-                            .font(.mirrie(28, weight: .heavy))
+                            .font(.mirrie(26, weight: .heavy))
                             .foregroundStyle(MirrieTheme.inkSecondary)
                     }
-                    ChunkyProgressBar(progress: Double(percent) / 100, tint: MirrieTheme.hydration)
+                    ChunkyProgressBar(progress: Double(percent) / 100, tint: MirrieTheme.terracotta)
                         .frame(height: 14)
 
                     VStack(alignment: .leading, spacing: 14) {
@@ -62,7 +68,7 @@ struct PlanLoaderStepView: View {
                             HStack(spacing: 12) {
                                 ZStack {
                                     Circle()
-                                        .strokeBorder(index < checked ? MirrieTheme.actives : MirrieTheme.border, lineWidth: 2)
+                                        .strokeBorder(index < checked ? MirrieTheme.actives : MirrieTheme.borderStrong, lineWidth: 2)
                                         .background(Circle().fill(index < checked ? MirrieTheme.actives : .clear))
                                     if index < checked {
                                         Image(systemName: "checkmark")
@@ -82,9 +88,10 @@ struct PlanLoaderStepView: View {
 
                     if done {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Projected Harmony Score")
+                            Text("30-Day Projected Harmony Score")
                                 .font(.mirrie(17, weight: .heavy))
-                            Text("People with your profile reach 90+ in about 30 days when routines are clash-free.")
+                                .foregroundStyle(MirrieTheme.ink)
+                            Text("Consistent, clash-free routines typically climb past 90 within 4 weeks.")
                                 .font(.mirrie(13, weight: .medium))
                                 .foregroundStyle(MirrieTheme.inkSecondary)
                             Chart(projection) { point in
@@ -99,23 +106,21 @@ struct PlanLoaderStepView: View {
                             }
                             .chartForegroundStyleScale(["With Mirrie": MirrieTheme.actives, "Guessing": MirrieTheme.inkSecondary])
                             .chartYScale(domain: 40...100)
-                            .chartXAxis {
-                                AxisMarks(values: [0, 10, 20, 30])
-                            }
-                            .frame(height: 180)
+                            .chartXAxis { AxisMarks(values: [0, 10, 20, 30]) }
+                            .frame(height: 176)
                         }
                         .mirrieCard()
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 16)
+                .padding(.top, 10)
                 .padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
 
-            Button(done ? "See my plan" : "Building…") { onContinue() }
-                .buttonStyle(.tactile(MirrieTheme.actives))
+            Button(done ? "See my custom plan" : "Building…") { onContinue() }
+                .buttonStyle(.tactile(MirrieTheme.actives, sound: .complete))
                 .disabled(!done)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
@@ -126,16 +131,16 @@ struct PlanLoaderStepView: View {
     private func runLoader() async {
         guard !done else { return }
         for value in stride(from: 0, through: 100, by: 2) {
-            try? await Task.sleep(for: .milliseconds(55))
+            try? await Task.sleep(for: .milliseconds(50))
             withAnimation(.snappy) { percent = value }
             let shouldCheck = min(checklist.count, value / 25)
             if shouldCheck > checked {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { checked = shouldCheck }
+                withAnimation(MirrieTheme.Motion.bouncy) { checked = shouldCheck }
                 SoundAndHapticsEngine.shared.play(.select)
                 SoundAndHapticsEngine.shared.impact(.light)
             }
         }
         SoundAndHapticsEngine.shared.celebrate()
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { done = true }
+        withAnimation(MirrieTheme.Motion.editorial) { done = true }
     }
 }

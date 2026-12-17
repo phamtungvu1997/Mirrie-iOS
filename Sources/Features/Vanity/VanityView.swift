@@ -48,6 +48,7 @@ struct VanityView: View {
             }
             .padding(.top, 8)
             .background(MirrieTheme.background.ignoresSafeArea())
+        .accessibilityIdentifier("screen.vanity")
             .navigationTitle("Vanity")
             .toolbar {
                 if segment == .toBuy {

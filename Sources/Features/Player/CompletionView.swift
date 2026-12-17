@@ -39,7 +39,7 @@ struct CompletionView: View {
                 if let milestone = info.milestone {
                     Label("\(milestone)-day milestone unlocked!", systemImage: "gift.fill")
                         .font(.mirrie(15, weight: .heavy))
-                        .foregroundStyle(MirrieTheme.grape)
+                        .foregroundStyle(MirrieTheme.terracotta)
                 }
                 if info.shieldEarned {
                     Label("You earned a Freeze Shield", systemImage: "snowflake")
@@ -149,7 +149,7 @@ struct ConfettiView: View {
             vy: Double.random(in: -1.25 ... -0.6),
             spin: Double.random(in: -8...8),
             size: Double.random(in: 6...12),
-            color: [MirrieTheme.hydration, MirrieTheme.actives, MirrieTheme.barrier, MirrieTheme.gold, MirrieTheme.grape, MirrieTheme.flame].randomElement() ?? MirrieTheme.gold,
+            color: [MirrieTheme.hydration, MirrieTheme.actives, MirrieTheme.barrier, MirrieTheme.gold, MirrieTheme.terracotta, MirrieTheme.flame].randomElement() ?? MirrieTheme.gold,
             delay: Double.random(in: 0...0.25)
         )
     }

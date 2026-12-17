@@ -10,14 +10,14 @@ All patterns below were studied from real top-grossing iOS flows via the **Mobbi
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| Background | Pure Alabaster `#FAFAFC` | Obsidian `#0E0F12` | App canvas |
+| Background | Warm Ivory `#FAF7F2` | Velvet Obsidian `#111010` | App canvas |
 | Surface | `#FFFFFF` | `#17181D` | Cards |
 | Border | `#E5E5EA` | `#2C2D35` | 1.5–2pt crisp outlines + 3pt card lip |
 | Ink | `#14151A` | `#F5F5F7` | Primary text |
-| Hydration ring | `#1CB0F6` | | Ring 1, primary CTA |
-| Actives Balance ring | `#34C759` | | Ring 2, success/continue |
-| Barrier Safety ring | `#FF6B8B` | | Ring 3 |
-| Solar Flame | `#FF9600` | | Glow Streak, badges |
+| Hydration ring | `#2D8CFF` | | Ring 1, primary CTA |
+| Actives Balance ring | `#2FA36B` | | Ring 2, success/continue |
+| Barrier Safety ring | `#E85D75` | | Ring 3 |
+| Solar Terracotta | `#D96B43` / `#E87424` | | Glow Streak, badges |
 | Frost Shield | `#32ADE6` | | Freeze Shields |
 
 * **Type:** SF Pro Rounded, heavy/black weights for headlines; all numbers use `monospacedDigit()` (tabular) so scores and timers never jitter while animating (`contentTransition(.numericText)`).
@@ -132,3 +132,19 @@ Shimmer segmented progress, one step per card, circular absorption/cure countdow
 * **Duolingo – Completing a lesson / story lesson:** chunky progress bar, tactile lip buttons, celebration screen with XP & streak stats; **Duolingo – Streak / Personal streak / streak calendar screens:** flame HUD, calendar heatmap, streak freeze.
 * **Alma, bless., Apple Music, N26, Headspace, AllTrails, stoic. trial paywalls:** transparent trial timeline, reminder promise, plan toggle with savings badge; **stoic., WhatsApp, Open, ClassPass discount screens:** post-dismiss special-offer recovery sheet.
 * **N26, Headspace, Imprint, Ladder loaders:** animated checklist + percentage "custom plan" loaders.
+
+---
+
+## 6. Jake Castillo (`@jakecastilloooo`) Consumer-App Patterns Applied
+
+Studied from [Jake Castillo on X](https://x.com/jakecastilloooo) (Co-founder & COO of Cal AI, acquired by MyFitnessPal) and integrated across Mirrie's core funnel, monetization engine, and editorial UI:
+
+| Pattern | Principle | Implementation in Mirrie |
+|---|---|---|
+| **Built-In Paywall Experimentation (~4 tests/week)** | Never ship a static paywall; make variants switchable from Day 1. | `Sources/Core/GrowthExperimentEngine.swift` (`PaywallVariant`: `.trialTimeline7Day` organic default, `.hardPaywall3DayTrial` paid-traffic, `.annualAnchor` value-first) wired into `Sources/Features/Onboarding/PaywallView.swift`. |
+| **North-Star Funnel KPIs (75%+ View, 10%+ Conv, Annual Proceeds/User)** | Never optimize conversion rate in isolation—optimize net **Annual Proceeds per User** after Apple's cut and retention. | `GrowthFunnelMetrics` tracks installs, onboarding steps, Aha! scans, paywall views, trials, annual/monthly/welcome conversions, `paywallViewRate` (target ≥ 75%), `paywallConversionRate` (target ≥ 10%), and `estimatedAnnualProceedsPerUser()`. Verified in `Tests/MirrieTests/GrowthExperimentEngineTests.swift`. |
+| **Disciplined Hard-Paywall Gating** | Don't give away unlimited scans for free when the scan is what brought users in. Deliver 1 unforgettable Aha! scan, then gate unlimited scans cleanly. | `GrowthExperimentEngine.canPerformScan(isPro:)` + `AppRouter.requestScanner(isPro:growth:)` in `MirrieApp.swift` and `HomeView.swift`. |
+| **3-Day Paid vs. 7-Day Organic Trials** | Match trial length to acquisition payback: 7-day organic default, 3-day paid-traffic variant. | `PaywallVariant.trialDays` & `reminderDay` dynamically update `TrialTimeline`, CTA copy, and renewal disclosure in `PaywallView.swift`. |
+| **Filmable 2-Second Magic Moment** | The scan-to-reveal must look unmistakable and effortless in a 2-second TikTok/IG UGC clip. | `AhaDemoStepView.swift` & `ScannerView.swift`: corner-lock viewfinder, terracotta/coral sweeping laser, instant 0–100 Harmony Score, crimson **"CONFLICT CAUGHT"** banner, and 3 Beauty Rings spring-fill. |
+| **Original Editorial Beauty Craft (Zero AI Slop)** | Hold every screen to Apple Design Award & Duolingo-caliber polish without copying Duolingo 1-to-1; eliminate generic purple-on-white AI gradients. | `MirrieTheme.swift` (Warm Ivory `#FAF7F2` / Velvet Obsidian `#111010` / Terracotta `#D96B43` / Coral `#E85D75` / Botanical Sage `#2FA36B`), `MirrieMascotView.swift` reactive moods (`.happyBounce`, `.encouragingNod`), staggered spring entrances, and editorial 9:16 `GlowScorecardView.swift`. |
+| **App Store Review Guideline 3.1.2 & Apple HIG** | Zero dead buttons, clear subscription title/duration/price/auto-renewal disclosure, working Restore Purchases + Terms/Privacy links, 44pt+ hit targets, and crystal-clear `Info.plist` privacy copy. | `PaywallView.swift`, `SupportingFiles/Mirrie/Info.plist`, and 7-flow automated verification in `Tests/MirrieUITests/MirrieFlowUITests.swift`. |

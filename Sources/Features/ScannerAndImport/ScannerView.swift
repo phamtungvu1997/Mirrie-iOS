@@ -105,10 +105,10 @@ struct ScannerView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
 
                 if phase == .scanning {
-                    LinearGradient(colors: [MirrieTheme.hydration.opacity(0), MirrieTheme.hydration.opacity(0.4)], startPoint: .top, endPoint: .bottom)
+                    LinearGradient(colors: [MirrieTheme.terracotta.opacity(0), MirrieTheme.terracotta.opacity(0.4)], startPoint: .top, endPoint: .bottom)
                         .frame(height: 90)
                         .overlay(alignment: .bottom) {
-                            Rectangle().fill(MirrieTheme.hydration).frame(height: 3).shadow(color: MirrieTheme.hydration, radius: 10)
+                            Rectangle().fill(MirrieTheme.terracotta).frame(height: 3).shadow(color: MirrieTheme.terracotta, radius: 10)
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
                         .offset(y: laser ? geo.size.height - 90 : 0)

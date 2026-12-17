@@ -84,12 +84,25 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Mirrie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Mirrie"
         BUNDLE_LOADER: "$(TEST_HOST)"
+  MirrieUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/MirrieUITests
+    dependencies:
+      - target: Mirrie
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mirrie.app.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Mirrie
 schemes:
   Mirrie:
     build:
       targets:
         Mirrie: all
         MirrieTests: [test]
+        MirrieUITests: [test]
     run:
       config: Debug
       storeKitConfiguration: Mirrie.storekit
@@ -98,6 +111,8 @@ schemes:
       gatherCoverageData: true
       targets:
         - name: MirrieTests
+          parallelizable: false
+        - name: MirrieUITests
           parallelizable: false
     profile:
       config: Release

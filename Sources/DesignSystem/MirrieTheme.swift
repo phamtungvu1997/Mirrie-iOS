@@ -1,39 +1,71 @@
 import SwiftUI
 import UIKit
 
-/// Mirrie design tokens. Pure Alabaster / Obsidian adaptive surfaces, crisp 1.5–2pt borders,
-/// bold tabular SF Pro Rounded numerals and the three Beauty Ring accents.
+/// Mirrie design tokens: Warm Editorial Ivory / Blush / Coral / Terracotta / Sage / Obsidian.
+/// Crisp 1.5–2pt borders, bold tabular SF Pro Rounded numerals, and deliberate tactile warmth
+/// with zero generic AI gradients or purple defaults.
 enum MirrieTheme {
-    // MARK: Brand accents
-    static let hydration = Color(hex: 0x1CB0F6)
-    static let actives = Color(hex: 0x34C759)
-    static let barrier = Color(hex: 0xFF6B8B)
-    static let flame = Color(hex: 0xFF9600)
-    static let frost = Color(hex: 0x32ADE6)
-    static let gold = Color(hex: 0xFFC800)
-    static let grape = Color(hex: 0xA560F0)
-    static let danger = Color(hex: 0xFF4B4B)
+    // MARK: Brand & Beauty Ring accents
+    /// Ring 1: Hydration clarity (crisp sky blue).
+    static let hydration = Color(hex: 0x2D8CFF)
+    /// Ring 2: Actives Balance (botanical sage green).
+    static let actives = Color(hex: 0x2FA36B)
+    /// Ring 3: Barrier Safety (warm coral rose).
+    static let barrier = Color(hex: 0xE85D75)
 
-    // MARK: Adaptive surfaces
-    static let alabaster = Color(hex: 0xFAFAFC)
-    static let obsidian = Color(hex: 0x0E0F12)
-    static let background = Color(light: 0xFAFAFC, dark: 0x0E0F12)
-    static let surface = Color(light: 0xFFFFFF, dark: 0x17181D)
-    static let surfaceRaised = Color(light: 0xF2F2F7, dark: 0x202128)
-    static let border = Color(light: 0xE5E5EA, dark: 0x2C2D35)
-    static let borderStrong = Color(light: 0xD1D1D8, dark: 0x3A3B45)
-    static let ink = Color(light: 0x14151A, dark: 0xF5F5F7)
-    static let inkSecondary = Color(light: 0x6E6E78, dark: 0x9A9AA5)
+    // MARK: Editorial accents
+    /// Warm terracotta for primary highlights, editorial ribbons, and milestones.
+    static let terracotta = Color(hex: 0xD96B43)
+    /// Soft blush tint for warm editorial pill backgrounds & mascot cheeks.
+    static let blush = Color(light: 0xFCE8EC, dark: 0x352026)
+    /// Solar amber-terracotta for Glow Streaks and urgency badges.
+    static let flame = Color(hex: 0xE87424)
+    /// Cool frost blue for Freeze Shields.
+    static let frost = Color(hex: 0x3B9ED8)
+    /// Warm gold for Milestone Chests & XP rewards.
+    static let gold = Color(hex: 0xE5A91A)
+    /// Unmistakable crimson for Clash Alert callouts.
+    static let danger = Color(hex: 0xD93B3B)
 
-    // MARK: Metrics
+    // MARK: Adaptive surfaces (Warm Ivory / Velvet Obsidian)
+    static let ivory = Color(hex: 0xFAF7F2)
+    static let alabaster = ivory
+    static let obsidian = Color(hex: 0x111010)
+    static let background = Color(light: 0xFAF7F2, dark: 0x111010)
+    static let surface = Color(light: 0xFFFFFF, dark: 0x1A1818)
+    static let surfaceRaised = Color(light: 0xF3EDE4, dark: 0x242120)
+    static let border = Color(light: 0xE7DFD3, dark: 0x2F2B28)
+    static let borderStrong = Color(light: 0xD5C9B8, dark: 0x423D39)
+    static let ink = Color(light: 0x1C1917, dark: 0xF6F2EB)
+    static let inkSecondary = Color(light: 0x6D635B, dark: 0xA89E94)
+
+    // MARK: Metrics & Spacing
     static let borderWidth: CGFloat = 2
     static let hairline: CGFloat = 1.5
     static let controlCorner: CGFloat = 16
     static let cardCorner: CGFloat = 22
     static let lipDepth: CGFloat = 4
 
-    static let glowGradient = LinearGradient(
-        colors: [Color(hex: 0x1CB0F6), Color(hex: 0xA560F0), Color(hex: 0xFF6B8B)],
+    enum Spacing {
+        static let xs: CGFloat = 6
+        static let sm: CGFloat = 10
+        static let md: CGFloat = 16
+        static let lg: CGFloat = 24
+        static let xl: CGFloat = 32
+    }
+
+    enum Motion {
+        static let snappy: Animation = .spring(response: 0.28, dampingFraction: 0.72)
+        static let bouncy: Animation = .spring(response: 0.38, dampingFraction: 0.62)
+        static let editorial: Animation = .spring(response: 0.46, dampingFraction: 0.84)
+        static func stagger(_ index: Int, base: Double = 0.04) -> Animation {
+            .spring(response: 0.42, dampingFraction: 0.78).delay(Double(index) * base)
+        }
+    }
+
+    /// Deliberate warm editorial accent gradient (Terracotta -> Coral). Zero purple.
+    static let editorialWarmGradient = LinearGradient(
+        colors: [Color(hex: 0xD96B43), Color(hex: 0xE85D75)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
@@ -61,7 +93,7 @@ extension Color {
         let ui = UIColor(self)
         var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         guard ui.getHue(&h, saturation: &s, brightness: &b, alpha: &a) else { return self }
-        return Color(uiColor: UIColor(hue: h, saturation: min(1, s * 1.05), brightness: max(0, b - amount), alpha: a))
+        return Color(uiColor: UIColor(hue: h, saturation: min(1, s * 1.06), brightness: max(0, b - amount), alpha: a))
     }
 }
 
@@ -109,9 +141,26 @@ struct MirrieCardModifier: ViewModifier {
     }
 }
 
+struct StaggeredEntranceModifier: ViewModifier {
+    let index: Int
+    let appeared: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(appeared ? 1 : 0)
+            .offset(y: appeared ? 0 : 14)
+            .animation(MirrieTheme.Motion.stagger(index), value: appeared)
+    }
+}
+
 extension View {
     func mirrieCard(padding: CGFloat = 16, corner: CGFloat = MirrieTheme.cardCorner, lip: Bool = true) -> some View {
         modifier(MirrieCardModifier(padding: padding, corner: corner, lip: lip))
+    }
+
+    /// Staggered Duolingo-style spring entrance for screen items.
+    func staggeredEntrance(index: Int, appeared: Bool) -> some View {
+        modifier(StaggeredEntranceModifier(index: index, appeared: appeared))
     }
 
     /// Bold, tabular rounded numerals that never jitter while animating.
@@ -136,7 +185,7 @@ struct MirriePill: View {
         .padding(.horizontal, 11)
         .padding(.vertical, 7)
         .background(Capsule().fill(tint.opacity(0.12)))
-        .overlay(Capsule().strokeBorder(tint.opacity(0.35), lineWidth: MirrieTheme.hairline))
+        .overlay(Capsule().strokeBorder(tint.opacity(0.32), lineWidth: MirrieTheme.hairline))
     }
 }
 
@@ -145,7 +194,8 @@ struct MirrieWordmark: View {
     var body: some View {
         Text("mirrie")
             .font(.mirrie(size, weight: .black))
-            .foregroundStyle(MirrieTheme.glowGradient)
+            .tracking(-0.6)
+            .foregroundStyle(MirrieTheme.editorialWarmGradient)
             .accessibilityLabel("Mirrie")
     }
 }

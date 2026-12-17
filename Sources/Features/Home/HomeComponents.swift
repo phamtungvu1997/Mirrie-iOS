@@ -5,7 +5,7 @@ extension RoutineCategory {
     var tint: Color {
         switch self {
         case .am: return MirrieTheme.flame
-        case .pm: return MirrieTheme.grape
+        case .pm: return MirrieTheme.terracotta
         case .washDay: return MirrieTheme.hydration
         case .nailPrep: return MirrieTheme.barrier
         }
@@ -231,7 +231,7 @@ struct ImportToast: View {
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 40)
-                    .background(Circle().fill(MirrieTheme.glowGradient))
+                    .background(Circle().fill(MirrieTheme.editorialWarmGradient))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.mirrie(15, weight: .heavy)).foregroundStyle(MirrieTheme.ink)
                     Text(subtitle).font(.mirrie(12, weight: .medium)).foregroundStyle(MirrieTheme.inkSecondary).lineLimit(1)
@@ -271,7 +271,7 @@ enum FABAction: CaseIterable {
         switch self {
         case .scan: return MirrieTheme.hydration
         case .importLink: return MirrieTheme.barrier
-        case .demo: return MirrieTheme.grape
+        case .demo: return MirrieTheme.terracotta
         }
     }
 }

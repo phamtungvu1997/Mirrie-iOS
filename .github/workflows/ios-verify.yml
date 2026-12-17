@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Generate, Build, Test & Screenshot
+    name: Generate, Build, Test & Screenshot (7 Flows)
     runs-on: macos-26
     timeout-minutes: 75
     steps:
@@ -87,7 +87,7 @@ jobs:
           xcrun simctl bootstatus "$SIM_UDID" -b
           xcrun simctl status_bar "$SIM_UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
 
-      - name: Build & run unit tests (xcodebuild test)
+      - name: Build & run unit + UI tests (xcodebuild test)
         run: |
           set -o pipefail
           xcodebuild test \
@@ -101,7 +101,7 @@ jobs:
           echo "---- Test summary ----"
           grep -E "(Test Suite|Executed|passed|failed|error:)" artifacts/xcodebuild-test.log | tail -n 80 || true
 
-      - name: Install & launch Mirrie, capture screenshots
+      - name: Install & launch Mirrie across all 7 flows, capture screenshots
         run: |
           set -euo pipefail
           APP_PATH="DerivedData/Build/Products/Debug-iphonesimulator/Mirrie.app"
@@ -110,28 +110,42 @@ jobs:
           xcrun simctl uninstall "$SIM_UDID" "$BUNDLE_ID" || true
           xcrun simctl install "$SIM_UDID" "$APP_PATH"
 
-          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID"
-          sleep 4
-          xcrun simctl io "$SIM_UDID" screenshot artifacts/01-onboarding.png
-          xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie is not running after onboarding launch (crash?)"; exit 1; }
+          capture_flow() {
+            local arg="$1"
+            local out="$2"
+            xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" || true
+            sleep 1
+            xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" "$arg"
+            sleep 4
+            xcrun simctl io "$SIM_UDID" screenshot "artifacts/$out"
+            xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie crashed on $arg"; exit 1; }
+          }
 
-          xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" || true
-          sleep 1
-          xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" --ui-verify-dashboard
-          sleep 4
-          xcrun simctl io "$SIM_UDID" screenshot artifacts/02-dashboard-rings.png
-          xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie is not running after dashboard launch (crash?)"; exit 1; }
+          capture_flow "--ui-verify-onboarding" "01-onboarding.png"
+          capture_flow "--ui-verify-paywall" "02-paywall.png"
+          capture_flow "--ui-verify-dashboard" "03-dashboard-rings.png"
+          cp artifacts/03-dashboard-rings.png artifacts/02-dashboard-rings.png
+          capture_flow "--ui-verify-scanner" "04-scanner-import.png"
+          capture_flow "--ui-verify-player" "05-routine-player.png"
+          capture_flow "--ui-verify-scorecard" "06-glow-scorecard.png"
+          capture_flow "--ui-verify-vanity" "07-vanity-restock.png"
 
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/Mirrie-Simulator.app.zip
           ls -la artifacts
 
-      - name: Upload screenshots
+      - name: Upload 7-flow screenshots
         uses: actions/upload-artifact@v4
         with:
           name: mirrie-screenshots
           path: |
             artifacts/01-onboarding.png
+            artifacts/02-paywall.png
             artifacts/02-dashboard-rings.png
+            artifacts/03-dashboard-rings.png
+            artifacts/04-scanner-import.png
+            artifacts/05-routine-player.png
+            artifacts/06-glow-scorecard.png
+            artifacts/07-vanity-restock.png
           if-no-files-found: error
 
       - name: Upload Simulator Mirrie.app

@@ -180,18 +180,51 @@ struct OnboardingAnswers: Sendable, Equatable {
     var source: String = ""
 }
 
+enum UIVerifyScreen: String, Sendable {
+    case onboarding = "--ui-verify-onboarding"
+    case paywall = "--ui-verify-paywall"
+    case dashboard = "--ui-verify-dashboard"
+    case scanner = "--ui-verify-scanner"
+    case player = "--ui-verify-player"
+    case scorecard = "--ui-verify-scorecard"
+    case vanity = "--ui-verify-vanity"
+}
+
 enum LaunchConfiguration {
-    static var isUIVerifyDashboard: Bool {
+    static var uiVerifyScreen: UIVerifyScreen? {
         #if DEBUG
-        return ProcessInfo.processInfo.arguments.contains("--ui-verify-dashboard")
+        let args = Set(ProcessInfo.processInfo.arguments)
+        for screen in [
+            UIVerifyScreen.paywall,
+            .dashboard,
+            .scanner,
+            .player,
+            .scorecard,
+            .vanity,
+            .onboarding
+        ] {
+            if args.contains(screen.rawValue) { return screen }
+        }
+        return nil
         #else
-        return false
+        return nil
         #endif
+    }
+
+    static var isAnyUIVerifyMode: Bool { uiVerifyScreen != nil }
+
+    static var isUIVerifyDashboard: Bool {
+        switch uiVerifyScreen {
+        case .dashboard, .scanner, .player, .scorecard, .vanity:
+            return true
+        default:
+            return false
+        }
     }
 
     static var isRunningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
-    static var usesInMemoryStore: Bool { isUIVerifyDashboard || isRunningTests }
+    static var usesInMemoryStore: Bool { isAnyUIVerifyMode || isRunningTests }
 }

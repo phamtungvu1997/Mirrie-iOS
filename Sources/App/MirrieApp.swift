@@ -3,15 +3,30 @@ import SwiftUI
 
 @main
 struct MirrieApp: App {
-    @State private var router = AppRouter()
+    @State private var router: AppRouter
     @State private var store = StoreKitManager()
+    @State private var growth = GrowthFunnelTracker()
     private let container: ModelContainer
 
     init() {
         container = MirrieSchema.makeContainer(inMemory: LaunchConfiguration.usesInMemoryStore)
+        let initialRouter = AppRouter()
         if LaunchConfiguration.isUIVerifyDashboard {
             DemoRoutines.seedDashboard(in: container.mainContext)
         }
+        switch LaunchConfiguration.uiVerifyScreen {
+        case .scanner:
+            initialRouter.isScannerPresented = true
+        case .player:
+            initialRouter.playNextRequested = true
+        case .scorecard:
+            initialRouter.isScorecardPreviewPresented = true
+        case .vanity:
+            initialRouter.selectedTab = .vanity
+        default:
+            break
+        }
+        _router = State(initialValue: initialRouter)
     }
 
     var body: some Scene {
@@ -19,7 +34,8 @@ struct MirrieApp: App {
             RootView()
                 .environment(router)
                 .environment(store)
-                .tint(MirrieTheme.hydration)
+                .environment(growth)
+                .tint(MirrieTheme.terracotta)
                 .onOpenURL { url in
                     router.handle(url: url)
                 }
@@ -28,7 +44,7 @@ struct MirrieApp: App {
     }
 }
 
-/// App-wide navigation state, deep links (mirrie://import, mirrie://play-next) and pending imports.
+/// App-wide navigation state, deep links (mirrie://import, mirrie://play-next), hard-paywall gating, and pending imports.
 @MainActor
 @Observable
 final class AppRouter {
@@ -36,6 +52,8 @@ final class AppRouter {
     var isImporterPresented = false
     var isScannerPresented = false
     var isDemoPickerPresented = false
+    var isPaywallPresented = false
+    var isScorecardPreviewPresented = false
     var playNextRequested = false
     var selectedTab: MainTab = .today
 
@@ -68,5 +86,15 @@ final class AppRouter {
         selectedTab = .today
         importPrefill = prefill
         isImporterPresented = true
+    }
+
+    /// Disciplined hard-paywall gating (Jake Castillo playbook): after the 1 free onboarding Aha! scan,
+    /// non-Pro users see the paywall before launching additional shelf scans.
+    func requestScanner(isPro: Bool, growth: GrowthFunnelTracker) {
+        if growth.consumeScanAllowanceIfNeeded(isPro: isPro) {
+            isScannerPresented = true
+        } else {
+            isPaywallPresented = true
+        }
     }
 }
