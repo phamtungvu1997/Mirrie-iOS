@@ -74,16 +74,9 @@ final class ShareViewController: UIViewController {
         extensionContext?.cancelRequest(withError: NSError(domain: "com.mirrie.share", code: NSUserCancelledError))
     }
 
-    /// Walks the responder chain to the host UIApplication to open mirrie://import.
+    /// Opens mirrie://import via NSExtensionContext (100% APPLICATION_EXTENSION_API_ONLY compliant).
     private func openHostApp(_ url: URL) {
-        var responder: UIResponder? = self
-        while let current = responder {
-            if let application = current as? UIApplication {
-                application.open(url, options: [:], completionHandler: nil)
-                return
-            }
-            responder = current.next
-        }
+        extensionContext?.open(url, completionHandler: nil)
     }
 }
 
@@ -174,7 +167,7 @@ struct ShareImportView: View {
     let onSave: () -> Void
     let onCancel: () -> Void
 
-    private let accent = Color(red: 0.11, green: 0.69, blue: 0.965)
+    private let accent = Color(red: 0.851, green: 0.420, blue: 0.263)
 
     var body: some View {
         VStack {
@@ -183,7 +176,7 @@ struct ShareImportView: View {
                 HStack {
                     Text("mirrie")
                         .font(.system(size: 26, weight: .black, design: .rounded))
-                        .foregroundStyle(LinearGradient(colors: [accent, Color(red: 1, green: 0.42, blue: 0.545)], startPoint: .leading, endPoint: .trailing))
+                        .foregroundStyle(LinearGradient(colors: [accent, Color(red: 0.910, green: 0.365, blue: 0.459)], startPoint: .leading, endPoint: .trailing))
                     Spacer()
                     Button("Cancel", action: onCancel)
                         .font(.system(size: 15, weight: .bold, design: .rounded))

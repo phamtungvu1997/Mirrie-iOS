@@ -55,7 +55,7 @@ targets:
         PRODUCT_NAME: MirrieShareExtension
         INFOPLIST_FILE: SupportingFiles/MirrieShareExtension/Info.plist
         SKIP_INSTALL: YES
-        APPLICATION_EXTENSION_API_ONLY: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
   MirrieWidgets:
     type: app-extension
     platform: iOS
