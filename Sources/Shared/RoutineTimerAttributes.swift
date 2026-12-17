@@ -55,7 +55,7 @@ final class MirrieLiveActivityController {
             isPaused: isPaused
         )
         let content = ActivityContent(state: state, staleDate: state.endDate.addingTimeInterval(60))
-        Task {
+        Task.detached {
             if let activity = Activity<RoutineTimerAttributes>.activities.first(where: { $0.id == id }) {
                 await activity.update(content)
             }
@@ -65,7 +65,7 @@ final class MirrieLiveActivityController {
     func end() {
         guard let id = currentActivityID else { return }
         currentActivityID = nil
-        Task {
+        Task.detached {
             if let activity = Activity<RoutineTimerAttributes>.activities.first(where: { $0.id == id }) {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
