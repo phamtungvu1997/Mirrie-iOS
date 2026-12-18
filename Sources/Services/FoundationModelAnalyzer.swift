@@ -204,7 +204,7 @@ struct FoundationModelAnalyzer: Sendable {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, *), Self.isOnDeviceModelAvailable {
             if let refined = await refineWithFoundationModel(input: combinedInput) {
-                let analysis = fallback.analyze(text: refined, sourceURL: sourceURL, platform: platform)
+                let analysis = fallback.analyze(text: refined, sourceURL: sourceURL.flatMap { URL(string: $0) }, platform: platform)
                 return ExtractionOutcome(
                     analysis: analysis,
                     engine: .appleFoundationModels,
@@ -214,7 +214,7 @@ struct FoundationModelAnalyzer: Sendable {
         }
         #endif
 
-        let analysis = fallback.analyze(text: combinedInput, sourceURL: sourceURL, platform: platform)
+        let analysis = fallback.analyze(text: combinedInput, sourceURL: sourceURL.flatMap { URL(string: $0) }, platform: platform)
         return ExtractionOutcome(
             analysis: analysis,
             engine: .deterministicFallback,

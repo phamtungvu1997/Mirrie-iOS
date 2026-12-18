@@ -238,7 +238,7 @@ struct GlowTimelapseExporter: Sendable {
         let barBg = CGRect(x: 44, y: config.height - 64, width: config.width - 88, height: 8)
         context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.25))
         context.fill(barBg)
-        let barFill = CGRect(x: 44, y: config.height - 64, width: (CGFloat(config.width - 88) * CGFloat(progress)), height: 8)
+        let barFill = CGRect(x: CGFloat(44), y: CGFloat(config.height - 64), width: CGFloat(config.width - 88) * CGFloat(progress), height: CGFloat(8))
         context.setFillColor(CGColor(red: 1, green: 0.30, blue: 0.47, alpha: 1))
         context.fill(barFill)
 

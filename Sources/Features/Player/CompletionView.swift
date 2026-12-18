@@ -16,6 +16,8 @@ struct CompletionView: View {
     @State private var cardStyle: GlowScorecardView.Style = .editorialCream
     @State private var renderedImage: Image?
     @State private var savedToPhotos = false
+    @State private var showTimelapseSheet = false
+    @State private var showShareQRSheet = false
 
     private var productNames: [String] {
         let names = routine.orderedSteps.map(\.title)
