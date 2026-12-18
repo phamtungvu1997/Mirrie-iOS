@@ -88,7 +88,7 @@ struct AhaDemoStepView: View {
                                 clashCaught = true
                             }
                         }
-                        .buttonStyle(Tactile3DButtonStyle(variant: .secondary, cornerRadius: 22, minHeight: 52))
+                        .buttonStyle(Tactile3DButtonStyle(variant: .primary, cornerRadius: 22, minHeight: 52))
                     }
                 }
                 .padding(.horizontal, MirrieTheme.outerPadding)
@@ -96,10 +96,21 @@ struct AhaDemoStepView: View {
                 .padding(.bottom, 24)
             }
 
-            Button(isFixed ? "Continue" : "Skip demo", action: onContinue)
-                .buttonStyle(Tactile3DButtonStyle(variant: .primary))
-                .padding(.horizontal, MirrieTheme.outerPadding)
-                .padding(.bottom, 24)
+            if isFixed {
+                Button("Continue", action: onContinue)
+                    .buttonStyle(Tactile3DButtonStyle(variant: .primary))
+                    .padding(.horizontal, MirrieTheme.outerPadding)
+                    .padding(.bottom, 24)
+            } else {
+                Button("Skip demo", action: onContinue)
+                    .font(.system(size: 15, weight: .medium, design: .default))
+                    .foregroundStyle(MirrieTheme.inkSecondary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 44)
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, MirrieTheme.outerPadding)
+                    .padding(.bottom, 20)
+            }
         }
     }
 

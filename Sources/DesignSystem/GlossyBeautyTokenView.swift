@@ -190,13 +190,6 @@ struct GlossyBeautyTokenView: View {
                         .frame(width: s * 0.09, height: s * 0.28)
                         .offset(x: -s * 0.15, y: s * 0.14)
                 }
-                .overlay {
-                    // Sparkle glint
-                    Image(systemName: "sparkle")
-                        .font(.system(size: s * 0.22, weight: .bold))
-                        .foregroundStyle(.white)
-                        .offset(x: s * 0.18, y: -s * 0.08)
-                }
         }
     }
 
@@ -267,10 +260,6 @@ struct GlossyBeautyTokenView: View {
                         .frame(width: s * 0.76, height: s * 0.56)
                         .offset(y: s * 0.06)
                 }
-            Image(systemName: "sparkles")
-                .font(.system(size: s * 0.28, weight: .bold))
-                .foregroundStyle(MirrieTheme.sorbetRose)
-                .offset(x: s * 0.24, y: -s * 0.24)
         }
     }
 
@@ -457,9 +446,6 @@ struct GlossyBeautyTokenView: View {
                         .frame(width: s * 0.76, height: s * 0.76)
                         .rotationEffect(.degrees(12))
                 }
-            Image(systemName: "sparkles")
-                .font(.system(size: s * 0.34, weight: .bold))
-                .foregroundStyle(.white)
         }
     }
 }

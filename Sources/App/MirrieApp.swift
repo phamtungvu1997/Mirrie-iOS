@@ -66,7 +66,7 @@ enum LaunchConfiguration {
     }
 
     static var usesInMemoryStore: Bool {
-        isRunningTests || arguments.contains("--in-memory")
+        isRunningTests || uiVerifyScreen != nil || arguments.contains("--in-memory")
     }
 }
 

@@ -96,7 +96,7 @@ private struct ShareImportView: View {
             Spacer()
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("✨ 4-Step Hair Gloss Routine Ready!")
+                    Text("4-Step Hair Gloss Routine Ready")
                         .font(.system(.headline, design: .rounded).weight(.heavy))
                         .foregroundStyle(Color(red: 0.07, green: 0.08, blue: 0.13))
                     Spacer()

@@ -173,20 +173,15 @@ struct VanityView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: 8) {
-                    Text(product.routineTitle.isEmpty ? product.category.title : product.routineTitle)
-                        .font(.system(size: 13, weight: .regular, design: .default))
-                        .foregroundStyle(MirrieTheme.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                Text(product.routineTitle.isEmpty ? product.category.title : product.routineTitle)
+                    .font(.system(size: 13, weight: .regular, design: .default))
+                    .foregroundStyle(MirrieTheme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
-                    Text("·")
-                        .foregroundStyle(MirrieTheme.inkSecondary.opacity(0.5))
-
-                    Text("6M PAO")
-                        .font(.system(size: 12, weight: .medium, design: .default))
-                        .monospacedDigit()
-                        .foregroundStyle(MirrieTheme.sageFit)
-                }
+                Text("6M PAO · opened shelf life")
+                    .font(.system(size: 12, weight: .medium, design: .default))
+                    .monospacedDigit()
+                    .foregroundStyle(MirrieTheme.sageFit)
             }
 
             Spacer(minLength: 6)
@@ -200,10 +195,10 @@ struct VanityView: View {
         }
         .padding(14)
         .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(Color.white)
                 .overlay {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
                         .strokeBorder(Color.black.opacity(0.04), lineWidth: 0.75)
                 }
                 .shadow(color: MirrieTheme.cardShadow, radius: 12, y: 4)

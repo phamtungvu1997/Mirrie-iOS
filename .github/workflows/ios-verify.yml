@@ -78,6 +78,7 @@ jobs:
           RESULT=$(ls -td build/DerivedData/Logs/Test/*.xcresult | head -n 1)
           test -n "$RESULT"
           mkdir -p artifacts/raw-attachments artifacts/screens
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet --user pillow || pip3 install --quiet pillow || true
           xcrun xcresulttool export attachments --path "$RESULT" --output-path artifacts/raw-attachments
           ls -la artifacts/raw-attachments
 
@@ -146,6 +147,49 @@ jobs:
               sys.exit(1)
           print(f"All {len(files)} screenshots exported and non-blank.")
           PY
+
+          # Canonical 8 Simulator captures via simctl, with a longer settle wait and a blank-pixel gate.
+          SIM_UDID="${{ steps.sim.outputs.udid }}"
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+          mkdir -p artifacts/simctl
+          capture_flow() {
+            local arg="$1"
+            local out="$2"
+            xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            sleep 1
+            xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" "$arg"
+            sleep 6
+            xcrun simctl io "$SIM_UDID" screenshot "artifacts/simctl/$out"
+            xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie crashed on $arg"; exit 1; }
+          }
+          capture_flow "--ui-verify-01-onboarding" "01-onboarding.png"
+          capture_flow "--ui-verify-02-today-rings" "02-today-3rings.png"
+          capture_flow "--ui-verify-03-camera-clash" "03-camera-clash-scan.png"
+          capture_flow "--ui-verify-04-dark-player" "04-dark-pm-player.png"
+          capture_flow "--ui-verify-05-glow-receipt" "05-glow-receipt-9x16.png"
+          capture_flow "--ui-verify-06-vanity-streaks" "06-vanity-and-streaks.png"
+          capture_flow "--ui-verify-paywall" "07-paywall.png"
+          capture_flow "--ui-verify-clash" "08-quiz-clash.png"
+          python3 - <<'PY'
+          import glob, os, sys
+          from PIL import Image
+          bad = []
+          for f in sorted(glob.glob("artifacts/simctl/*.png")):
+              im = Image.open(f).convert("RGB")
+              w, h = im.size
+              body = im.crop((0, int(h * 0.07), w, h))
+              colors = body.getcolors(10_000_000) or []
+              print(f"{f}: body unique colors = {len(colors)}")
+              if len(colors) <= 100:
+                  bad.append(f)
+          if len(glob.glob("artifacts/simctl/*.png")) != 8:
+              bad.append("missing simctl screenshots")
+          if bad:
+              for b in bad:
+                  print(f"::error::simctl capture looks blank: {b}")
+              sys.exit(1)
+          PY
+          cp artifacts/simctl/*.png artifacts/screens/ || true
 
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/Mirrie-Simulator.app.zip
           ls -la artifacts/screens

@@ -22,7 +22,7 @@ enum DemoRoutines {
         platform: .tiktok,
         symbol: "sun.max.fill",
         viralStat: "2.4M likes",
-        caption: "AM Dewy SPF Prep ✨ 1. Low pH Gel Cleanser 2. Rice Hydrating Toner, wait 30 sec 3. Peptide Glow Serum 4. Lightweight Gel Cream 5. Dewy SPF 50 Sunscreen #glassskin"
+        caption: "AM Dewy SPF Prep 1. Low pH Gel Cleanser 2. Rice Hydrating Toner, wait 30 sec 3. Peptide Glow Serum 4. Lightweight Gel Cream 5. Dewy SPF 50 Sunscreen #glassskin"
     )
 
     static let skinCycling = DemoRoutine(
@@ -75,7 +75,7 @@ enum DemoRoutines {
         category: .am,
         creator: "@sunny.serums",
         platform: .tiktok,
-        symbol: "sparkles",
+        symbol: "sun.max",
         viralStat: "1.7M likes",
         caption: "Morning Vitamin C Glow ☀️ 1. Gentle Gel Cleanser 2. 15% Vitamin C Serum, wait 60 sec 3. Peptide Eye Gel 4. Dewy SPF 50 Sunscreen"
     )

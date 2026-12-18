@@ -164,7 +164,7 @@ struct GlowCheckInView: View {
                         SoundAndHapticsEngine.shared.tap(.complete)
                     }
                 } label: {
-                    Label("Snap Now", systemImage: "sparkles")
+                    Label("Snap Now", systemImage: "camera.aperture")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, cornerRadius: 18, minHeight: 50))

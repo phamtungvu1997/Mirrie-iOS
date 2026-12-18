@@ -116,7 +116,7 @@ struct MirrieStreakWidgetView: View {
                             .buttonStyle(.plain)
 
                             Button(intent: LogQuickRoutineIntent()) {
-                                Label(entry.snapshot.completedToday ? "Logged" : "Log All", systemImage: "sparkles")
+                                Label(entry.snapshot.completedToday ? "Logged" : "Log All", systemImage: "checkmark.circle")
                                     .font(.system(.caption2, design: .rounded).weight(.bold))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 5)
@@ -263,7 +263,7 @@ struct MirrieQuickLogControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.mirrie.control.quicklog") {
             ControlWidgetButton(action: LogQuickRoutineIntent()) {
-                Label("Log Mirrie Glow", systemImage: "sparkles")
+                Label("Log Mirrie Glow", systemImage: "checkmark.circle")
             }
         }
         .displayName("Log Mirrie Routine")

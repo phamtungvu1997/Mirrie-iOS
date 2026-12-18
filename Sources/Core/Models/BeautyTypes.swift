@@ -251,7 +251,7 @@ enum StepKind: String, Codable, CaseIterable, Sendable {
 
     var symbol: String {
         switch self {
-        case .cleanser: return "bubbles.and.sparkles.fill"
+        case .cleanser: return "drop.fill"
         case .toner, .essence: return "drop.fill"
         case .serum, .treatment: return "eyedropper.full"
         case .eyeCream: return "eye.fill"
@@ -266,7 +266,7 @@ enum StepKind: String, Codable, CaseIterable, Sendable {
         case .cuticle, .buff, .dehydrator: return "hand.point.up.left.fill"
         case .baseCoat, .color, .topCoat: return "paintbrush.pointed.fill"
         case .wait: return "hourglass"
-        case .other: return "sparkles"
+        case .other: return "circle.grid.2x2"
         }
     }
 
@@ -430,7 +430,7 @@ enum SocialPlatform: String, Codable, CaseIterable, Sendable {
         case .web: return "link"
         case .caption: return "text.quote"
         case .shelfScan: return "camera.viewfinder"
-        case .demo: return "sparkles"
+        case .demo: return "play.rectangle.fill"
         }
     }
 
