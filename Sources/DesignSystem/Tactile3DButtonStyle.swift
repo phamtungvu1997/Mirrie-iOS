@@ -11,6 +11,7 @@ struct Tactile3DButtonStyle: ButtonStyle {
         case secondary
         case darkGlass
         case custom(fill: Color, lip: Color, foreground: Color)
+        static let sorbetRose: Variant = .rose
 
         var fillStyle: AnyShapeStyle {
             switch self {
@@ -163,6 +164,39 @@ struct Tactile3DCard<Content: View>: View {
     var showLip: Bool = false
     @ViewBuilder let content: () -> Content
 
+    init(
+        cornerRadius: CGFloat = MirrieTheme.cardCorner,
+        padding: CGFloat = 18,
+        fill: Color = MirrieTheme.cardSurface,
+        border: Color = Color.black.opacity(0.04),
+        showLip: Bool = false,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.cornerRadius = cornerRadius
+        self.padding = padding
+        self.fill = fill
+        self.border = border
+        self.showLip = showLip
+        self.content = content
+    }
+
+    init(
+        cornerRadius: CGFloat = MirrieTheme.cardCorner,
+        padding: CGFloat = 18,
+        fill: Color = MirrieTheme.cardSurface,
+        borderColor: Color,
+        showLip: Bool = false,
+        lipColor: Color = .clear,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.cornerRadius = cornerRadius
+        self.padding = padding
+        self.fill = fill
+        self.border = borderColor
+        self.showLip = showLip
+        self.content = content
+    }
+
     var body: some View {
         content()
             .padding(padding)
@@ -274,7 +308,7 @@ struct SlideToCommitPill: View {
                                         dragOffset = maxDrag
                                         isCommitted = true
                                     }
-                                    SoundAndHapticsEngine.shared.tap(.success)
+                                    SoundAndHapticsEngine.shared.tap(.complete)
                                     onCommit()
                                 } else {
                                     hasTriggeredMidHaptic = false
@@ -292,7 +326,7 @@ struct SlideToCommitPill: View {
                     dragOffset = maxDrag
                     isCommitted = true
                 }
-                SoundAndHapticsEngine.shared.tap(.success)
+                SoundAndHapticsEngine.shared.tap(.complete)
                 onCommit()
             }
         }

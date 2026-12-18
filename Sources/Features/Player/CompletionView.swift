@@ -91,7 +91,7 @@ struct CompletionView: View {
         }
         .onAppear {
             confettiTrigger += 1
-            SoundAndHapticsEngine.shared.tap(.success)
+            SoundAndHapticsEngine.shared.tap(.complete)
             if !LaunchConfiguration.isRunningTests && streakCount >= 3 {
                 requestReview()
             }

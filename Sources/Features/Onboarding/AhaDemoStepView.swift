@@ -82,7 +82,7 @@ struct AhaDemoStepView: View {
 
                     if !isFixed {
                         Button("Auto-Fix into 4-Night Cycle") {
-                            SoundAndHapticsEngine.shared.tap(.success)
+                            SoundAndHapticsEngine.shared.tap(.complete)
                             withAnimation(MirrieTheme.Motion.bouncy) {
                                 isFixed = true
                                 clashCaught = true

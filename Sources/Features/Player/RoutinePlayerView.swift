@@ -227,7 +227,7 @@ struct RoutinePlayerView: View {
             // Primary soft-halo CTA
             VStack(spacing: 10) {
                 Button(currentIndex + 1 < steps.count ? "Applied — Next Step" : "Finish Ritual") {
-                    SoundAndHapticsEngine.shared.tap(.success)
+                    SoundAndHapticsEngine.shared.tap(.complete)
                     handleStepApplied()
                 }
                 .buttonStyle(Tactile3DButtonStyle(variant: .primary))

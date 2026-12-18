@@ -263,7 +263,7 @@ struct HomeView: View {
         binding.toggle()
         if morningChecked && eveningChecked {
             confettiTrigger += 1
-            SoundAndHapticsEngine.shared.tap(.success)
+            SoundAndHapticsEngine.shared.tap(.complete)
         }
     }
 
