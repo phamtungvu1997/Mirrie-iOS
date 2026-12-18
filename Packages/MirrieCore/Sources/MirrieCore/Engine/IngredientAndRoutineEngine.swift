@@ -377,7 +377,7 @@ public struct IngredientAndRoutineEngine: Sendable {
             .components(separatedBy: .newlines)
             .flatMap { line -> [String] in
                 // Split inline numbered sequences like "1. Foo 2. Bar 3. Baz"
-                let pattern = #"(?=(?:d+[.)]s+))"#
+                let pattern = #"(?=(?:\b\d+[\.\)]\s+))"#
                 if let regex = try? NSRegularExpression(pattern: pattern) {
                     let ns = line as NSString
                     let matches = regex.matches(in: line, range: NSRange(location: 0, length: ns.length))
@@ -397,14 +397,14 @@ public struct IngredientAndRoutineEngine: Sendable {
                 return [line]
             }
             .map { raw -> String in
-                raw.replacingOccurrences(of: #"^s*(?:steps*)?d+[.)-:]?s*"#, with: "", options: [.regularExpression, .caseInsensitive])
+                raw.replacingOccurrences(of: #"^\s*(?:step\s*)?\d+[\.\)\-:]?\s*"#, with: "", options: [.regularExpression, .caseInsensitive])
                     .trimmingCharacters(in: .whitespacesAndNewlines)
             }
             .filter { $0.count >= 4 && !$0.lowercased().hasPrefix("http") && !$0.hasPrefix("#") }
 
         var drafts: [ParsedStepDraft] = []
         for (idx, seg) in segments.prefix(7).enumerated() {
-            let concentration = extractFirstMatch(in: seg, pattern: #"(d+(?:.d+)?%)"#)
+            let concentration = extractFirstMatch(in: seg, pattern: #"(\d+(?:\.\d+)?%)"#)
             let active = primaryActiveLabel(in: seg)
             let waitSec = extractWaitSeconds(in: seg, domain: domain, active: active)
             let dosage = inferDosage(for: seg, domain: domain)
@@ -500,10 +500,10 @@ public struct IngredientAndRoutineEngine: Sendable {
     }
 
     private func extractWaitSeconds(in segment: String, domain: RoutineDomain, active: String?) -> Int {
-        if let mins = extractFirstMatch(in: segment, pattern: #"(d+)s*(?:min|mins|minute|minutes)"#), let val = Int(mins) {
+        if let mins = extractFirstMatch(in: segment, pattern: #"(\d+)\s*(?:min|mins|minute|minutes)\b"#), let val = Int(mins) {
             return val * 60
         }
-        if let secs = extractFirstMatch(in: segment, pattern: #"(d+)s*(?:s|sec|secs|second|seconds)"#), let val = Int(secs) {
+        if let secs = extractFirstMatch(in: segment, pattern: #"(\d+)\s*(?:s|sec|secs|second|seconds)\b"#), let val = Int(secs) {
             return val
         }
         let lower = segment.lowercased()
