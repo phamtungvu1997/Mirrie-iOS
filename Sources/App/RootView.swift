@@ -300,11 +300,12 @@ struct MagicLauncherOverlay: View {
                             Text(clipboardSuggestion.displayTitle)
                                 .font(.system(size: 15, weight: .medium, design: .default))
                                 .foregroundStyle(MirrieTheme.ink)
-                                .lineLimit(1)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(clipboardSuggestion.urlString)
                                 .font(.system(size: 13, weight: .regular, design: .default))
                                 .foregroundStyle(MirrieTheme.inkSecondary)
-                                .lineLimit(1)
+                                .lineLimit(2)
+                                .truncationMode(.middle)
                         }
                         Spacer()
                         Image(systemName: "arrow.right")
@@ -517,7 +518,7 @@ private struct InsightsHubView: View {
             }
             .padding(.horizontal, MirrieTheme.outerPadding)
             .padding(.top, 16)
-            .padding(.bottom, 116)
+            .padding(.bottom, 150)
         }
         .background(MirrieTheme.cloudCanvas.ignoresSafeArea())
         .sheet(isPresented: $showTimelapse) {
@@ -582,7 +583,7 @@ private struct ProfileHubView: View {
             }
             .padding(.horizontal, MirrieTheme.outerPadding)
             .padding(.top, 16)
-            .padding(.bottom, 116)
+            .padding(.bottom, 150)
         }
         .background(MirrieTheme.cloudCanvas.ignoresSafeArea())
     }

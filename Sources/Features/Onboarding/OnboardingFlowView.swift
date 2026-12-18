@@ -204,9 +204,9 @@ private struct WelcomeVideoStepView: View {
 
                 // Calm feature summary strip
                 HStack(spacing: 16) {
-                    welcomeNote(icon: "link", text: "Video import")
+                    welcomeNote(icon: "link", text: "Import")
                     welcomeNote(icon: "checkmark.shield", text: "Clash checks")
-                    welcomeNote(icon: "moon.stars", text: "4-night cycle")
+                    welcomeNote(icon: "moon.stars", text: "4 nights")
                 }
                 .padding(.vertical, 4)
 
@@ -234,7 +234,7 @@ private struct WelcomeVideoStepView: View {
             Text(text)
                 .font(.system(size: 13, weight: .medium, design: .default))
                 .foregroundStyle(MirrieTheme.ink)
-                .lineLimit(1)
+                .fixedSize()
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 7)

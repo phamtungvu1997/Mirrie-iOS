@@ -178,8 +178,12 @@ struct RoutinePlayerView: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(14)
-                                .background(MirrieTheme.mistInset, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .padding(.top, 14)
+                                .overlay(alignment: .top) {
+                                    Rectangle()
+                                        .fill(Color.black.opacity(0.06))
+                                        .frame(height: 0.5)
+                                }
 
                                 // Active ingredient pills if present
                                 if !step.ingredients.isEmpty {

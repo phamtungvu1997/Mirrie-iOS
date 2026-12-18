@@ -144,11 +144,11 @@ struct AnalysisResultView: View {
                                     Text(step.title)
                                         .font(.system(.subheadline, design: .default).weight(.heavy))
                                         .foregroundStyle(MirrieTheme.ink)
-                                        .lineLimit(1)
+                                        .fixedSize(horizontal: false, vertical: true)
                                     Text(step.detail)
                                         .font(.system(.caption2, design: .default).weight(.medium))
                                         .foregroundStyle(MirrieTheme.inkSecondary)
-                                        .lineLimit(1)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
 
                                 Spacer()
@@ -189,7 +189,7 @@ struct AnalysisResultView: View {
 
             // Sticky Bottom 3D CTA
             VStack {
-                Button("ADD TO MY ROUTINES") {
+                Button("Add to My Routines") {
                     SoundAndHapticsEngine.shared.celebrate()
                     let repo = RoutineRepository(context: context)
                     repo.save(analysis)

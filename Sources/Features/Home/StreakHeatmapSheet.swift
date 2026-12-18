@@ -42,11 +42,11 @@ struct StreakHeatmapSheet: View {
                                     .font(.system(size: 36, weight: .heavy, design: .default))
                                     .monospacedDigit()
                                     .foregroundStyle(Color(hex: 0x1A1200))
-                                Text("GLOW STREAK VAULT")
+                                Text("Glow streak vault")
                                     .font(.system(size: 11, weight: .heavy, design: .default))
                                     .tracking(0.9)
                                     .foregroundStyle(Color(hex: 0xB85600))
-                                Text("⚡ \(xp) Glow XP earned")
+                                Text("\(xp) Glow XP earned")
                                     .font(.system(.caption, design: .default).weight(.bold))
                                     .monospacedDigit()
                                     .foregroundStyle(Color(hex: 0x6B3B00))
@@ -92,7 +92,7 @@ struct StreakHeatmapSheet: View {
                                     .foregroundStyle(MirrieTheme.frost)
                             }
 
-                            Button(shields >= StreakEngine.maxShields ? "MAX ICE SHIELDS EQUIPPED ✓" : "EQUIP EXTRA ICE SHIELD (200 XP)") {
+                            Button(shields >= StreakEngine.maxShields ? "All ice shields equipped" : "Equip extra ice shield (200 XP)") {
                                 equipShield()
                             }
                             .buttonStyle(Tactile3DButtonStyle(variant: shields >= StreakEngine.maxShields ? .secondary : .frost, minHeight: 50))

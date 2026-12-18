@@ -115,7 +115,7 @@ struct PaywallView: View {
                 }
 
                 // Bottom soft-halo CTA
-                VStack(spacing: 8) {
+                VStack(spacing: 14) {
                 // Promo & Restore links
                 HStack(spacing: 20) {
                     Button("I have a promo code") {

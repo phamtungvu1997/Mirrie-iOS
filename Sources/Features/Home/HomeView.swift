@@ -220,7 +220,7 @@ struct HomeView: View {
                     }
                 }
                 .padding(.horizontal, MirrieTheme.outerPadding)
-                .padding(.bottom, 118)
+                .padding(.bottom, 150)
             }
 
             // Subtle celebration confetti burst overlay

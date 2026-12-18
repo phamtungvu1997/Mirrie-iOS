@@ -73,8 +73,8 @@ struct ScannerView: View {
 
                 // Numbered soft-pink guidance cue
                 HStack(spacing: 14) {
-                    stepCue(number: "1", text: "Frame bottles or barcode")
-                    stepCue(number: "2", text: "Tap scan to check clashes")
+                    stepCue(number: "1", text: "Frame your shelf")
+                    stepCue(number: "2", text: "Tap scan for clashes")
                 }
                 .padding(.top, 14)
 

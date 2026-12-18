@@ -41,7 +41,7 @@ struct SystemTouchpointsShowcaseView: View {
                     // 1. TikTok / IG Native iOS Share Sheet Drawer Preview
                     Tactile3DCard(cornerRadius: 24, padding: 16, showLip: true) {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("1. TIKTOK / IG NATIVE SHARE SHEET DRAWER")
+                            Text("1 · TikTok and Instagram share sheet")
                                 .font(.system(size: 10, weight: .heavy, design: .default))
                                 .tracking(0.8)
                                 .foregroundStyle(MirrieTheme.sorbetRose)
@@ -58,7 +58,7 @@ struct SystemTouchpointsShowcaseView: View {
                                 }
                             }
 
-                            Button("SAVE TO MIRRIE") {
+                            Button("Save to Mirrie") {
                                 SoundAndHapticsEngine.shared.celebrate()
                             }
                             .buttonStyle(Tactile3DButtonStyle(variant: .matcha, cornerRadius: 16, minHeight: 46))
@@ -68,7 +68,7 @@ struct SystemTouchpointsShowcaseView: View {
                     // 2. Dynamic Island & Lock Screen Live Activity Preview
                     Tactile3DCard(cornerRadius: 24, padding: 16, fill: MirrieTheme.velvetObsidian, borderColor: MirrieTheme.darkBorder) {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("2. DYNAMIC ISLAND & LOCK SCREEN LIVE ACTIVITY")
+                            Text("2 · Dynamic Island and Lock Screen Live Activity")
                                 .font(.system(size: 10, weight: .heavy, design: .default))
                                 .tracking(0.8)
                                 .foregroundStyle(MirrieTheme.hydration)
@@ -93,7 +93,7 @@ struct SystemTouchpointsShowcaseView: View {
 
                     // 3. Duolingo-Style Evening Guilt Widget (Small & Medium Side-by-Side)
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("3. DUOLINGO-STYLE EVENING GUILT WIDGETS")
+                        Text("3 · Evening reminder widgets")
                             .font(.system(size: 10, weight: .heavy, design: .default))
                             .tracking(0.8)
                             .foregroundStyle(MirrieTheme.flame)
