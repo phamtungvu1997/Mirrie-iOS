@@ -66,16 +66,16 @@ final class MirrieFlowUITests: XCTestCase {
     }
 
     func test07Paywall() {
-        capture(argument: "--ui-verify-paywall", screenshotName: "07-paywall", identifier: "paywall.primaryCTA")
+        capture(argument: "--ui-verify-paywall", screenshotName: "07-paywall", expecting: "paywall.primaryCTA")
         // Restore Purchases is asserted on the live instance below.
     }
 
     func test08TodayDashboard() {
-        capture(argument: "--ui-verify-today", screenshotName: "08-today", identifier: "dock.magicPlus")
+        capture(argument: "--ui-verify-today", screenshotName: "08-today", expecting: "dock.magicPlus")
     }
 
     func test09VanityShelf() {
-        capture(argument: "--ui-verify-vanity", screenshotName: "09-vanity-shelf", identifier: "vanity.tab.shelf")
+        capture(argument: "--ui-verify-vanity", screenshotName: "09-vanity-shelf", expecting: "vanity.tab.shelf")
     }
 
     func test10Insights() {
@@ -87,34 +87,34 @@ final class MirrieFlowUITests: XCTestCase {
     }
 
     func test12ImportLauncher() {
-        capture(argument: "--ui-verify-launcher", screenshotName: "12-import-launcher", identifier: "screen.launcher")
+        capture(argument: "--ui-verify-launcher", screenshotName: "12-import-launcher", expecting: "screen.launcher")
     }
 
     func test13Scanner() {
-        capture(argument: "--ui-verify-scanner", screenshotName: "13-scanner", identifier: "screen.scanner")
+        capture(argument: "--ui-verify-scanner", screenshotName: "13-scanner", expecting: "screen.scanner")
     }
 
     func test14ImportLink() {
-        capture(argument: "--ui-verify-import", screenshotName: "14-import-link", identifier: "screen.import")
+        capture(argument: "--ui-verify-import", screenshotName: "14-import-link", expecting: "screen.import")
     }
 
     func test15RoutinePlayer() {
-        capture(argument: "--ui-verify-player", screenshotName: "15-routine-player", identifier: "player.appliedNext")
+        capture(argument: "--ui-verify-player", screenshotName: "15-routine-player", expecting: "player.appliedNext")
     }
 
     func test16AbsorptionTimer() {
-        capture(argument: "--ui-verify-timer", screenshotName: "16-absorption-timer", identifier: "screen.timer")
+        capture(argument: "--ui-verify-timer", screenshotName: "16-absorption-timer", expecting: "screen.timer")
     }
 
     func test17GlowReceipt() {
-        capture(argument: "--ui-verify-glow-receipt", screenshotName: "17-glow-receipt", identifier: "completion.done")
+        capture(argument: "--ui-verify-glow-receipt", screenshotName: "17-glow-receipt", expecting: "completion.done")
     }
 
     func test18StreakVault() {
-        capture(argument: "--ui-verify-streak", screenshotName: "18-streak-vault", identifier: "screen.streak")
+        capture(argument: "--ui-verify-streak", screenshotName: "18-streak-vault", expecting: "screen.streak")
     }
 
     func test19Touchpoints() {
-        capture(argument: "--ui-verify-touchpoints", screenshotName: "19-system-touchpoints", identifier: "screen.touchpoints")
+        capture(argument: "--ui-verify-touchpoints", screenshotName: "19-system-touchpoints", expecting: "screen.touchpoints")
     }
 }
