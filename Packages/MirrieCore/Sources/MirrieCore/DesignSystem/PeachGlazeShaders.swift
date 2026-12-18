@@ -12,6 +12,9 @@ public extension EnvironmentValues {
 }
 
 public enum PeachGlazeShaderSupport: Sendable {
+    /// Disabled: the rim colorEffect floods the card interior on the iOS 26 simulator.
+    public static let useMetalRimShader = false
+
     public static func hasDefaultMetalLibrary(in bundle: Bundle = .main) -> Bool {
         bundle.url(forResource: "default", withExtension: "metallib") != nil
     }
@@ -136,7 +139,12 @@ public struct FrostedIridescentRimStroke: View {
         GeometryReader { proxy in
             let size = proxy.size
             let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            if metalEnabled && PeachGlazeShaderSupport.hasDefaultMetalLibrary() {
+            // The frostedIridescentRim colorEffect is intentionally not applied to this stroke:
+            // in the Xcode 26 CI screenshots it shaded the stroke's full rectangular layer,
+            // flooding every FrostedIridescentCard with an opaque pastel pink gradient.
+            // The gradient strokeBorder below draws the same -45 degree
+            // #FAD4C8 -> #E89382 -> #7A3B7E -> #1C0626 rim on a transparent interior.
+            if PeachGlazeShaderSupport.useMetalRimShader && metalEnabled {
                 shape
                     .strokeBorder(.white, lineWidth: lineWidth)
                     .colorEffect(
