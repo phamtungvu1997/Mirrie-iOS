@@ -278,11 +278,11 @@ struct MagicLauncherOverlay: View {
                                 .foregroundStyle(MirrieTheme.roseBlush)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Import copied \(clipboardSuggestion.sourceLabel) link")
+                            Text(clipboardSuggestion.displayTitle)
                                 .font(.system(size: 15, weight: .medium, design: .default))
                                 .foregroundStyle(MirrieTheme.ink)
                                 .lineLimit(1)
-                            Text(clipboardSuggestion.shortDisplay)
+                            Text(clipboardSuggestion.urlString)
                                 .font(.system(size: 13, weight: .regular, design: .default))
                                 .foregroundStyle(MirrieTheme.inkSecondary)
                                 .lineLimit(1)
@@ -502,7 +502,7 @@ private struct InsightsHubView: View {
         }
         .background(MirrieTheme.cloudCanvas.ignoresSafeArea())
         .sheet(isPresented: $showTimelapse) {
-            GlowCheckInView()
+            GlowCheckInView(streakDays: profile?.currentStreak ?? 14, harmonyScore: pmRoutine?.harmonyScore ?? 96, routineTitle: pmRoutine?.title ?? "PM Retinol & Barrier")
         }
     }
 }
