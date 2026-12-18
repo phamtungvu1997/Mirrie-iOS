@@ -15,6 +15,21 @@ struct RootView: View {
             } else if LaunchConfiguration.uiVerifyScreen == .clash {
                 OnboardingFlowView(initialStep: 3)
                     .transition(.opacity)
+            } else if LaunchConfiguration.uiVerifyScreen == .onboarding {
+                OnboardingFlowView(initialStep: 0)
+                    .transition(.opacity)
+            } else if LaunchConfiguration.uiVerifyScreen == .goals {
+                OnboardingFlowView(initialStep: 1)
+                    .transition(.opacity)
+            } else if LaunchConfiguration.uiVerifyScreen == .sensitivity {
+                OnboardingFlowView(initialStep: 2)
+                    .transition(.opacity)
+            } else if LaunchConfiguration.uiVerifyScreen == .plan {
+                OnboardingFlowView(initialStep: 4)
+                    .transition(.opacity)
+            } else if LaunchConfiguration.uiVerifyScreen == .shareGuide {
+                OnboardingFlowView(initialStep: 5)
+                    .transition(.opacity)
             } else if onboarded {
                 MainTabView()
                     .transition(.opacity)
@@ -51,16 +66,6 @@ struct MainTabView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            // Clean 5-tab pure white bottom bar
-            MirrieTabBar(
-                selectedTab: $router.selectedTab,
-                onTapImport: {
-                    clipboardSuggestion = ClipboardLinkDetector.currentSuggestion()
-                    withAnimation(MirrieTheme.Motion.bouncy) {
-                        router.isMagicLauncherPresented.toggle()
-                    }
-                }
-            )
 
             // Clean Import & Scan Launcher Sheet Overlay
             if router.isMagicLauncherPresented {
@@ -86,6 +91,20 @@ struct MainTabView: View {
                 )
                 .transition(.opacity)
                 .zIndex(20)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Clean 5-tab pure white bottom bar, inset so scroll content never hides beneath it
+            if !router.isMagicLauncherPresented {
+                MirrieTabBar(
+                    selectedTab: $router.selectedTab,
+                    onTapImport: {
+                        clipboardSuggestion = ClipboardLinkDetector.currentSuggestion()
+                        withAnimation(MirrieTheme.Motion.bouncy) {
+                            router.isMagicLauncherPresented.toggle()
+                        }
+                    }
+                )
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)

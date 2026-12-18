@@ -15,6 +15,12 @@ enum UIVerifyScreen: String {
     case vanity
     case streak
     case touchpoints
+    case goals
+    case sensitivity
+    case plan
+    case shareGuide
+    case insights
+    case profile
 }
 
 enum LaunchConfiguration {
@@ -40,15 +46,21 @@ enum LaunchConfiguration {
         if arguments.contains("--ui-verify-06-vanity-streaks") || arguments.contains("--ui-verify-vanity") { return .vanity }
         if arguments.contains("--ui-verify-streak") { return .streak }
         if arguments.contains("--ui-verify-touchpoints") { return .touchpoints }
+        if arguments.contains("--ui-verify-goals") { return .goals }
+        if arguments.contains("--ui-verify-sensitivity") { return .sensitivity }
+        if arguments.contains("--ui-verify-plan") { return .plan }
+        if arguments.contains("--ui-verify-share-guide") { return .shareGuide }
+        if arguments.contains("--ui-verify-insights") { return .insights }
+        if arguments.contains("--ui-verify-profile") { return .profile }
         return nil
     }
 
     static var isUIVerifyDashboard: Bool {
         guard let screen = uiVerifyScreen else { return false }
         switch screen {
-        case .dashboard, .launcher, .scanner, .importFlow, .player, .timer, .scorecard, .vanity, .streak, .touchpoints:
+        case .dashboard, .launcher, .scanner, .importFlow, .player, .timer, .scorecard, .vanity, .streak, .touchpoints, .insights, .profile:
             return true
-        case .onboarding, .clash, .paywall:
+        case .onboarding, .clash, .paywall, .goals, .sensitivity, .plan, .shareGuide:
             return false
         }
     }
@@ -87,6 +99,10 @@ struct MirrieApp: App {
             initialRouter.isScorecardPreviewPresented = true
         case .vanity:
             initialRouter.selectedTab = .vanity
+        case .insights:
+            initialRouter.selectedTab = .insights
+        case .profile:
+            initialRouter.selectedTab = .profile
         case .streak:
             initialRouter.isStreakVaultPresented = true
         case .touchpoints:

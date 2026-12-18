@@ -96,7 +96,7 @@ struct PaywallView: View {
                                 title: "Annual",
                                 price: "€39.99 / year",
                                 detail: "Just €0.77 per week · cancel anytime",
-                                badge: "BEST OFFER"
+                                badge: "Best offer"
                             )
 
                             planCard(
@@ -108,27 +108,6 @@ struct PaywallView: View {
                             )
                         }
 
-                        // Promo & Restore links
-                        HStack(spacing: 20) {
-                            Button("I have a promo code") {
-                                showPromoAlert = true
-                            }
-                            .font(.system(size: 13.5, weight: .medium, design: .default))
-                            .foregroundStyle(MirrieTheme.inkSecondary)
-
-                            Text("·")
-                                .foregroundStyle(MirrieTheme.inkSecondary.opacity(0.5))
-
-                            Button("Restore Purchases") {
-                                Task {
-                                    await store.restore()
-                                    if store.isPro { onComplete(true) }
-                                }
-                            }
-                            .font(.system(size: 13.5, weight: .medium, design: .default))
-                            .foregroundStyle(MirrieTheme.inkSecondary)
-                        }
-                        .padding(.top, 2)
                     }
                     .padding(.horizontal, MirrieTheme.outerPadding)
                     .padding(.top, 10)
@@ -137,6 +116,27 @@ struct PaywallView: View {
 
                 // Bottom soft-halo CTA
                 VStack(spacing: 8) {
+                // Promo & Restore links
+                HStack(spacing: 20) {
+                    Button("I have a promo code") {
+                        showPromoAlert = true
+                    }
+                    .font(.system(size: 13.5, weight: .medium, design: .default))
+                    .foregroundStyle(MirrieTheme.inkSecondary)
+
+                    Text("·")
+                        .foregroundStyle(MirrieTheme.inkSecondary.opacity(0.5))
+
+                    Button("Restore Purchases") {
+                        Task {
+                            await store.restore()
+                            if store.isPro { onComplete(true) }
+                        }
+                    }
+                    .font(.system(size: 13.5, weight: .medium, design: .default))
+                    .foregroundStyle(MirrieTheme.inkSecondary)
+                }
+                .padding(.top, 2)
                     Button {
                         purchaseSelected()
                     } label: {

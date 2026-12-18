@@ -177,7 +177,7 @@ struct VanityView: View {
                     Text(product.routineTitle.isEmpty ? product.category.title : product.routineTitle)
                         .font(.system(size: 13, weight: .regular, design: .default))
                         .foregroundStyle(MirrieTheme.inkSecondary)
-                        .lineLimit(1)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     Text("·")
                         .foregroundStyle(MirrieTheme.inkSecondary.opacity(0.5))

@@ -132,11 +132,11 @@ struct DailyPlanChecklistRow: View {
                             .font(.system(size: 16.5, weight: .medium, design: .default))
                             .foregroundStyle(isCompleted ? MirrieTheme.inkSecondary : MirrieTheme.ink)
                             .strikethrough(isCompleted, color: MirrieTheme.inkSecondary.opacity(0.6))
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(subtitle)
                             .font(.system(size: 13.5, weight: .regular, design: .default))
                             .foregroundStyle(MirrieTheme.inkSecondary)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
                     ZStack {

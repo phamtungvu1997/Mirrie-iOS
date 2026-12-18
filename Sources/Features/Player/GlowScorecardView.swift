@@ -64,8 +64,7 @@ struct GlowScorecardView: View {
                     }
                 }
             }
-            .padding(14)
-            .background(MirrieTheme.mistInset, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .padding(.top, 2)
         }
         .padding(20)
         .background {

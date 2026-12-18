@@ -70,80 +70,91 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee artifacts/xcodebuild-test.log
 
-      - name: Capture 6 hash-verified PNG screenshots & zip Simulator Mirrie.app
+      - name: Export every UI-test screenshot & zip Simulator Mirrie.app
         run: |
-          SIM_UDID="${{ steps.sim.outputs.udid }}"
           BUNDLE_ID="com.mirrie.app"
           APP_PATH=$(find build/DerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "Mirrie.app" | head -n 1)
           test -n "$APP_PATH"
-          xcrun simctl install "$SIM_UDID" "$APP_PATH"
-
-          capture_flow() {
-            local arg="$1"
-            local out="$2"
-            xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
-            sleep 1
-            xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" "$arg"
-            sleep 4
-            xcrun simctl io "$SIM_UDID" screenshot "artifacts/$out"
-            xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie crashed on $arg"; exit 1; }
-          }
-
-          capture_flow "--ui-verify-01-onboarding" "01-onboarding.png"
-          capture_flow "--ui-verify-02-today-rings" "02-today-3rings.png"
-          capture_flow "--ui-verify-03-camera-clash" "03-camera-clash-scan.png"
-          capture_flow "--ui-verify-04-dark-player" "04-dark-pm-player.png"
-          capture_flow "--ui-verify-05-glow-receipt" "05-glow-receipt-9x16.png"
-          capture_flow "--ui-verify-06-vanity-streaks" "06-vanity-and-streaks.png"
-          capture_flow "--ui-verify-paywall" "07-paywall.png"
-          capture_flow "--ui-verify-clash" "08-quiz-clash.png"
+          RESULT=$(ls -td build/DerivedData/Logs/Test/*.xcresult | head -n 1)
+          test -n "$RESULT"
+          mkdir -p artifacts/raw-attachments artifacts/screens
+          xcrun xcresulttool export attachments --path "$RESULT" --output-path artifacts/raw-attachments
+          ls -la artifacts/raw-attachments
 
           python3 - <<'PY'
-          import hashlib, os, sys
-          files = [
-              "artifacts/01-onboarding.png",
-              "artifacts/02-today-3rings.png",
-              "artifacts/03-camera-clash-scan.png",
-              "artifacts/04-dark-pm-player.png",
-              "artifacts/05-glow-receipt-9x16.png",
-              "artifacts/06-vanity-and-streaks.png",
-              "artifacts/07-paywall.png",
-              "artifacts/08-quiz-clash.png",
-          ]
+          import glob, hashlib, json, os, re, shutil, sys
+          raw = "artifacts/raw-attachments"
+          out = "artifacts/screens"
+          manifest_path = os.path.join(raw, "manifest.json")
+          entries = []
+          if os.path.exists(manifest_path):
+              manifest = json.load(open(manifest_path))
+              def walk(node):
+                  if isinstance(node, dict):
+                      if "exportedFileName" in node:
+                          entries.append(node)
+                      for v in node.values():
+                          walk(v)
+                  elif isinstance(node, list):
+                      for v in node:
+                          walk(v)
+              walk(manifest)
+          copied = []
+          for e in entries:
+              name = e.get("suggestedHumanReadableName") or e.get("exportedFileName")
+              src = os.path.join(raw, e["exportedFileName"])
+              if not src.lower().endswith(".png") or not os.path.exists(src):
+                  continue
+              m = re.match(r"^(\d\d-[A-Za-z0-9-]+?)(?:_\d+_[0-9A-Fa-f-]+)?\.png$", name)
+              base = (m.group(1) if m else os.path.splitext(name)[0]) + ".png"
+              shutil.copy(src, os.path.join(out, base))
+              copied.append(base)
+          if not copied:
+              for src in sorted(glob.glob(os.path.join(raw, "*.png"))):
+                  dst = os.path.basename(src)
+                  shutil.copy(src, os.path.join(out, dst))
+                  copied.append(dst)
+          print("Exported screenshots:", sorted(copied))
+
+          try:
+              from PIL import Image
+          except ImportError:
+              Image = None
+
+          failures = []
           hashes = {}
+          files = sorted(glob.glob(os.path.join(out, "*.png")))
+          if len(files) < 19:
+              failures.append(f"Expected 19 screen screenshots, found {len(files)}")
           for f in files:
-              if not os.path.exists(f):
-                  print(f"::error::Missing screenshot {f}")
-                  sys.exit(1)
               size = os.path.getsize(f)
-              if size <= 30_000:
-                  print(f"::error::Screenshot {f} too small ({size} bytes)")
-                  sys.exit(1)
               h = hashlib.sha256(open(f, "rb").read()).hexdigest()
-              print(f"{f}: {size} bytes, sha256={h[:16]}")
+              note = ""
+              if Image is not None:
+                  im = Image.open(f).convert("RGB")
+                  colors = im.getcolors(10_000_000) or []
+                  note = f", distinct colors={len(colors)}"
+                  if len(colors) < 600:
+                      failures.append(f"{f} looks blank ({len(colors)} distinct colors)")
               if h in hashes:
-                  print(f"::error::Duplicate screenshot hash between {f} and {hashes[h]}")
-                  sys.exit(1)
+                  failures.append(f"Duplicate screenshot {f} == {hashes[h]}")
               hashes[h] = f
-          print("All 6 screenshots verified: >30 KB and 6/6 unique SHA-256 hashes!")
+              print(f"{f}: {size} bytes, sha256={h[:16]}{note}")
+          if failures:
+              for x in failures:
+                  print(f"::error::{x}")
+              sys.exit(1)
+          print(f"All {len(files)} screenshots exported and non-blank.")
           PY
 
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/Mirrie-Simulator.app.zip
-          ls -la artifacts
+          ls -la artifacts/screens
 
       - name: Upload AppStore-Screenshots
         uses: actions/upload-artifact@v4
         with:
           name: AppStore-Screenshots
-          path: |
-            artifacts/01-onboarding.png
-            artifacts/02-today-3rings.png
-            artifacts/03-camera-clash-scan.png
-            artifacts/04-dark-pm-player.png
-            artifacts/05-glow-receipt-9x16.png
-            artifacts/06-vanity-and-streaks.png
-            artifacts/07-paywall.png
-            artifacts/08-quiz-clash.png
+          path: artifacts/screens/*.png
           if-no-files-found: error
 
       - name: Upload Simulator Mirrie.app
