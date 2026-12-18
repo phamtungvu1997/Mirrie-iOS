@@ -1,113 +1,115 @@
 import SwiftUI
 
-/// Screen 05 — Personalized Cycle & Streak Commitment.
-/// Visual preview of the auto-built 4-Night Glow Cycle Ring + 4 chunky 3D Streak Pledge pills (7, 14, 30 [Popular], 50 Days).
+/// Step 4 — Tactile "Slide to commit" onboarding pledge with smooth spring drag physics & haptic detent.
 struct PlanLoaderStepView: View {
     @Binding var pledgeDays: Int
     let onContinue: () -> Void
 
-    private let pledges: [(Int, String?)] = [
-        (7, nil),
-        (14, nil),
-        (30, "POPULAR"),
-        (50, nil)
-    ]
+    @State private var isCommitted = false
+    @State private var confettiTrigger = 0
+
+    private let pledgeOptions = [7, 14, 30]
 
     var body: some View {
-        VStack(spacing: MirrieTheme.verticalRhythm) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Your 4-Night Glow Cycle")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(MirrieTheme.ink)
-                Text("Zero active clashes. Built for steady barrier radiance.")
-                    .font(.system(.subheadline, design: .default).weight(.medium))
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, MirrieTheme.outerPadding)
+        ZStack {
+            VStack(spacing: 0) {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 22) {
+                        LuminousPearlView(mode: isCommitted ? .celebrating : .calm, size: 76)
+                            .padding(.top, 12)
 
-            // Auto-built 4-Night Glow Cycle Ring card
-            Tactile3DCard(cornerRadius: 26, padding: 18, showLip: true) {
-                HStack(spacing: 16) {
-                    ZStack {
-                        SingleBeautyRing(progress: 0.98, color: MirrieTheme.electricMatcha, lineWidth: 10, size: 96)
-                        GlossyBeautyTokenView(token: .flame, size: 48)
-                    }
+                        VStack(spacing: 8) {
+                            Text("Let's commit to care\nabout yourself")
+                                .font(.system(size: 28, weight: .medium, design: .default))
+                                .foregroundStyle(MirrieTheme.ink)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
 
-                    VStack(alignment: .leading, spacing: 8) {
-                        cycleRow("Night 1", "Exfoliate (AHA 7%)", MirrieTheme.hydration)
-                        cycleRow("Night 2", "Retinoid (0.5%)", MirrieTheme.flame)
-                        cycleRow("Night 3–4", "Barrier Recovery", MirrieTheme.electricMatcha)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
+                            Text("Choose a gentle cadence. Mirrie keeps every morning and evening simple, never overwhelming.")
+                                .font(.system(size: 15, weight: .regular, design: .default))
+                                .foregroundStyle(MirrieTheme.inkSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 12)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
 
-            // Streak Pledge Section
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("Pick your Glow Streak pledge")
-                        .font(.system(.headline, design: .rounded).weight(.heavy))
-                        .foregroundStyle(MirrieTheme.ink)
-                    Spacer()
-                    Text("🔥 \(pledgeDays) Days")
-                        .font(.system(.caption, design: .rounded).weight(.heavy))
-                        .monospacedDigit()
-                        .foregroundStyle(MirrieTheme.flame)
-                }
-
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                    ForEach(pledges, id: \.0) { days, badge in
-                        let selected = pledgeDays == days
-                        Button {
-                            withAnimation(MirrieTheme.Motion.bouncy) { pledgeDays = days }
-                        } label: {
-                            VStack(spacing: 4) {
-                                if let badge {
-                                    Text(badge)
-                                        .font(.system(size: 9, weight: .heavy, design: .rounded))
-                                        .foregroundStyle(selected ? MirrieTheme.flame : .white)
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 2)
-                                        .background(selected ? Color.white : MirrieTheme.gold, in: Capsule())
+                        // Cadence selector pills
+                        HStack(spacing: 10) {
+                            ForEach(pledgeOptions, id: .self) { days in
+                                let selected = pledgeDays == days
+                                Button {
+                                    SoundAndHapticsEngine.shared.tap(.tick)
+                                    withAnimation(MirrieTheme.Motion.snappy) { pledgeDays = days }
+                                } label: {
+                                    VStack(spacing: 2) {
+                                        Text("\(days) days")
+                                            .font(.system(size: 16, weight: .semibold, design: .default))
+                                            .monospacedDigit()
+                                            .foregroundStyle(selected ? MirrieTheme.iris : MirrieTheme.ink)
+                                        Text(days == 30 ? "Recommended" : (days == 14 ? "Steady" : "Starter"))
+                                            .font(.system(size: 12, weight: .regular, design: .default))
+                                            .foregroundStyle(MirrieTheme.inkSecondary)
+                                    }
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 14)
+                                    .background(selected ? MirrieTheme.irisTint : Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                    .overlay {
+                                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                            .strokeBorder(selected ? MirrieTheme.iris : Color.black.opacity(0.05), lineWidth: selected ? 1.5 : 0.75)
+                                    }
+                                    .shadow(color: MirrieTheme.cardShadow, radius: 10, y: 3)
                                 }
-                                Text("\(days) Days")
-                                    .font(.system(.headline, design: .rounded).weight(.heavy))
-                                    .monospacedDigit()
+                                .buttonStyle(.plain)
                             }
                         }
-                        .buttonStyle(
-                            Tactile3DButtonStyle(
-                                variant: selected ? .flame : .secondary,
-                                cornerRadius: 20,
-                                minHeight: 62
-                            )
-                        )
+
+                        // Calm plan summary card
+                        Tactile3DCard(cornerRadius: 22, padding: 18) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text("Your personalized plan is ready")
+                                    .font(.system(size: 16, weight: .semibold, design: .default))
+                                    .foregroundStyle(MirrieTheme.ink)
+
+                                planRow(icon: "checkmark.circle.fill", color: MirrieTheme.iris, text: "Morning & Evening checklists tailored to your skin")
+                                planRow(icon: "checkmark.circle.fill", color: MirrieTheme.sageFit, text: "Automatic 60+ active ingredient clash protection")
+                                planRow(icon: "checkmark.circle.fill", color: MirrieTheme.roseBlush, text: "4-night skin cycling with gentle rest nights")
+                            }
+                        }
+                    }
+                    .padding(.horizontal, MirrieTheme.outerPadding)
+                    .padding(.bottom, 24)
+                }
+
+                VStack(spacing: 10) {
+                    SlideToCommitPill(
+                        title: "Slide to commit",
+                        completedTitle: "Committed to \(pledgeDays) days",
+                        isCommitted: $isCommitted
+                    ) {
+                        confettiTrigger += 1
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(550))
+                            onContinue()
+                        }
                     }
                 }
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            Spacer()
-
-            Button("LOCK IN \(pledgeDays)-DAY PLEDGE", action: onContinue)
-                .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
                 .padding(.horizontal, MirrieTheme.outerPadding)
-                .padding(.bottom, 16)
+                .padding(.bottom, 26)
+            }
+
+            CelebrationConfettiView(trigger: confettiTrigger)
         }
     }
 
-    private func cycleRow(_ night: String, _ detail: String, _ color: Color) -> some View {
-        HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 9, height: 9)
-            Text(night)
-                .font(.system(.caption, design: .rounded).weight(.heavy))
-                .foregroundStyle(MirrieTheme.ink)
-            Text("• " + detail)
-                .font(.system(.caption, design: .default).weight(.medium))
+    private func planRow(icon: String, color: Color, text: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(color)
+            Text(text)
+                .font(.system(size: 14.5, weight: .regular, design: .default))
                 .foregroundStyle(MirrieTheme.inkSecondary)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

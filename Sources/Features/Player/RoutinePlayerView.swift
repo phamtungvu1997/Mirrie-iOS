@@ -1,80 +1,78 @@
+import Combine
 import SwiftData
 import SwiftUI
 import UIKit
 
-/// Flow 3: Dark-Mode-Ready Guided Player covering Screens 12 (Visual Bottle Lineup),
-/// 13 (Tactile Card-Stack Player), and 14 (Breathing Absorption / Nail Cure Timer).
-/// Automatically enforces Velvet Obsidian (#0B0D12 / #151821 / #252A38) for PM routines
-/// and keeps the screen awake (isIdleTimerDisabled = true) for wet-hands-safe use.
+/// Guided Routine Detail & Step-by-Step Absorption Player in serene cloud-white Lovi styling.
+/// Keeps screen awake during application and drives Mirrie's Live Activity countdown.
 struct RoutinePlayerView: View {
     enum Phase {
-        case lineup      // Screen 12
-        case playingStep // Screen 13
-        case timer       // Screen 14
-        case victory     // Screen 15
+        case lineup
+        case playingStep
+        case timer
+        case victory
     }
 
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.modelContext) private var context
+    @Environment(.dismiss) private var dismiss
+    @Environment(.modelContext) private var context
 
     let routine: RoutineRecord
+    var onFinished: (() -> Void)? = nil
+
     @State private var phase: Phase
-    @State private var lineupTab: Int = 0 // 0: Step Order, 1: Ingredients & Safety
     @State private var currentIndex: Int = 0
-    @State private var remainingSeconds: Int = 38
+    @State private var remainingSeconds: Int = 45
     @State private var totalWaitSeconds: Int = 45
-    @State private var timerPulse = false
-    @State private var addedMissingToRestock = false
-    @State private var streakAfterCompletion = 15
+    @State private var streakAfterCompletion: Int = 15
 
     private let ticker = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    init(routine: RoutineRecord, initialPhase: Phase = .lineup) {
+    init(routine: RoutineRecord, initialPhase: Phase = .playingStep, onFinished: (() -> Void)? = nil) {
         self.routine = routine
+        self.onFinished = onFinished
         _phase = State(initialValue: initialPhase)
         let steps = routine.orderedSteps
-        if initialPhase == .playingStep || initialPhase == .timer {
-            let preferredIndex = steps.count > 1 ? 1 : 0
-            _currentIndex = State(initialValue: preferredIndex)
-            let wait = max(30, steps[safe: preferredIndex]?.waitSeconds ?? 45)
-            _totalWaitSeconds = State(initialValue: wait)
-            _remainingSeconds = State(initialValue: initialPhase == .timer ? min(38, wait) : wait)
-        }
+        let idx = (initialPhase == .playingStep || initialPhase == .timer) && steps.count > 1 ? 0 : 0
+        _currentIndex = State(initialValue: idx)
+        let wait = max(30, steps.indices.contains(idx) ? steps[idx].waitSeconds : 45)
+        _totalWaitSeconds = State(initialValue: wait)
+        _remainingSeconds = State(initialValue: initialPhase == .timer ? min(38, wait) : wait)
+    }
+
+    init(routine: RoutineRecord, startInTimerPreview: Bool, onFinished: (() -> Void)? = nil) {
+        self.init(
+            routine: routine,
+            initialPhase: startInTimerPreview ? .timer : .playingStep,
+            onFinished: onFinished
+        )
     }
 
     private var steps: [RoutineStepRecord] { routine.orderedSteps }
-    private var currentStep: RoutineStepRecord? { steps[safe: currentIndex] }
-    private var nextStep: RoutineStepRecord? { steps[safe: currentIndex + 1] }
-    private var isPMDark: Bool { routine.category == .pm }
-
-    // Explicit V2 Dark-PM vs Light-AM tokens
-    private var canvasBG: Color { isPMDark ? MirrieTheme.velvetObsidian : MirrieTheme.porcelain }
-    private var cardBG: Color { isPMDark ? MirrieTheme.elevatedSlate : Color.white }
-    private var cardBorder: Color { isPMDark ? MirrieTheme.darkBorder : MirrieTheme.coolPearl }
-    private var primaryInk: Color { isPMDark ? Color.white : Color(hex: 0x111521) }
-    private var secondaryInk: Color { isPMDark ? Color(hex: 0x99A3B8) : Color(hex: 0x626C82) }
+    private var currentStep: RoutineStepRecord? { steps.indices.contains(currentIndex) ? steps[currentIndex] : steps.first }
+    private var nextStep: RoutineStepRecord? { steps.indices.contains(currentIndex + 1) ? steps[currentIndex + 1] : nil }
 
     var body: some View {
         ZStack {
-            canvasBG.ignoresSafeArea()
+            MirrieTheme.cloudCanvas.ignoresSafeArea()
 
             switch phase {
-            case .lineup:
-                lineupScreen12
-            case .playingStep:
-                cardStackPlayerScreen13
+            case .lineup, .playingStep:
+                stepPlayerView
             case .timer:
-                breathingTimerScreen14
+                absorptionTimerView
             case .victory:
                 CompletionView(
                     routine: routine,
-                    streakAfter: streakAfterCompletion,
-                    xpEarned: 50,
-                    onDone: { dismiss() }
+                    xpEarned: 60,
+                    streakCount: streakAfterCompletion,
+                    onDone: {
+                        onFinished?()
+                        dismiss()
+                    }
                 )
             }
         }
-        .preferredColorScheme(isPMDark ? .dark : .light)
+        .preferredColorScheme(.light)
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
         }
@@ -83,306 +81,174 @@ struct RoutinePlayerView: View {
             MirrieLiveActivityController.shared.end()
         }
         .onReceive(ticker) { _ in
-            guard phase == .timer, remainingSeconds > 0 else { return }
-            remainingSeconds -= 1
-            MirrieLiveActivityController.shared.update(
-                stepTitle: currentStep?.title ?? "Absorbing",
-                nextStepTitle: nextStep?.title ?? "Finish",
-                secondsRemaining: remainingSeconds,
-                totalSeconds: totalWaitSeconds,
-                isPaused: false
-            )
-            if remainingSeconds == 0 {
-                SoundAndHapticsEngine.shared.celebrate()
-                advanceAfterStep()
+            guard phase == .timer else { return }
+            if remainingSeconds > 0 {
+                remainingSeconds -= 1
+            } else {
+                advanceAfterTimer()
             }
         }
     }
 
-    // MARK: - Screen 12: Visual Bottle Lineup Overview (Pre-Start)
-    private var lineupScreen12: some View {
-        VStack(spacing: MirrieTheme.verticalRhythm) {
-            HStack {
-                Tactile3DCircleButton(
-                    systemImage: "xmark",
-                    size: 40,
-                    fill: cardBG,
-                    lip: isPMDark ? Color.black : MirrieTheme.borderStrong,
-                    border: cardBorder,
-                    foreground: primaryInk
-                ) { dismiss() }
-                Spacer()
-                Text(isPMDark ? "PM DARK PLAYER" : "GUIDED PLAYER")
-                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                    .tracking(0.8)
-                    .foregroundStyle(secondaryInk)
-                Spacer()
-                Color.clear.frame(width: 40, height: 40)
+    // MARK: - Step-by-Step Guided Detail View
+    private var stepPlayerView: some View {
+        VStack(spacing: 0) {
+            // Top bar
+            HStack(spacing: 12) {
+                Tactile3DCircleButton(systemImage: "xmark", size: 40) {
+                    dismiss()
+                }
+                .accessibilityLabel("Close routine")
+
+                ShimmerProgressBar(
+                    progress: Double(currentIndex + 1) / Double(max(1, steps.count))
+                )
+
+                Text("\(currentIndex + 1)/\(max(1, steps.count))")
+                    .font(.system(size: 13.5, weight: .semibold, design: .default))
+                    .monospacedDigit()
+                    .foregroundStyle(MirrieTheme.inkSecondary)
             }
             .padding(.horizontal, MirrieTheme.outerPadding)
             .padding(.top, 10)
-
-            VStack(spacing: 4) {
-                Text(routine.title)
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(primaryInk)
-                    .multilineTextAlignment(.center)
-                Text("Line these up left-to-right on your sink before starting.")
-                    .font(.system(.subheadline, design: .default).weight(.medium))
-                    .foregroundStyle(secondaryInk)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            // Hero Shelf Illustration (1 -> 2 -> 3 -> 4)
-            Tactile3DCard(cornerRadius: 26, padding: 18, fill: cardBG, borderColor: cardBorder) {
-                VStack(spacing: 12) {
-                    HStack(spacing: 10) {
-                        ForEach(Array(steps.prefix(4).enumerated()), id: \.element.id) { idx, step in
-                            VStack(spacing: 6) {
-                                GlossyBeautyTokenView(token: GlossyBeautyToken.forStep(title: step.title), size: 48)
-                                Text("\(idx + 1)")
-                                    .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                    .monospacedDigit()
-                                    .foregroundStyle(.white)
-                                    .frame(width: 22, height: 22)
-                                    .background(MirrieTheme.electricMatcha, in: Circle())
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
-                    // Frosted glass shelf bar
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.45), Color.white.opacity(0.12)],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(height: 6)
-                }
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            // Quick Segmented Switcher: Step Order (4) | Ingredients & Safety (98%)
-            HStack(spacing: 8) {
-                segmentPill("Step Order (\(steps.count))", active: lineupTab == 0) { lineupTab = 0 }
-                segmentPill("Ingredients & Safety (\(routine.harmonyScore)%)", active: lineupTab == 1) { lineupTab = 1 }
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
+            .padding(.bottom, 12)
 
             ScrollView(showsIndicators: false) {
-                if lineupTab == 0 {
-                    VStack(spacing: 10) {
-                        ForEach(Array(steps.enumerated()), id: \.element.id) { idx, step in
-                            HStack(spacing: 12) {
-                                Text("\(idx + 1)")
-                                    .font(.system(.caption, design: .rounded).weight(.heavy))
-                                    .monospacedDigit()
-                                    .foregroundStyle(MirrieTheme.electricMatcha)
-                                    .frame(width: 26, height: 26)
-                                    .background(MirrieTheme.electricMatcha.opacity(0.16), in: Circle())
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(step.title)
-                                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
-                                        .foregroundStyle(primaryInk)
-                                    Text(step.detail)
-                                        .font(.system(.caption2, design: .default).weight(.medium))
-                                        .foregroundStyle(secondaryInk)
-                                        .lineLimit(1)
-                                }
-                                Spacer()
-                                if step.waitSeconds > 0 {
-                                    Text("⏱️ \(step.waitSeconds)s")
-                                        .font(.system(.caption2, design: .rounded).weight(.heavy))
-                                        .monospacedDigit()
-                                        .foregroundStyle(MirrieTheme.hydration)
-                                }
-                            }
-                            .padding(12)
-                            .background(cardBG, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(cardBorder, lineWidth: 2))
-                        }
-                    }
-                    .padding(.horizontal, MirrieTheme.outerPadding)
-                } else {
-                    VStack(spacing: 12) {
-                        HarmonyScoreHeroCard(score: routine.harmonyScore, cycleSubtitle: "Clash-Free Verified", rings: routine.rings, compact: true)
-                        Button(addedMissingToRestock ? "✓ Added to Restock List" : "+ Add missing items to Restock List") {
-                            addedMissingToRestock = true
-                            if let first = steps.first {
-                                context.insert(ShoppingItemRecord(name: first.title, routineTitle: routine.title, note: "Added from lineup", isRestock: true))
-                                try? context.save()
-                            }
-                        }
-                        .buttonStyle(Tactile3DButtonStyle(variant: isPMDark ? .darkSurface : .secondary, minHeight: 48))
-                    }
-                    .padding(.horizontal, MirrieTheme.outerPadding)
-                }
-            }
-
-            Button("LET'S GLOW — START (\(max(3, routine.estimatedMinutes)) MIN)") {
-                currentIndex = 0
-                withAnimation(MirrieTheme.Motion.snappy) { phase = .playingStep }
-            }
-            .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 60))
-            .padding(.horizontal, MirrieTheme.outerPadding)
-            .padding(.bottom, 16)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("screen.playerLineup")
-    }
-
-    // MARK: - Screen 13: Tactile Card-Stack Player (Duolingo Focus Mode)
-    private var cardStackPlayerScreen13: some View {
-        VStack(spacing: 18) {
-            // Top HUD: Close X, 4-segment glowing shimmer progress bar, mini cheering Mascot pill
-            HStack(spacing: 12) {
-                Tactile3DCircleButton(
-                    systemImage: "xmark",
-                    size: 40,
-                    fill: cardBG,
-                    lip: isPMDark ? Color.black : MirrieTheme.borderStrong,
-                    border: cardBorder,
-                    foreground: primaryInk
-                ) { dismiss() }
-
-                // 4-segment glowing shimmer progress bar
-                HStack(spacing: 6) {
-                    ForEach(0..<max(1, steps.count), id: \.self) { idx in
-                        ShimmerProgressBar(
-                            progress: idx <= currentIndex ? 1.0 : 0.0,
-                            tint: MirrieTheme.electricMatcha,
-                            trackColor: cardBorder,
-                            height: 10
-                        )
-                    }
-                }
-
-                MirrieMascotView(mood: .cheering, size: 38)
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-            .padding(.top, 10)
-
-            Spacer(minLength: 8)
-
-            // Center Swipeable/Tactile 3D Card Stack (next step peeks subtly behind current card)
-            ZStack {
-                if nextStep != nil {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(cardBG.opacity(0.65))
-                        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(cardBorder, lineWidth: 2))
-                        .scaleEffect(0.93)
-                        .offset(y: 22)
-                        .frame(maxHeight: 430)
-                }
-
                 if let step = currentStep {
-                    Tactile3DCard(
-                        cornerRadius: 28,
-                        padding: 24,
-                        fill: cardBG,
-                        borderColor: cardBorder,
-                        showLip: true,
-                        lipColor: isPMDark ? Color.black : MirrieTheme.borderStrong
-                    ) {
-                        VStack(spacing: 18) {
-                            // Pill tag: STEP 2 OF 4 • TREATMENT
-                            Text("STEP \(currentIndex + 1) OF \(max(1, steps.count)) • \(stepCategoryLabel(for: step))")
-                                .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                .tracking(0.9)
-                                .foregroundStyle(MirrieTheme.electricMatcha)
+                    VStack(alignment: .leading, spacing: 18) {
+                        // Clean "Step 1" dark-charcoal pill + category title
+                        HStack(spacing: 10) {
+                            Text("Step \(currentIndex + 1)")
+                                .font(.system(size: 13, weight: .semibold, design: .default))
+                                .monospacedDigit()
+                                .foregroundStyle(.white)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(MirrieTheme.electricMatcha.opacity(0.15), in: Capsule())
+                                .background(MirrieTheme.ink, in: Capsule())
 
-                            // Large glossy 3D bottle visual
-                            GlossyBeautyTokenView(
-                                token: GlossyBeautyToken.forStep(title: step.title),
-                                size: 116
-                            )
-                            .padding(.vertical, 4)
+                            Text(stepCategoryLabel(for: step))
+                                .font(.system(size: 15, weight: .medium, design: .default))
+                                .foregroundStyle(MirrieTheme.inkSecondary)
 
-                            // Product Name
-                            Text(step.title)
-                                .font(.system(size: 26, weight: .heavy, design: .rounded))
-                                .foregroundStyle(primaryInk)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
+                            Spacer()
 
-                            // Tactile Dosage Badge
-                            Text(dosageBadge(for: step))
-                                .font(.system(.caption, design: .rounded).weight(.heavy))
-                                .foregroundStyle(MirrieTheme.sorbetRose)
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 7)
-                                .background(MirrieTheme.sorbetRose.opacity(0.16), in: Capsule())
-                                .overlay(Capsule().strokeBorder(MirrieTheme.sorbetRose.opacity(0.45), lineWidth: 1.5))
-
-                            // Crisp 14-word max instruction
-                            Text(step.detail)
-                                .font(.system(.body, design: .default).weight(.medium))
-                                .foregroundStyle(secondaryInk)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(3)
-                                .fixedSize(horizontal: false, vertical: true)
+                            Text(routine.conflictTitles.isEmpty ? "Clash-Free" : "Balanced")
+                                .font(.system(size: 12.5, weight: .medium, design: .default))
+                                .foregroundStyle(MirrieTheme.sageFit)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(MirrieTheme.sageTint, in: Capsule())
                         }
-                        .frame(maxWidth: .infinity)
+
+                        // Hero pure-white step card
+                        Tactile3DCard(cornerRadius: 26, padding: 22) {
+                            VStack(alignment: .leading, spacing: 18) {
+                                HStack(spacing: 16) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                            .fill(MirrieTheme.mistInset)
+                                            .frame(width: 72, height: 72)
+                                        GlossyBeautyTokenView(
+                                            token: GlossyBeautyToken.forStep(title: step.title, family: step.ingredients.first),
+                                            size: 48
+                                        )
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        Text(step.title)
+                                            .font(.system(size: 21, weight: .semibold, design: .default))
+                                            .foregroundStyle(MirrieTheme.ink)
+                                            .fixedSize(horizontal: false, vertical: true)
+
+                                        Text(step.waitSeconds > 0 ? "Wait \(step.waitSeconds)s before next layer" : "Apply evenly on clean skin")
+                                            .font(.system(size: 14, weight: .regular, design: .default))
+                                            .monospacedDigit()
+                                            .foregroundStyle(MirrieTheme.inkSecondary)
+                                    }
+                                }
+
+                                // Concentric #F3F3F6 "Why we picked it" / layering guidance inset
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text("Why we picked it")
+                                        .font(.system(size: 13, weight: .semibold, design: .default))
+                                        .foregroundStyle(MirrieTheme.ink)
+                                    Text(step.detail.isEmpty ? "Layered in optimal viscosity order so actives absorb without irritation." : step.detail)
+                                        .font(.system(size: 14.5, weight: .regular, design: .default))
+                                        .foregroundStyle(MirrieTheme.inkSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(14)
+                                .background(MirrieTheme.mistInset, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                                // Active ingredient pills if present
+                                if !step.ingredients.isEmpty {
+                                    HStack(spacing: 8) {
+                                        ForEach(step.ingredients.prefix(3), id: .rawValue) { ing in
+                                            Text(ing.rawValue.capitalized)
+                                                .font(.system(size: 12.5, weight: .medium, design: .default))
+                                                .foregroundStyle(MirrieTheme.iris)
+                                                .padding(.horizontal, 10)
+                                                .padding(.vertical, 5)
+                                                .background(MirrieTheme.irisTint, in: Capsule())
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Up next preview row
+                        if let next = nextStep {
+                            HStack(spacing: 12) {
+                                Text("Up next")
+                                    .font(.system(size: 13, weight: .medium, design: .default))
+                                    .foregroundStyle(MirrieTheme.inkSecondary)
+                                Text(next.title)
+                                    .font(.system(size: 14.5, weight: .medium, design: .default))
+                                    .foregroundStyle(MirrieTheme.ink)
+                                    .lineLimit(1)
+                                Spacer()
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 13)
+                            .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                    .strokeBorder(Color.black.opacity(0.04), lineWidth: 0.75)
+                            }
+                        }
                     }
+                    .padding(.horizontal, MirrieTheme.outerPadding)
+                    .padding(.top, 8)
+                    .padding(.bottom, 24)
                 }
             }
-            .padding(.horizontal, MirrieTheme.outerPadding)
 
-            Spacer(minLength: 10)
-
-            // Bottom Thumb Zone: Massive 3D Matcha button "APPLIED — NEXT STEP" (60pt height)
-            Button("APPLIED — NEXT STEP") {
-                SoundAndHapticsEngine.shared.tap(.complete)
-                if let step = currentStep, step.waitSeconds > 0 {
-                    totalWaitSeconds = step.waitSeconds
-                    remainingSeconds = step.waitSeconds
-                    MirrieLiveActivityController.shared.start(
-                        routineTitle: routine.title,
-                        emoji: "🧴",
-                        stepTitle: "\(step.title) Absorbing",
-                        nextStepTitle: nextStep?.title ?? "Finish",
-                        seconds: step.waitSeconds
-                    )
-                    withAnimation(MirrieTheme.Motion.bouncy) { phase = .timer }
-                } else {
-                    advanceAfterStep()
+            // Primary soft-halo CTA
+            VStack(spacing: 10) {
+                Button(currentIndex + 1 < steps.count ? "Applied — Next Step" : "Finish Ritual") {
+                    SoundAndHapticsEngine.shared.tap(.success)
+                    handleStepApplied()
                 }
+                .buttonStyle(Tactile3DButtonStyle(variant: .primary))
+                .accessibilityIdentifier("player.appliedNext")
             }
-            .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 60))
             .padding(.horizontal, MirrieTheme.outerPadding)
-            .padding(.bottom, 18)
-            .accessibilityIdentifier("player.appliedNext")
+            .padding(.bottom, 26)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.player")
     }
 
-    // MARK: - Screen 14: Breathing Absorption / Nail Cure Timer (Live Activity Synced)
-    private var breathingTimerScreen14: some View {
-        VStack(spacing: 18) {
+    // MARK: - Calm Absorption / Cure Countdown Timer
+    private var absorptionTimerView: some View {
+        VStack(spacing: 24) {
             HStack {
-                Tactile3DCircleButton(
-                    systemImage: "xmark",
-                    size: 40,
-                    fill: cardBG,
-                    lip: isPMDark ? Color.black : MirrieTheme.borderStrong,
-                    border: cardBorder,
-                    foreground: primaryInk
-                ) { dismiss() }
+                Tactile3DCircleButton(systemImage: "xmark", size: 40) { dismiss() }
                 Spacer()
-                Text("LIVE ACTIVITY SYNCED")
-                    .font(.system(size: 10, weight: .heavy, design: .rounded))
-                    .tracking(0.8)
-                    .foregroundStyle(MirrieTheme.hydration)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(MirrieTheme.hydration.opacity(0.16), in: Capsule())
+                Text("Absorption Timer")
+                    .font(.system(size: 15, weight: .medium, design: .default))
+                    .foregroundStyle(MirrieTheme.inkSecondary)
                 Spacer()
                 Color.clear.frame(width: 40, height: 40)
             }
@@ -391,75 +257,46 @@ struct RoutinePlayerView: View {
 
             Spacer()
 
-            // Center Card morph: Glowing concentric liquid ring + Mascot chilling in plush towel
-            Tactile3DCard(cornerRadius: 28, padding: 26, fill: cardBG, borderColor: cardBorder, showLip: true, lipColor: isPMDark ? Color.black : MirrieTheme.borderStrong) {
-                VStack(spacing: 20) {
-                    Text(currentStep?.title ?? "Serum Dry-Down")
-                        .font(.system(.headline, design: .rounded).weight(.heavy))
-                        .foregroundStyle(primaryInk)
+            LuminousPearlView(mode: .breathing, size: 78)
 
-                    ZStack {
-                        // Ambient pulsing outer halo
-                        Circle()
-                            .fill(MirrieTheme.hydration.opacity(timerPulse ? 0.16 : 0.06))
-                            .frame(width: 214, height: 214)
-                            .scaleEffect(timerPulse ? 1.06 : 0.96)
-
-                        SingleBeautyRing(
-                            progress: Double(remainingSeconds) / Double(max(1, totalWaitSeconds)),
-                            color: MirrieTheme.hydration,
-                            lineWidth: 14,
-                            size: 186
-                        )
-
-                        VStack(spacing: 8) {
-                            MirrieMascotView(mood: .towelChill, size: 58)
-                            Text(formattedTime(remainingSeconds))
-                                .font(.system(size: 40, weight: .heavy, design: .rounded))
-                                .monospacedDigit()
-                                .foregroundStyle(primaryInk)
-                        }
-                    }
-
-                    Text("Let active absorb cleanly before \(nextStep?.title ?? "your next layer").")
-                        .font(.system(.subheadline, design: .default).weight(.medium))
-                        .foregroundStyle(secondaryInk)
-                        .multilineTextAlignment(.center)
-
-                    HStack(spacing: 12) {
-                        Button("+15s") {
-                            remainingSeconds += 15
-                            totalWaitSeconds += 15
-                        }
-                        .buttonStyle(
-                            Tactile3DPillButtonStyle(
-                                fill: MirrieTheme.hydration.opacity(0.18),
-                                lip: MirrieTheme.frostLip,
-                                border: MirrieTheme.hydration,
-                                foreground: MirrieTheme.hydration
-                            )
-                        )
-
-                        Button("Ready Early → Skip") {
-                            advanceAfterStep()
-                        }
-                        .buttonStyle(
-                            Tactile3DPillButtonStyle(
-                                fill: cardBG,
-                                lip: isPMDark ? Color.black : MirrieTheme.borderStrong,
-                                border: cardBorder,
-                                foreground: primaryInk
-                            )
-                        )
-                    }
+            ZStack {
+                SingleBeautyRing(
+                    progress: Double(max(0, totalWaitSeconds - remainingSeconds)) / Double(max(1, totalWaitSeconds)),
+                    color: MirrieTheme.iris,
+                    secondaryColor: MirrieTheme.irisLight,
+                    lineWidth: 10,
+                    size: 188
+                )
+                VStack(spacing: 4) {
+                    Text(formattedTime(remainingSeconds))
+                        .font(.system(size: 42, weight: .semibold, design: .default))
+                        .monospacedDigit()
+                        .foregroundStyle(MirrieTheme.ink)
+                    Text("Let it settle")
+                        .font(.system(size: 14, weight: .regular, design: .default))
+                        .foregroundStyle(MirrieTheme.inkSecondary)
                 }
-                .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
-                    timerPulse = true
+
+            if let next = nextStep {
+                Text("Next: \(next.title)")
+                    .font(.system(size: 16, weight: .medium, design: .default))
+                    .foregroundStyle(MirrieTheme.ink)
+            }
+
+            HStack(spacing: 12) {
+                Button("+15s") {
+                    SoundAndHapticsEngine.shared.tap(.tick)
+                    remainingSeconds += 15
+                    totalWaitSeconds += 15
                 }
+                .buttonStyle(Tactile3DPillButtonStyle())
+
+                Button("Skip Wait") {
+                    SoundAndHapticsEngine.shared.tap(.pop)
+                    advanceAfterTimer()
+                }
+                .buttonStyle(Tactile3DPillButtonStyle(fill: MirrieTheme.irisTint, border: MirrieTheme.iris.opacity(0.2), foreground: MirrieTheme.iris))
             }
 
             Spacer()
@@ -468,7 +305,31 @@ struct RoutinePlayerView: View {
         .accessibilityIdentifier("screen.timer")
     }
 
-    private func advanceAfterStep() {
+    private func handleStepApplied() {
+        let wait = currentStep?.waitSeconds ?? 0
+        if currentIndex + 1 < steps.count && wait >= 20 {
+            totalWaitSeconds = wait
+            remainingSeconds = wait
+            MirrieLiveActivityController.shared.start(
+                routineTitle: routine.title,
+                emoji: routine.category == .pm ? "🌙" : "☀️",
+                stepTitle: currentStep?.title ?? "Step",
+                nextStepTitle: nextStep?.title ?? "Complete",
+                seconds: wait
+            )
+            withAnimation(MirrieTheme.Motion.editorial) {
+                phase = .timer
+            }
+        } else if currentIndex + 1 < steps.count {
+            withAnimation(MirrieTheme.Motion.snappy) {
+                currentIndex += 1
+            }
+        } else {
+            completeRoutine()
+        }
+    }
+
+    private func advanceAfterTimer() {
         MirrieLiveActivityController.shared.end()
         if currentIndex + 1 < steps.count {
             withAnimation(MirrieTheme.Motion.snappy) {
@@ -476,58 +337,32 @@ struct RoutinePlayerView: View {
                 phase = .playingStep
             }
         } else {
-            let repo = RoutineRepository(context: context)
-            let outcome = repo.complete(routine)
-            streakAfterCompletion = max(15, outcome.state.current)
-            NotificationScheduler.shared.cancelTonightsStreakRescue()
-            SoundAndHapticsEngine.shared.celebrate()
-            withAnimation(MirrieTheme.Motion.bouncy) {
-                phase = .victory
-            }
+            completeRoutine()
         }
     }
 
-    private func segmentPill(_ title: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(.caption, design: .rounded).weight(.heavy))
-                .foregroundStyle(active ? .white : secondaryInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(active ? MirrieTheme.electricMatcha : cardBG, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(active ? MirrieTheme.electricMatcha : cardBorder, lineWidth: 1))
+    private func completeRoutine() {
+        routine.lastCompletedAt = Date()
+        routine.timesCompleted += 1
+        if let profile = try? context.fetch(FetchDescriptor<UserProfileRecord>()).first {
+            let result = StreakEngine().registerCompletion(profile.streakState, at: Date(), xp: 60)
+            profile.streakState = result.state
+            streakAfterCompletion = max(1, profile.currentStreak)
         }
-        .buttonStyle(.plain)
+        try? context.save()
+        NotificationScheduler.shared.cancelTonightsStreakRescue()
+        withAnimation(MirrieTheme.Motion.editorial) {
+            phase = .victory
+        }
     }
 
     private func stepCategoryLabel(for step: RoutineStepRecord) -> String {
-        let low = step.title.lowercased()
-        if low.contains("cleans") { return "CLEANSE" }
-        if low.contains("retinol") || low.contains("serum") || low.contains("acid") { return "TREATMENT" }
-        if low.contains("spf") { return "PROTECT" }
-        return "SEAL & NOURISH"
+        step.kind.title
     }
 
-    private func dosageBadge(for step: RoutineStepRecord) -> String {
-        let low = step.title.lowercased()
-        if low.contains("retinol") { return "🫘 1 Pea-Size Dab" }
-        if low.contains("spf") { return "✌️ Two-Finger Rule" }
-        if low.contains("cleans") { return "🫧 1 Gentle Pump" }
-        if low.contains("oil") { return "💧 2–3 Warm Drops" }
-        return "✨ Thin Even Layer"
-    }
-
-    private func formattedTime(_ secs: Int) -> String {
-        let m = secs / 60
-        let s = secs % 60
-        return String(format: "%02d:%02d", m, s)
-    }
-}
-
-private extension Array {
-    subscript(safe index: Int) -> Element? {
-        indices.contains(index) ? self[index] : nil
+    private func formattedTime(_ seconds: Int) -> String {
+        let m = seconds / 60
+        let s = seconds % 60
+        return String(format: "%d:%02d", m, s)
     }
 }

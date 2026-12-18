@@ -23,7 +23,7 @@ struct ImportLinkView: View {
                     VStack(alignment: .leading, spacing: MirrieTheme.verticalRhythm) {
                         HStack {
                             Text("Import Social Video")
-                                .font(.system(size: 26, weight: .heavy, design: .rounded))
+                                .font(.system(size: 26, weight: .heavy, design: .default))
                                 .foregroundStyle(MirrieTheme.ink)
                             Spacer()
                             Tactile3DCircleButton(systemImage: "xmark", size: 38) { dismiss() }
@@ -34,7 +34,7 @@ struct ImportLinkView: View {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
                                     Text("TikTok, IG Reel, YouTube Short or Caption")
-                                        .font(.system(.caption, design: .rounded).weight(.heavy))
+                                        .font(.system(.caption, design: .default).weight(.heavy))
                                         .foregroundStyle(MirrieTheme.inkSecondary)
                                     Spacer()
                                     PasteButton(payloadType: String.self) { strings in
@@ -52,7 +52,7 @@ struct ImportLinkView: View {
                                     .padding(10)
                                     .background(MirrieTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                                Button("✨ PARSE & CHECK CLASHES") {
+                                Button("Parse & Check Clashes") {
                                     let text = inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                         ? DemoRoutines.ahaDemoCaption
                                         : inputText
@@ -64,7 +64,7 @@ struct ImportLinkView: View {
 
                         // 6 Built-in 1-Tap Viral Templates
                         Text("1-Tap Viral Templates")
-                            .font(.system(.headline, design: .rounded).weight(.heavy))
+                            .font(.system(.headline, design: .default).weight(.heavy))
                             .foregroundStyle(MirrieTheme.ink)
 
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -80,11 +80,11 @@ struct ImportLinkView: View {
                                             )
                                             Spacer()
                                             Text(template.viralStat)
-                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                .font(.system(size: 10, weight: .bold, design: .default))
                                                 .foregroundStyle(MirrieTheme.sorbetRose)
                                         }
                                         Text(template.title)
-                                            .font(.system(.caption, design: .rounded).weight(.heavy))
+                                            .font(.system(.caption, design: .default).weight(.heavy))
                                             .foregroundStyle(MirrieTheme.ink)
                                             .lineLimit(2)
                                             .multilineTextAlignment(.leading)

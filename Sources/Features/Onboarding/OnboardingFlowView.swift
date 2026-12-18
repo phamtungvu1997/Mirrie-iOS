@@ -1,23 +1,24 @@
 import SwiftData
 import SwiftUI
 
-/// Flow 1 state machine covering V2 Screens 01–07 (+ 07B Exit Recovery Drawer).
+/// Onboarding state machine covering Welcome Video, Conversational Quiz, Live Clash Aha,
+/// Tactile Slide-to-Commit, Share Sheet Guide, and Paywall.
 @Observable
 final class OnboardingModel {
     static let totalSteps = 7
-    static let paywallStep = 6 // 0-indexed: Screen 07
+    static let paywallStep = 6
 
     var step: Int = 0
-    var selectedGoals: Set<String> = ["Glass Skin"]
-    var sensitivityIndex: Int = 1 // 0: Resilient, 1: Balanced, 2: Sensitive / Damaged
-    var timeBudgetIndex: Int = 1  // 0: 2 min Express, 1: 5 min Ritual, 2: 10+ min Spa
+    var selectedGoals: Set<String> = ["Glass Skin & Glow"]
+    var sensitivityIndex: Int = 1 // 0: Resilient, 1: Balanced, 2: Sensitive
+    var timeBudgetIndex: Int = 1  // 0: 2 min, 1: 5 min, 2: 10+ min
     var clashCaught: Bool = false
     var pledgeDays: Int = 30
     var reminderEnabled: Bool = true
     var showSignInAlert: Bool = false
 
     let sensitivityStops = ["Resilient", "Balanced", "Sensitive"]
-    let timeBudgets = ["2 min Express", "5 min Ritual", "10+ min Spa"]
+    let timeBudgets = ["2 min Express", "5 min Ritual", "10 min Slow"]
 
     var sensitivityLabel: String { sensitivityStops[max(0, min(2, sensitivityIndex))] }
     var timeBudgetLabel: String { timeBudgets[max(0, min(2, timeBudgetIndex))] }
@@ -29,7 +30,7 @@ final class OnboardingModel {
 }
 
 struct OnboardingFlowView: View {
-    @Environment(\.modelContext) private var context
+    @Environment(.modelContext) private var context
     @Environment(GrowthFunnelTracker.self) private var growth
     @State private var model: OnboardingModel
 
@@ -41,10 +42,9 @@ struct OnboardingFlowView: View {
 
     var body: some View {
         ZStack {
-            MirrieTheme.background.ignoresSafeArea()
+            MirrieTheme.cloudCanvas.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Top bar on Screens 02–06: 40pt circular tactile back button + 12pt shimmer progress bar
                 if model.step >= 1 && model.step <= 5 {
                     HStack(spacing: 14) {
                         Tactile3DCircleButton(systemImage: "chevron.left", size: 40) {
@@ -61,20 +61,19 @@ struct OnboardingFlowView: View {
                     .padding(.bottom, 12)
                 }
 
-                // Active screen
                 Group {
                     switch model.step {
                     case 0:
-                        SplashMorphStepView(
+                        WelcomeVideoStepView(
                             onGetStarted: { advance() },
                             onSignIn: { model.showSignInAlert = true }
                         )
                     case 1:
-                        GoalTilesStepView(selectedGoals: $model.selectedGoals) {
+                        ConversationalGoalsStepView(selectedGoals: $model.selectedGoals) {
                             advance()
                         }
                     case 2:
-                        BarrierScheduleStepView(
+                        SensitivityStepView(
                             sensitivityIndex: $model.sensitivityIndex,
                             timeBudgetIndex: $model.timeBudgetIndex
                         ) {
@@ -103,445 +102,398 @@ struct OnboardingFlowView: View {
                         )
                     }
                 }
-                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
+                .transition(.asymmetric(insertion: .opacity, removal: .opacity))
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.onboarding")
-        .alert("Sign In", isPresented: $model.showSignInAlert) {
-            Button("Continue as Guest") { finishOnboarding(isPro: false) }
+        .alert("Welcome Back", isPresented: $model.showSignInAlert) {
+            Button("Continue to Today") {
+                finishOnboarding(isPro: false)
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your routines sync privately via iCloud on your device. Continue to restore or start fresh.")
+            Text("Sign in with Apple to restore your saved routines and streak calendar.")
         }
     }
 
     private func advance() {
-        growth.recordOnboardingStep()
-        withAnimation(MirrieTheme.Motion.snappy) {
+        SoundAndHapticsEngine.shared.tap(.pop)
+        withAnimation(MirrieTheme.Motion.editorial) {
             model.step = min(OnboardingModel.paywallStep, model.step + 1)
         }
     }
 
     private func finishOnboarding(isPro: Bool) {
-        let repo = RoutineRepository(context: context)
-        let profile = repo.profile()
-        profile.hasCompletedOnboarding = true
-        profile.primaryGoal = model.selectedGoals.sorted().first ?? "Glass Skin"
+        let profile = (try? context.fetch(FetchDescriptor<UserProfileRecord>()).first) ?? {
+            let p = UserProfileRecord()
+            context.insert(p)
+            return p
+        }()
         profile.skinType = model.sensitivityLabel
+        profile.primaryGoal = model.selectedGoals.sorted().joined(separator: ", ")
         profile.routineSize = model.timeBudgetLabel
+        profile.hasCompletedOnboarding = true
         profile.isPro = isPro
-        if repo.activeRoutines().isEmpty {
-            DemoRoutines.seedDashboard(in: context)
-            profile.isPro = isPro
+        if profile.currentStreak == 0 {
+            profile.currentStreak = 1
+            profile.longestStreak = 1
+            profile.freezeShields = 2
         }
+        DemoRoutines.seedDashboard(in: context)
         try? context.save()
+        if model.reminderEnabled {
+            Task {
+                if await NotificationScheduler.shared.requestAuthorization() {
+                    NotificationScheduler.shared.scheduleDailyCues()
+                }
+            }
+        }
     }
 }
 
-// MARK: - Screen 01: Visual Split-Morph Splash
-private struct SplashMorphStepView: View {
+// MARK: - Step 0: Dreamy Full-Bleed Looping Ritual Video Welcome
+private struct WelcomeVideoStepView: View {
     let onGetStarted: () -> Void
     let onSignIn: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: 12)
-
-            // Brand top pill
-            HStack(spacing: 8) {
-                MirrieMascotView(mood: .happy, size: 32)
-                Text("Mirrie")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundStyle(MirrieTheme.ink)
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .liquidGlassChrome(cornerRadius: 24)
-
-            Spacer(minLength: 20)
-
-            // Center Hero Visual: Dynamic diagonal split morphing chaotic TikTok reel -> 3D glass prism -> organized serum cards + 98% ring
-            ZStack {
-                // Soft ambient halo
-                RoundedRectangle(cornerRadius: 32, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [MirrieTheme.blush.opacity(0.65), MirrieTheme.mintTint.opacity(0.75)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
+        ZStack(alignment: .bottom) {
+            // Full-bleed looping skincare ritual video with graceful cloud-white veil
+            LoopingRitualVideoCard(cornerRadius: 0)
+                .ignoresSafeArea()
+                .overlay {
+                    LinearGradient(
+                        stops: [
+                            .init(color: MirrieTheme.cloudCanvas.opacity(0.18), location: 0.0),
+                            .init(color: MirrieTheme.cloudCanvas.opacity(0.45), location: 0.42),
+                            .init(color: MirrieTheme.cloudCanvas.opacity(0.95), location: 0.64),
+                            .init(color: MirrieTheme.cloudCanvas, location: 0.80)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
                     )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 32, style: .continuous)
-                            .strokeBorder(MirrieTheme.border, lineWidth: MirrieTheme.borderWidth)
-                    }
-
-                HStack(spacing: 0) {
-                    // Left: Chaotic saved TikTok beauty reel stack
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "play.rectangle.fill")
-                                .foregroundStyle(MirrieTheme.sorbetRose)
-                            Text("47 Saved")
-                                .font(.system(.caption, design: .rounded).weight(.heavy))
-                                .foregroundStyle(.white)
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Color(hex: 0x151821), in: Capsule())
-
-                        VStack(alignment: .leading, spacing: 6) {
-                            chaosChip("AHA + Retinol?!", rotated: -5)
-                            chaosChip("10-step glass skin", rotated: 4)
-                            chaosChip("Wait 60s or 5m?", rotated: -3)
-                        }
-
-                        Text("Messy Reels")
-                            .font(.system(.caption2, design: .rounded).weight(.bold))
-                            .foregroundStyle(MirrieTheme.inkSecondary)
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    // Right: Organized stack of 3 glossy serum cards + 98% Barrier Safe ring
-                    VStack(alignment: .trailing, spacing: 8) {
-                        HStack(spacing: 6) {
-                            SingleBeautyRing(progress: 0.98, color: MirrieTheme.electricMatcha, lineWidth: 4, size: 28)
-                                .overlay {
-                                    Text("98")
-                                        .font(.system(size: 9, weight: .heavy, design: .rounded))
-                                        .monospacedDigit()
-                                }
-                            Text("Barrier Safe")
-                                .font(.system(.caption2, design: .rounded).weight(.heavy))
-                                .foregroundStyle(MirrieTheme.electricMatchaLip)
-                        }
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(Color.white, in: Capsule())
-                        .overlay(Capsule().strokeBorder(MirrieTheme.electricMatcha.opacity(0.45), lineWidth: 1.5))
-
-                        organizedSerumRow(.cleanser, "1. Cloud Cleanser")
-                        organizedSerumRow(.dropper, "2. Peptide Serum")
-                        organizedSerumRow(.creamJar, "3. Barrier Cream")
-                    }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .ignoresSafeArea()
                 }
 
-                // Center glowing 3D Glass Prism bridging the split
-                GlossyBeautyTokenView(token: .prism, size: 58)
-                    .shadow(color: MirrieTheme.electricMatcha.opacity(0.35), radius: 14, y: 4)
-            }
-            .frame(height: 276)
-            .padding(.horizontal, MirrieTheme.outerPadding)
+            VStack(spacing: 22) {
+                Spacer()
 
-            Spacer(minLength: 24)
+                LuminousPearlView(mode: .calm, size: 74)
 
-            // Display Headline (34pt Heavy, 2 lines max)
-            VStack(spacing: 10) {
-                Text("Stop hoarding beauty TikToks. Start glowing.")
-                    .font(.system(size: 32, weight: .heavy, design: .rounded))
-                    .foregroundStyle(MirrieTheme.ink)
+                VStack(spacing: 10) {
+                    (
+                        Text("Your calm ritual,\n")
+                            .font(.system(size: 33, weight: .medium, design: .default))
+                            .foregroundStyle(MirrieTheme.ink)
+                        +
+                        Text("beautifully sequenced")
+                            .font(.system(size: 33, weight: .regular, design: .default))
+                            .foregroundStyle(MirrieTheme.inkMutedPeriwinkle)
+                    )
                     .multilineTextAlignment(.center)
-                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text("Turn saved reels into safe, clash-free daily rituals.")
-                    .font(.system(.subheadline, design: .default).weight(.medium))
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding + 4)
-
-            Spacer(minLength: 24)
-
-            // Bottom Thumb Zone: Full-width 3D Electric Matcha GET STARTED (58pt + 4pt lip) + Sign In
-            VStack(spacing: 12) {
-                Button("GET STARTED", action: onGetStarted)
-                    .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
-                    .accessibilityIdentifier("onboarding.getStarted")
-
-                Button(action: onSignIn) {
-                    Text("Already have an account? ")
+                    Text("Turn saved TikTok and Reel routines into a gentle daily plan with 60+ active clash checks.")
+                        .font(.system(size: 16, weight: .regular, design: .default))
                         .foregroundStyle(MirrieTheme.inkSecondary)
-                    + Text("Sign In")
-                        .foregroundStyle(MirrieTheme.ink)
-                        .bold()
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 12)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.system(.subheadline, design: .rounded))
-                .frame(minHeight: 44)
+
+                // Calm feature summary strip
+                HStack(spacing: 16) {
+                    welcomeNote(icon: "link", text: "Video import")
+                    welcomeNote(icon: "checkmark.shield", text: "Clash checks")
+                    welcomeNote(icon: "moon.stars", text: "4-night cycle")
+                }
+                .padding(.vertical, 4)
+
+                VStack(spacing: 12) {
+                    Button("Get Started", action: onGetStarted)
+                        .buttonStyle(Tactile3DButtonStyle(variant: .primary))
+                        .accessibilityIdentifier("onboarding.getStarted")
+
+                    Button("I already have an account", action: onSignIn)
+                        .font(.system(size: 15, weight: .medium, design: .default))
+                        .foregroundStyle(MirrieTheme.inkSecondary)
+                        .padding(.vertical, 6)
+                }
             }
             .padding(.horizontal, MirrieTheme.outerPadding)
-            .padding(.bottom, 16)
+            .padding(.bottom, 28)
         }
     }
 
-    private func chaosChip(_ text: String, rotated: Double) -> some View {
-        Text(text)
-            .font(.system(size: 11, weight: .bold, design: .rounded))
-            .foregroundStyle(Color(hex: 0x151821))
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(MirrieTheme.sorbetRose.opacity(0.45), lineWidth: 1.5))
-            .rotationEffect(.degrees(rotated))
-    }
-
-    private func organizedSerumRow(_ token: GlossyBeautyToken, _ title: String) -> some View {
+    private func welcomeNote(icon: String, text: String) -> some View {
         HStack(spacing: 6) {
-            GlossyBeautyTokenView(token: token, size: 26)
-            Text(title)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(MirrieTheme.iris)
+            Text(text)
+                .font(.system(size: 13, weight: .medium, design: .default))
                 .foregroundStyle(MirrieTheme.ink)
                 .lineLimit(1)
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(MirrieTheme.coolPearl, lineWidth: 1.5))
-    }
-}
-
-// MARK: - Screen 02: Tactile 2x2 Goal Tiles
-private struct GoalTilesStepView: View {
-    @Binding var selectedGoals: Set<String>
-    let onContinue: () -> Void
-
-    private struct GoalOption: Identifiable {
-        let id: String
-        let title: String
-        let subtitle: String
-        let token: GlossyBeautyToken
-        let accent: Color
-        let tint: Color
-    }
-
-    private let goals: [GoalOption] = [
-        GoalOption(id: "Glass Skin", title: "Glass Skin", subtitle: "Dewy & clash-free", token: .dropper, accent: MirrieTheme.hydration, tint: MirrieTheme.frostTint),
-        GoalOption(id: "Healthy Nails", title: "Healthy Nails", subtitle: "Strong gel & cuticles", token: .nailBrush, accent: MirrieTheme.sorbetRose, tint: MirrieTheme.blush),
-        GoalOption(id: "Glossy Hair", title: "Glossy Hair", subtitle: "Scalp & silk shine", token: .hairComb, accent: MirrieTheme.electricMatcha, tint: MirrieTheme.mintTint),
-        GoalOption(id: "Clear My Saved Videos", title: "Clear Saved Videos", subtitle: "Import TikTok & Reels", token: .sparkFolder, accent: MirrieTheme.flame, tint: MirrieTheme.flameTint)
-    ]
-
-    var body: some View {
-        VStack(spacing: MirrieTheme.verticalRhythm) {
-            // Header with joyful 3D mascot peeking beside title
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Pick your glow priorities")
-                        .font(.system(size: 26, weight: .heavy, design: .rounded))
-                        .foregroundStyle(MirrieTheme.ink)
-                        .lineLimit(2)
-                    Text("Select one or more to tune your cycle.")
-                        .font(.system(.subheadline, design: .default).weight(.medium))
-                        .foregroundStyle(MirrieTheme.inkSecondary)
-                }
-                Spacer()
-                MirrieMascotView(mood: .peeking, size: 58)
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            // 2x2 oversized square 3D pressable tiles
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
-                ForEach(Array(goals.enumerated()), id: \.element.id) { idx, goal in
-                    let isSelected = selectedGoals.contains(goal.id)
-                    Button {
-                        withAnimation(MirrieTheme.Motion.bouncy) {
-                            if isSelected && selectedGoals.count > 1 {
-                                selectedGoals.remove(goal.id)
-                            } else {
-                                selectedGoals.insert(goal.id)
-                            }
-                        }
-                    } label: {
-                        VStack(spacing: 10) {
-                            GlossyBeautyTokenView(token: goal.token, size: 58)
-                            Text(goal.title)
-                                .font(.system(.subheadline, design: .rounded).weight(.heavy))
-                                .foregroundStyle(MirrieTheme.ink)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                            Text(goal.subtitle)
-                                .font(.system(.caption2, design: .default).weight(.medium))
-                                .foregroundStyle(MirrieTheme.inkSecondary)
-                                .lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 162)
-                        .padding(12)
-                        .overlay(alignment: .topTrailing) {
-                            if isSelected {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 22, weight: .bold))
-                                    .foregroundStyle(goal.accent)
-                                    .background(Circle().fill(Color.white).padding(2))
-                                    .padding(10)
-                                    .transition(.scale.combined(with: .opacity))
-                            }
-                        }
-                    }
-                    .buttonStyle(
-                        Tactile3DButtonStyle(
-                            variant: .custom(
-                                fill: isSelected ? goal.tint : MirrieTheme.surface,
-                                lip: isSelected ? goal.accent : MirrieTheme.borderStrong,
-                                foreground: MirrieTheme.ink
-                            ),
-                            cornerRadius: 22,
-                            minHeight: 162
-                        )
-                    )
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(isSelected ? goal.accent : MirrieTheme.border, lineWidth: MirrieTheme.borderWidth)
-                            .padding(.bottom, MirrieTheme.lipDepth)
-                            .allowsHitTesting(false)
-                    }
-                    .accessibilityIdentifier("onboarding.option.\(idx)")
-                }
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            Spacer()
-
-            Button("CONTINUE", action: onContinue)
-                .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
-                .padding(.horizontal, MirrieTheme.outerPadding)
-                .padding(.bottom, 16)
+        .padding(.horizontal, 11)
+        .padding(.vertical, 7)
+        .background(Color.white.opacity(0.92), in: Capsule())
+        .overlay {
+            Capsule().strokeBorder(Color.black.opacity(0.05), lineWidth: 0.75)
         }
     }
 }
 
-// MARK: - Screen 03: Visual Barrier & Schedule Diagnostic
-private struct BarrierScheduleStepView: View {
+// MARK: - Conversational Speech Bubble Header
+struct PearlSpeechHeader: View {
+    let question: String
+    var subtitle: String? = nil
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 14) {
+            LuminousPearlView(mode: .calm, size: 54)
+                .padding(.top, 2)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(question)
+                    .font(.system(size: 20, weight: .medium, design: .default))
+                    .foregroundStyle(MirrieTheme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.system(size: 14, weight: .regular, design: .default))
+                        .foregroundStyle(MirrieTheme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(Color.white)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .strokeBorder(Color.black.opacity(0.04), lineWidth: 0.75)
+                    }
+                    .shadow(color: MirrieTheme.cardShadow, radius: 12, y: 4)
+            }
+        }
+    }
+}
+
+// MARK: - Step 1: Conversational Beauty Goals
+private struct ConversationalGoalsStepView: View {
+    @Binding var selectedGoals: Set<String>
+    let onContinue: () -> Void
+
+    private let options: [(title: String, subtitle: String, icon: String)] = [
+        ("Glass Skin & Glow", "Even texture, bounce, and daily hydration", "drop"),
+        ("Calm Sensitive Barrier", "Zero irritation while layering actives", "heart"),
+        ("Clear Pores & Blemishes", "Gentle BHA and retinoid spacing", "leaf"),
+        ("Hair Wash-Day Ritual", "Scalp care, glossing, and heat protection", "wind"),
+        ("At-Home Gel Nails", "Cuticle prep, base coat, and cure timers", "hand.raised")
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    PearlSpeechHeader(
+                        question: "What are your main care goals?",
+                        subtitle: "Pick as many as you like."
+                    )
+
+                    VStack(spacing: 10) {
+                        ForEach(Array(options.enumerated()), id: .offset) { idx, item in
+                            let selected = selectedGoals.contains(item.title)
+                            Button {
+                                SoundAndHapticsEngine.shared.tap(.tick)
+                                withAnimation(MirrieTheme.Motion.snappy) {
+                                    if selected {
+                                        if selectedGoals.count > 1 { selectedGoals.remove(item.title) }
+                                    } else {
+                                        selectedGoals.insert(item.title)
+                                    }
+                                }
+                            } label: {
+                                HStack(spacing: 14) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(selected ? MirrieTheme.irisTint : MirrieTheme.mistInset)
+                                            .frame(width: 42, height: 42)
+                                        Image(systemName: item.icon)
+                                            .font(.system(size: 17, weight: .medium))
+                                            .foregroundStyle(selected ? MirrieTheme.iris : MirrieTheme.inkSecondary)
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.title)
+                                            .font(.system(size: 16.5, weight: .medium, design: .default))
+                                            .foregroundStyle(MirrieTheme.ink)
+                                        Text(item.subtitle)
+                                            .font(.system(size: 13.5, weight: .regular, design: .default))
+                                            .foregroundStyle(MirrieTheme.inkSecondary)
+                                    }
+
+                                    Spacer(minLength: 8)
+
+                                    ZStack {
+                                        Circle()
+                                            .fill(selected ? MirrieTheme.iris : Color.clear)
+                                            .frame(width: 24, height: 24)
+                                            .overlay {
+                                                Circle()
+                                                    .strokeBorder(
+                                                        selected ? MirrieTheme.iris : Color(hex: 0xC5C5CE),
+                                                        lineWidth: 1.75
+                                                    )
+                                            }
+                                        if selected {
+                                            Image(systemName: "checkmark")
+                                                .font(.system(size: 11, weight: .bold))
+                                                .foregroundStyle(.white)
+                                        }
+                                    }
+                                }
+                                .padding(.horizontal, 16)
+                                .frame(minHeight: 70)
+                                .background {
+                                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                        .fill(Color.white)
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                                .strokeBorder(
+                                                    selected ? MirrieTheme.iris : Color.black.opacity(0.04),
+                                                    lineWidth: selected ? 1.5 : 0.75
+                                                )
+                                        }
+                                        .shadow(color: MirrieTheme.cardShadow, radius: 12, y: 4)
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("onboarding.option.\(idx)")
+                        }
+                    }
+                }
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+
+            Button("Continue", action: onContinue)
+                .buttonStyle(Tactile3DButtonStyle(variant: .primary))
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.bottom, 24)
+        }
+    }
+}
+
+// MARK: - Step 2: Sensitivity & Ritual Length
+private struct SensitivityStepView: View {
     @Binding var sensitivityIndex: Int
     @Binding var timeBudgetIndex: Int
     let onContinue: () -> Void
 
-    private let sensitivityMeta: [(String, String, String)] = [
-        ("Resilient", "Handles strong actives easily", "💪"),
-        ("Balanced", "Steady glow with gentle cycling", "✨"),
-        ("Sensitive", "Needs extra barrier cushioning", "🛡️")
+    private let sensitivityRows: [(title: String, detail: String, icon: String)] = [
+        ("Resilient", "Rarely reacts to retinoids or exfoliating acids", "shield"),
+        ("Balanced", "Tolerates actives when spaced across nights", "circle.lefthalf.filled"),
+        ("Sensitive", "Reddens or stings easily, needs gentle pacing", "heart")
     ]
 
-    private let timeMeta: [(String, String, String)] = [
-        ("2 min Express", "3 essentials, zero fluff", "⚡️"),
-        ("5 min Ritual", "Guided actives + dry timers", "🫧"),
-        ("10+ min Spa", "Full layering, masks & nails", "🕯️")
-    ]
+    private let budgets = ["2 min Express", "5 min Ritual", "10 min Slow"]
 
     var body: some View {
-        VStack(spacing: MirrieTheme.verticalRhythm) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Tune your barrier & time")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(MirrieTheme.ink)
-                Text("Mirrie paces actives and wait timers around your life.")
-                    .font(.system(.subheadline, design: .default).weight(.medium))
-                    .foregroundStyle(MirrieTheme.inkSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            // Card 1: Tactile 3-stop Skin/Nail Sensitivity Slider
-            Tactile3DCard(cornerRadius: 24, padding: 18) {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text("Skin & Nail Sensitivity")
-                            .font(.system(.headline, design: .rounded).weight(.heavy))
-                            .foregroundStyle(MirrieTheme.ink)
-                        Spacer()
-                        Text(sensitivityMeta[sensitivityIndex].2 + " " + sensitivityMeta[sensitivityIndex].0)
-                            .font(.system(.caption, design: .rounded).weight(.heavy))
-                            .foregroundStyle(MirrieTheme.sorbetRose)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(MirrieTheme.blush, in: Capsule())
-                    }
-
-                    // 3-stop 3D pill track
-                    HStack(spacing: 8) {
-                        ForEach(0..<3, id: \.self) { idx in
-                            let selected = sensitivityIndex == idx
-                            Button {
-                                withAnimation(MirrieTheme.Motion.snappy) { sensitivityIndex = idx }
-                            } label: {
-                                Text(sensitivityMeta[idx].0)
-                                    .font(.system(.caption, design: .rounded).weight(.heavy))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                            }
-                            .buttonStyle(
-                                Tactile3DButtonStyle(
-                                    variant: selected ? .sorbetRose : .secondary,
-                                    cornerRadius: 16,
-                                    minHeight: 46,
-                                    lipDepth: 3
-                                )
-                            )
-                        }
-                    }
-
-                    Text(sensitivityMeta[sensitivityIndex].1)
-                        .font(.system(.caption, design: .default).weight(.medium))
-                        .foregroundStyle(MirrieTheme.inkSecondary)
-                }
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            // Card 2: Daily Time Budget
-            Tactile3DCard(cornerRadius: 24, padding: 18) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Daily Time Budget")
-                        .font(.system(.headline, design: .rounded).weight(.heavy))
-                        .foregroundStyle(MirrieTheme.ink)
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 18) {
+                    PearlSpeechHeader(
+                        question: "Would you consider your skin sensitive?",
+                        subtitle: "This sets how Mirrie spaces strong actives."
+                    )
 
                     VStack(spacing: 10) {
-                        ForEach(0..<3, id: \.self) { idx in
-                            let selected = timeBudgetIndex == idx
+                        ForEach(Array(sensitivityRows.enumerated()), id: .offset) { idx, row in
+                            let selected = sensitivityIndex == idx
                             Button {
-                                withAnimation(MirrieTheme.Motion.snappy) { timeBudgetIndex = idx }
+                                SoundAndHapticsEngine.shared.tap(.tick)
+                                withAnimation(MirrieTheme.Motion.snappy) { sensitivityIndex = idx }
                             } label: {
-                                HStack(spacing: 12) {
-                                    Text(timeMeta[idx].2)
-                                        .font(.system(size: 20))
+                                HStack(spacing: 14) {
+                                    ZStack {
+                                        Circle()
+                                            .fill(selected ? MirrieTheme.irisTint : MirrieTheme.mistInset)
+                                            .frame(width: 42, height: 42)
+                                        Image(systemName: row.icon)
+                                            .font(.system(size: 17, weight: .medium))
+                                            .foregroundStyle(selected ? MirrieTheme.iris : MirrieTheme.inkSecondary)
+                                    }
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(timeMeta[idx].0)
-                                            .font(.system(.subheadline, design: .rounded).weight(.heavy))
-                                            .foregroundStyle(selected ? .white : MirrieTheme.ink)
-                                        Text(timeMeta[idx].1)
-                                            .font(.system(.caption2, design: .default).weight(.medium))
-                                            .foregroundStyle(selected ? Color.white.opacity(0.88) : MirrieTheme.inkSecondary)
+                                        Text(row.title)
+                                            .font(.system(size: 16.5, weight: .medium, design: .default))
+                                            .foregroundStyle(MirrieTheme.ink)
+                                        Text(row.detail)
+                                            .font(.system(size: 13.5, weight: .regular, design: .default))
+                                            .foregroundStyle(MirrieTheme.inkSecondary)
                                     }
                                     Spacer()
-                                    if selected {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(.white)
-                                    }
+                                    Circle()
+                                        .strokeBorder(selected ? MirrieTheme.iris : Color(hex: 0xC5C5CE), lineWidth: selected ? 6 : 1.75)
+                                        .frame(width: 22, height: 22)
+                                }
+                                .padding(.horizontal, 16)
+                                .frame(minHeight: 70)
+                                .background {
+                                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                        .fill(Color.white)
+                                        .overlay {
+                                            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                                                .strokeBorder(selected ? MirrieTheme.iris : Color.black.opacity(0.04), lineWidth: selected ? 1.5 : 0.75)
+                                        }
+                                        .shadow(color: MirrieTheme.cardShadow, radius: 12, y: 4)
                                 }
                             }
-                            .buttonStyle(
-                                Tactile3DButtonStyle(
-                                    variant: selected ? .matcha : .secondary,
-                                    cornerRadius: 18,
-                                    minHeight: 54,
-                                    lipDepth: 3
-                                )
-                            )
+                            .buttonStyle(.plain)
+                        }
+                    }
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Ideal evening pace")
+                            .font(.system(size: 15, weight: .medium, design: .default))
+                            .foregroundStyle(MirrieTheme.inkSecondary)
+                            .padding(.top, 4)
+
+                        HStack(spacing: 8) {
+                            ForEach(Array(budgets.enumerated()), id: .offset) { idx, label in
+                                let selected = timeBudgetIndex == idx
+                                Button {
+                                    SoundAndHapticsEngine.shared.tap(.tick)
+                                    withAnimation(MirrieTheme.Motion.snappy) { timeBudgetIndex = idx }
+                                } label: {
+                                    Text(label)
+                                        .font(.system(size: 13.5, weight: selected ? .semibold : .medium, design: .default))
+                                        .foregroundStyle(selected ? MirrieTheme.iris : MirrieTheme.ink)
+                                        .frame(maxWidth: .infinity)
+                                        .frame(height: 44)
+                                        .background(selected ? MirrieTheme.irisTint : Color.white, in: Capsule())
+                                        .overlay {
+                                            Capsule().strokeBorder(selected ? MirrieTheme.iris : Color.black.opacity(0.06), lineWidth: selected ? 1.2 : 0.75)
+                                        }
+                                }
+                                .buttonStyle(.plain)
+                            }
                         }
                     }
                 }
-            }
-            .padding(.horizontal, MirrieTheme.outerPadding)
-
-            Spacer()
-
-            Button("NEXT — TEST CLASH GUARD", action: onContinue)
-                .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 58))
                 .padding(.horizontal, MirrieTheme.outerPadding)
-                .padding(.bottom, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+
+            Button("Continue", action: onContinue)
+                .buttonStyle(Tactile3DButtonStyle(variant: .primary))
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.bottom, 24)
         }
     }
 }

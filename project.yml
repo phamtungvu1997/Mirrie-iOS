@@ -33,6 +33,8 @@ targets:
         buildPhase: resources
       - path: Resources/Localizable.xcstrings
         buildPhase: resources
+      - path: Resources/mirrie-onboarding-ritual.mp4
+        buildPhase: resources
       - path: Mirrie.storekit
         buildPhase: none
     settings:

@@ -35,22 +35,22 @@ struct SystemTouchpointsShowcaseView: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: MirrieTheme.verticalRhythm) {
                     Text("Viral System Touchpoints")
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .font(.system(size: 24, weight: .heavy, design: .default))
                         .foregroundStyle(MirrieTheme.ink)
 
                     // 1. TikTok / IG Native iOS Share Sheet Drawer Preview
                     Tactile3DCard(cornerRadius: 24, padding: 16, showLip: true) {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("1. TIKTOK / IG NATIVE SHARE SHEET DRAWER")
-                                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                                .font(.system(size: 10, weight: .heavy, design: .default))
                                 .tracking(0.8)
                                 .foregroundStyle(MirrieTheme.sorbetRose)
 
                             HStack(spacing: 12) {
                                 GlossyBeautyTokenView(token: .hairComb, size: 46)
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("✨ 4-Step Hair Gloss Routine Ready!")
-                                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                    Text("4-Step Hair Gloss Routine Ready")
+                                        .font(.system(.subheadline, design: .default).weight(.heavy))
                                         .foregroundStyle(MirrieTheme.ink)
                                     Text("@silk.press.sam • 4 steps • Clash-Free ✓")
                                         .font(.system(.caption2, design: .default).weight(.medium))
@@ -69,7 +69,7 @@ struct SystemTouchpointsShowcaseView: View {
                     Tactile3DCard(cornerRadius: 24, padding: 16, fill: MirrieTheme.velvetObsidian, borderColor: MirrieTheme.darkBorder) {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("2. DYNAMIC ISLAND & LOCK SCREEN LIVE ACTIVITY")
-                                .font(.system(size: 10, weight: .heavy, design: .rounded))
+                                .font(.system(size: 10, weight: .heavy, design: .default))
                                 .tracking(0.8)
                                 .foregroundStyle(MirrieTheme.hydration)
 
@@ -78,7 +78,7 @@ struct SystemTouchpointsShowcaseView: View {
                                     .font(.title2)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Retinol Absorbing • 00:24 left")
-                                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                        .font(.system(.subheadline, design: .default).weight(.heavy))
                                         .monospacedDigit()
                                         .foregroundStyle(.white)
                                     Text("Next: Ceramide Barrier Cream")
@@ -94,7 +94,7 @@ struct SystemTouchpointsShowcaseView: View {
                     // 3. Duolingo-Style Evening Guilt Widget (Small & Medium Side-by-Side)
                     VStack(alignment: .leading, spacing: 10) {
                         Text("3. DUOLINGO-STYLE EVENING GUILT WIDGETS")
-                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                            .font(.system(size: 10, weight: .heavy, design: .default))
                             .tracking(0.8)
                             .foregroundStyle(MirrieTheme.flame)
 
@@ -102,12 +102,12 @@ struct SystemTouchpointsShowcaseView: View {
                             // Daytime Happy Mascot
                             VStack(spacing: 8) {
                                 MirrieMascotView(mood: .happy, size: 46)
-                                Text("15 Streak Safe ✨")
-                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                Text("15-Day Rhythm Safe")
+                                    .font(.system(.caption, design: .default).weight(.heavy))
                                     .foregroundStyle(MirrieTheme.ink)
                                     .multilineTextAlignment(.center)
                                 Text("Daytime • Calm")
-                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .font(.system(size: 10, weight: .bold, design: .default))
                                     .foregroundStyle(MirrieTheme.electricMatchaLip)
                             }
                             .padding(14)
@@ -119,11 +119,11 @@ struct SystemTouchpointsShowcaseView: View {
                             VStack(spacing: 8) {
                                 MirrieMascotView(mood: .dramaticGuilt, size: 46)
                                 Text("Don't sleep in your sunscreen!")
-                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .font(.system(.caption, design: .default).weight(.heavy))
                                     .foregroundStyle(.white)
                                     .multilineTextAlignment(.center)
                                 Text("75m left to save 15🔥")
-                                    .font(.system(size: 10, weight: .heavy, design: .rounded))
+                                    .font(.system(size: 10, weight: .heavy, design: .default))
                                     .monospacedDigit()
                                     .foregroundStyle(Color(hex: 0xFFF2A6))
                             }
@@ -138,7 +138,7 @@ struct SystemTouchpointsShowcaseView: View {
                     Tactile3DCard(cornerRadius: 24, padding: 16) {
                         VStack(alignment: .leading, spacing: 12) {
                             Text("App Preferences & Data")
-                                .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                .font(.system(.subheadline, design: .default).weight(.heavy))
                                 .foregroundStyle(MirrieTheme.ink)
 
                             Toggle("Procedural Sound Chimes (Ambient)", isOn: $soundEnabled)
@@ -156,7 +156,7 @@ struct SystemTouchpointsShowcaseView: View {
                             HStack(spacing: 10) {
                                 ShareLink(item: exportJSON) {
                                     Label("Export JSON Backup", systemImage: "square.and.arrow.up")
-                                        .font(.system(.caption, design: .rounded).weight(.heavy))
+                                        .font(.system(.caption, design: .default).weight(.heavy))
                                         .frame(maxWidth: .infinity, minHeight: 42)
                                 }
                                 .buttonStyle(.bordered)
@@ -168,7 +168,7 @@ struct SystemTouchpointsShowcaseView: View {
                                         }
                                     }
                                 }
-                                .font(.system(.caption, design: .rounded).weight(.heavy))
+                                .font(.system(.caption, design: .default).weight(.heavy))
                                 .buttonStyle(.borderedProminent)
                                 .tint(MirrieTheme.electricMatcha)
                             }
@@ -177,7 +177,7 @@ struct SystemTouchpointsShowcaseView: View {
                                 showResetConfirm = true
                             } label: {
                                 Label("Delete All Data & Reset App", systemImage: "trash.fill")
-                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .font(.system(.caption, design: .default).weight(.heavy))
                                     .frame(maxWidth: .infinity, minHeight: 42)
                             }
                             .buttonStyle(.bordered)
@@ -186,14 +186,14 @@ struct SystemTouchpointsShowcaseView: View {
 
                     if let creatorModeBanner {
                         Text(creatorModeBanner)
-                            .font(.system(.caption, design: .rounded).weight(.heavy))
+                            .font(.system(.caption, design: .default).weight(.heavy))
                             .foregroundStyle(MirrieTheme.electricMatchaLip)
                             .frame(maxWidth: .infinity, alignment: .center)
                     }
 
                     // Triple-tap version footer for Creator TikTok Filming Mode
                     Text("Mirrie v2.0 • Liquid Glass + Tactile 3D Candy")
-                        .font(.system(.caption2, design: .rounded).weight(.bold))
+                        .font(.system(.caption2, design: .default).weight(.bold))
                         .foregroundStyle(MirrieTheme.inkSecondary)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 6)

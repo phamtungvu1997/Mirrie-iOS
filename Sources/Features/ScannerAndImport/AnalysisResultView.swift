@@ -32,7 +32,7 @@ struct AnalysisResultView: View {
                         Tactile3DCircleButton(systemImage: "xmark", size: 40) { dismiss() }
                         Spacer()
                         Text("Routine Morph")
-                            .font(.system(.headline, design: .rounded).weight(.heavy))
+                            .font(.system(.headline, design: .default).weight(.heavy))
                             .foregroundStyle(MirrieTheme.ink)
                         Spacer()
                         Button {
@@ -60,17 +60,17 @@ struct AnalysisResultView: View {
 
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(analysis.title)
-                                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                    .font(.system(.subheadline, design: .default).weight(.heavy))
                                     .foregroundStyle(MirrieTheme.ink)
                                     .lineLimit(2)
                                 HStack(spacing: 8) {
                                     Text("⏱️ \(analysis.totalMinutes) min")
-                                        .font(.system(.caption2, design: .rounded).weight(.bold))
+                                        .font(.system(.caption2, design: .default).weight(.bold))
                                         .foregroundStyle(MirrieTheme.inkSecondary)
                                     Text("•")
                                         .foregroundStyle(MirrieTheme.inkSecondary)
                                     Text(autoFixed ? "\(beforeScore) → 99 Harmony" : "\(displayedScore) Harmony")
-                                        .font(.system(.caption2, design: .rounded).weight(.heavy))
+                                        .font(.system(.caption2, design: .default).weight(.heavy))
                                         .monospacedDigit()
                                         .foregroundStyle(autoFixed ? MirrieTheme.electricMatchaLip : MirrieTheme.sorbetRose)
                                 }
@@ -93,7 +93,7 @@ struct AnalysisResultView: View {
                                 HStack(spacing: 8) {
                                     Text(autoFixed ? "✅" : "⚠️")
                                     Text(autoFixed ? "Schedule Balanced — Clash Resolved!" : "Cosmetic Layering Guardrail")
-                                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                        .font(.system(.subheadline, design: .default).weight(.heavy))
                                         .foregroundStyle(autoFixed ? MirrieTheme.electricMatchaLip : MirrieTheme.sorbetRoseLip)
                                 }
 
@@ -105,7 +105,7 @@ struct AnalysisResultView: View {
                                     .fixedSize(horizontal: false, vertical: true)
 
                                 if !autoFixed {
-                                    Button("✨ AUTO-FIX & BALANCE SCHEDULE") {
+                                    Button("Auto-Fix & Balance Schedule") {
                                         SoundAndHapticsEngine.shared.celebrate()
                                         withAnimation(MirrieTheme.Motion.bouncy) {
                                             analysis = SmartRoutineAnalyzer().autoFix(analysis).first ?? analysis
@@ -123,13 +123,13 @@ struct AnalysisResultView: View {
                     // Clean 3D Step Pills (numbered 1 to N, with glossy token & wait timer badge)
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Step Order (\(analysis.steps.count))")
-                            .font(.system(.headline, design: .rounded).weight(.heavy))
+                            .font(.system(.headline, design: .default).weight(.heavy))
                             .foregroundStyle(MirrieTheme.ink)
 
                         ForEach(Array(analysis.steps.enumerated()), id: \.element.id) { idx, step in
                             HStack(spacing: 12) {
                                 Text("\(idx + 1)")
-                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .font(.system(.caption, design: .default).weight(.heavy))
                                     .monospacedDigit()
                                     .foregroundStyle(.white)
                                     .frame(width: 26, height: 26)
@@ -142,7 +142,7 @@ struct AnalysisResultView: View {
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(step.title)
-                                        .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                        .font(.system(.subheadline, design: .default).weight(.heavy))
                                         .foregroundStyle(MirrieTheme.ink)
                                         .lineLimit(1)
                                     Text(step.detail)
@@ -155,7 +155,7 @@ struct AnalysisResultView: View {
 
                                 if step.waitSeconds > 0 {
                                     Text("⏱️ \(step.waitSeconds)s")
-                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                        .font(.system(size: 11, weight: .heavy, design: .default))
                                         .monospacedDigit()
                                         .foregroundStyle(MirrieTheme.hydration)
                                         .padding(.horizontal, 8)
@@ -177,7 +177,7 @@ struct AnalysisResultView: View {
                             Image(systemName: "book.closed.fill")
                             Text("Cosmetic Layering References & Educational Info")
                         }
-                        .font(.system(.caption2, design: .rounded).weight(.bold))
+                        .font(.system(.caption2, design: .default).weight(.bold))
                         .foregroundStyle(MirrieTheme.inkSecondary)
                     }
                     .padding(.top, 4)

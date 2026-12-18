@@ -56,7 +56,7 @@ final class NotificationScheduler {
     func scheduleTrialReminder(daysFromNow: Int = 5) {
         guard !LaunchConfiguration.isRunningTests else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Heads up: 2 days left in your Glow Trial ✨"
+        content.title = "Reminder: 2 days left in your free trial"
         content.body = "Your 7-day Mirrie Super trial ends in 48 hours. Cancel anytime in Settings."
         content.sound = .default
 

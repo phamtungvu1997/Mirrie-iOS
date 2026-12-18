@@ -103,7 +103,7 @@ struct MirrieApp: App {
                 .environment(router)
                 .environment(store)
                 .environment(growth)
-                .tint(MirrieTheme.electricMatcha)
+                .tint(MirrieTheme.iris)
                 .onOpenURL { url in
                     router.handle(url: url)
                 }
@@ -136,7 +136,7 @@ final class AppRouter {
     var playTimerPreviewRequested = false
     var selectedTab: MainTab = .today
 
-    enum MainTab: Hashable { case today, vanity }
+    enum MainTab: Hashable { case today, vanity, insights, profile }
 
     func handle(url: URL) {
         guard url.scheme?.lowercased() == SharedAppGroupStore.urlScheme else { return }

@@ -3,12 +3,10 @@ import PhotosUI
 import SwiftUI
 import UIKit
 
-/// Screen 10 — Cal AI Live Viewfinder Shelf Scanner.
-/// Edge-to-edge camera/simulator viewfinder with 4 glowing mint breathing brackets, floating AR glass pills,
-/// red dashed clash arc, mode pills (Full Shelf | Single Ingredient OCR | Photos), contextual camera permission
-/// with "Open iOS Settings ↗" fallback, and tactile 3D circular shutter button.
+/// Live Shelf & Barcode Scanner in serene Lovi-caliber styling.
+/// Preserves live AVFoundation camera, VNDetectBarcodesRequest, PhotosPicker, and FoundationModelAnalyzer.
 struct ScannerView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Environment(.dismiss) private var dismiss
     @State private var mode: ScanMode = .fullShelf
     @State private var breathing = false
     @State private var selectedPhotoItem: PhotosPickerItem?
@@ -19,41 +17,25 @@ struct ScannerView: View {
 
     enum ScanMode: String, CaseIterable, Identifiable {
         case fullShelf = "Full Shelf"
-        case singleOCR = "Single Ingredient OCR"
-        case photos = "Photos"
+        case singleOCR = "Ingredient Label"
+        case barcode = "Barcode"
         var id: String { rawValue }
     }
 
     var body: some View {
         ZStack {
-            // Edge-to-edge camera feed or rich simulated bathroom counter
             if isLiveCameraActive && CameraController.isCameraAvailable && cameraAuthStatus == .authorized {
                 CameraPreview(session: camera.session)
                     .ignoresSafeArea()
             } else {
-                simulatedBathroomCounter
+                sereneStudioCounter
                     .ignoresSafeArea()
             }
-
-            // Subtle dark vignette for crisp AR pill readability
-            LinearGradient(
-                colors: [Color.black.opacity(0.55), Color.clear, Color.black.opacity(0.72)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Top HUD
                 HStack {
-                    Tactile3DCircleButton(
-                        systemImage: "xmark",
-                        size: 42,
-                        fill: Color(hex: 0x151821).opacity(0.88),
-                        lip: Color.black,
-                        border: Color.white.opacity(0.25),
-                        foreground: .white
-                    ) {
+                    Tactile3DCircleButton(systemImage: "xmark", size: 42) {
                         camera.stop()
                         dismiss()
                     }
@@ -61,164 +43,156 @@ struct ScannerView: View {
 
                     Spacer()
 
-                    HStack(spacing: 6) {
-                        Circle().fill(MirrieTheme.electricMatcha).frame(width: 8, height: 8)
-                        Text("MIRRIE AI LENS")
-                            .font(.system(size: 11, weight: .heavy, design: .rounded))
-                            .tracking(1.0)
-                            .foregroundStyle(.white)
+                    HStack(spacing: 7) {
+                        Circle().fill(MirrieTheme.sageFit).frame(width: 8, height: 8)
+                        Text("Mirrie Lens")
+                            .font(.system(size: 14, weight: .semibold, design: .default))
+                            .foregroundStyle(MirrieTheme.ink)
                     }
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+                    .padding(.vertical, 9)
+                    .background(Color.white.opacity(0.94), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.black.opacity(0.05), lineWidth: 0.75))
+                    .shadow(color: MirrieTheme.cardShadow, radius: 10, y: 3)
 
                     Spacer()
 
                     PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                         Image(systemName: "photo.on.rectangle")
-                            .font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(.white)
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundStyle(MirrieTheme.ink)
                             .frame(width: 42, height: 42)
-                            .background(.ultraThinMaterial, in: Circle())
-                            .overlay(Circle().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+                            .background(Color.white.opacity(0.94), in: Circle())
+                            .overlay(Circle().strokeBorder(Color.black.opacity(0.05), lineWidth: 0.75))
+                            .shadow(color: MirrieTheme.cardShadow, radius: 10, y: 3)
                     }
                     .accessibilityLabel("Pick photo from library")
                 }
                 .padding(.horizontal, MirrieTheme.outerPadding)
                 .padding(.top, 12)
 
-                // Denied camera permission fallback banner (only shown if explicitly denied)
+                // Numbered soft-pink guidance cue
+                HStack(spacing: 14) {
+                    stepCue(number: "1", text: "Frame bottles or barcode")
+                    stepCue(number: "2", text: "Tap scan to check clashes")
+                }
+                .padding(.top, 14)
+
                 if cameraAuthStatus == .denied || cameraAuthStatus == .restricted {
                     HStack(spacing: 10) {
                         Text("Camera access is off.")
-                            .font(.system(.caption, design: .rounded).weight(.bold))
-                            .foregroundStyle(.white)
+                            .font(.system(size: 13.5, weight: .medium, design: .default))
+                            .foregroundStyle(MirrieTheme.ink)
                         Spacer()
-                        Button("Open iOS Settings ↗") {
+                        Button("Open Settings") {
                             if let url = URL(string: UIApplication.openSettingsURLString) {
                                 UIApplication.shared.open(url)
                             }
                         }
-                        .font(.system(.caption, design: .rounded).weight(.heavy))
-                        .foregroundStyle(MirrieTheme.electricMatcha)
+                        .font(.system(size: 13.5, weight: .semibold, design: .default))
+                        .foregroundStyle(MirrieTheme.iris)
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(Color(hex: 0x151821).opacity(0.92), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(MirrieTheme.electricMatcha.opacity(0.5), lineWidth: 1.5))
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .padding(.horizontal, MirrieTheme.outerPadding)
                     .padding(.top, 10)
                 }
 
                 Spacer()
 
-                // Center Viewfinder with 4 thick glowing mint breathing brackets + AR Clash Pills
+                // Center Viewfinder with soft iris brackets & crisp white clash pills
                 ZStack {
-                    ViewfinderBrackets(color: MirrieTheme.electricMatcha)
-                        .frame(width: 300, height: 300)
-                        .scaleEffect(breathing ? 1.02 : 0.98)
+                    ViewfinderBrackets(color: MirrieTheme.iris)
+                        .frame(width: 292, height: 292)
+                        .scaleEffect(breathing ? 1.018 : 0.985)
 
-                    // Floating AR Glass Pills locked onto bathroom counter bottles
-                    VStack(spacing: 18) {
+                    VStack(spacing: 16) {
                         HStack {
-                            arGlassPill(text: "✓ CeraVe Cleanser", tint: MirrieTheme.electricMatcha, iconColor: MirrieTheme.electricMatcha)
+                            scanPill(text: "CeraVe Hydrating Cleanser", badge: "Safe", badgeColor: MirrieTheme.sageFit, badgeBg: MirrieTheme.sageTint)
                             Spacer()
                         }
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, 8)
 
-                        // Clash pair connected by red dashed arc
                         ZStack {
-                            // Red dashed arc connecting Glycolic Acid 7% <-> Tretinoin / Retinol
                             Path { path in
                                 path.move(to: CGPoint(x: 78, y: 24))
-                                path.addQuadCurve(to: CGPoint(x: 222, y: 24), control: CGPoint(x: 150, y: -22))
+                                path.addQuadCurve(to: CGPoint(x: 214, y: 24), control: CGPoint(x: 146, y: -18))
                             }
-                            .stroke(MirrieTheme.sorbetRose, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [6, 5]))
-                            .frame(width: 300, height: 48)
+                            .stroke(MirrieTheme.coralCaution, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 5]))
+                            .frame(width: 292, height: 44)
 
-                            HStack(spacing: 10) {
-                                arGlassPill(text: "⚠️ Glycolic Acid 7%", tint: MirrieTheme.sorbetRose, iconColor: MirrieTheme.sorbetRose)
+                            HStack(spacing: 8) {
+                                scanPill(text: "Glycolic 7%", badge: "AHA", badgeColor: MirrieTheme.coralCaution, badgeBg: MirrieTheme.coralTint)
                                 Spacer()
-                                arGlassPill(text: "⚠️ Retinol 0.5%", tint: MirrieTheme.sorbetRose, iconColor: MirrieTheme.sorbetRose)
+                                scanPill(text: "Retinol 0.5%", badge: "Clash", badgeColor: MirrieTheme.coralCaution, badgeBg: MirrieTheme.coralTint)
                             }
                         }
 
-                        // Floating Clash Detected pill
-                        HStack(spacing: 8) {
-                            Text("⚡")
-                            Text("Clash Detected! Tap Shutter to Fix")
-                                .font(.system(.caption, design: .rounded).weight(.heavy))
-                                .foregroundStyle(.white)
-                        }
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(MirrieTheme.sorbetRose, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.45), lineWidth: 1.5))
-                        .shadow(color: MirrieTheme.sorbetRose.opacity(0.45), radius: 10, y: 4)
+                        Text("1 active clash spotted · Tap scan to separate nights")
+                            .font(.system(size: 13, weight: .medium, design: .default))
+                            .foregroundStyle(MirrieTheme.coralCaution)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(Color.white.opacity(0.96), in: Capsule())
+                            .overlay(Capsule().strokeBorder(MirrieTheme.coralCaution.opacity(0.35), lineWidth: 1))
+                            .shadow(color: MirrieTheme.cardShadow, radius: 10, y: 3)
                     }
-                    .frame(width: 320)
+                    .frame(width: 316)
                 }
 
                 Spacer()
 
-                // Bottom Mode Pills + Tactile 3D Circular Shutter Button
-                VStack(spacing: 18) {
+                // Bottom white sheet with mode pills + soft-halo shutter CTA
+                VStack(spacing: 16) {
                     HStack(spacing: 8) {
                         ForEach(ScanMode.allCases) { item in
                             let selected = mode == item
                             Button {
-                                SoundAndHapticsEngine.shared.tap(.select)
+                                SoundAndHapticsEngine.shared.tap(.tick)
                                 withAnimation(MirrieTheme.Motion.snappy) { mode = item }
                             } label: {
                                 Text(item.rawValue)
-                                    .font(.system(.caption2, design: .rounded).weight(.heavy))
-                                    .foregroundStyle(selected ? Color(hex: 0x0B0D12) : .white)
-                                    .padding(.horizontal, 12)
+                                    .font(.system(size: 13, weight: selected ? .semibold : .medium, design: .default))
+                                    .foregroundStyle(selected ? MirrieTheme.iris : MirrieTheme.inkSecondary)
+                                    .padding(.horizontal, 13)
                                     .padding(.vertical, 8)
-                                    .background(selected ? MirrieTheme.electricMatcha : Color.white.opacity(0.14), in: Capsule())
+                                    .background(selected ? MirrieTheme.irisTint : MirrieTheme.mistInset, in: Capsule())
                             }
                             .buttonStyle(.plain)
                         }
                     }
 
-                    // Tactile 3D Circular Shutter Button
                     Button {
                         SoundAndHapticsEngine.shared.lockOn()
                         triggerScan()
                     } label: {
-                        ZStack {
-                            Circle()
-                                .strokeBorder(Color.white.opacity(0.85), lineWidth: 4)
-                                .frame(width: 78, height: 78)
-                            Circle()
-                                .fill(MirrieTheme.electricMatcha)
-                                .frame(width: 62, height: 62)
-                                .overlay {
-                                    Image(systemName: "sparkles")
-                                        .font(.system(size: 24, weight: .heavy))
-                                        .foregroundStyle(.white)
-                                }
+                        HStack(spacing: 8) {
+                            Image(systemName: "viewfinder")
+                                .font(.system(size: 18, weight: .semibold))
+                            Text("Scan & Check Clashes")
                         }
                     }
-                    .buttonStyle(
-                        Tactile3DCircleStyle(
-                            fill: Color.clear,
-                            lip: MirrieTheme.electricMatchaLip.opacity(0.75),
-                            border: Color.clear,
-                            lipDepth: 4
-                        )
-                    )
+                    .buttonStyle(Tactile3DButtonStyle(variant: .primary))
                     .accessibilityLabel("Scan Shelf & Fix Clashes")
                     .accessibilityIdentifier("scanner.shutter")
                 }
-                .padding(.bottom, 28)
+                .padding(.horizontal, MirrieTheme.outerPadding)
+                .padding(.top, 18)
+                .padding(.bottom, 26)
+                .background {
+                    RoundedRectangle(cornerRadius: 30, style: .continuous)
+                        .fill(Color.white)
+                        .shadow(color: Color.black.opacity(0.06), radius: 20, y: -4)
+                        .ignoresSafeArea(edges: .bottom)
+                }
             }
         }
+        .preferredColorScheme(.light)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.scanner")
         .onAppear {
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+            withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
                 breathing = true
             }
             if cameraAuthStatus == .authorized && CameraController.isCameraAvailable {
@@ -265,7 +239,7 @@ struct ScannerView: View {
                     }
                 }
             }
-            let demoBarcodes = CosmeticBarcodeCatalog.demoShelfBarcodes.map(\.barcode)
+            let demoBarcodes = CosmeticBarcodeCatalog.demoShelfBarcodes.map(.barcode)
             let outcome = await FoundationModelAnalyzer().analyze(
                 rawText: DemoRoutines.ahaDemoCaption,
                 barcodes: demoBarcodes,
@@ -277,73 +251,98 @@ struct ScannerView: View {
         }
     }
 
-    private var simulatedBathroomCounter: some View {
+    private var sereneStudioCounter: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(hex: 0x161B26), Color(hex: 0x0F131C), Color(hex: 0x1B2130)],
+                colors: [MirrieTheme.cloudCanvas, MirrieTheme.mistLavender.opacity(0.60), MirrieTheme.sunriseCream.opacity(0.55)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
-            // Soft bathroom vanity mirror glow & miniature shelf bottles in background
             VStack {
                 Spacer()
-                HStack(spacing: 26) {
-                    GlossyBeautyTokenView(token: .cleanser, size: 78).opacity(0.85)
-                    GlossyBeautyTokenView(token: .dropper, size: 74).opacity(0.90)
-                    GlossyBeautyTokenView(token: .retinol, size: 80).opacity(0.92)
-                    GlossyBeautyTokenView(token: .creamJar, size: 70).opacity(0.82)
+                HStack(spacing: 24) {
+                    GlossyBeautyTokenView(token: .cleanser, size: 70).opacity(0.92)
+                    GlossyBeautyTokenView(token: .dropper, size: 68).opacity(0.94)
+                    GlossyBeautyTokenView(token: .retinol, size: 72).opacity(0.94)
+                    GlossyBeautyTokenView(token: .creamJar, size: 64).opacity(0.90)
                 }
-                .padding(.bottom, 220)
+                .padding(.bottom, 180)
             }
         }
     }
 
-    private func arGlassPill(text: String, tint: Color, iconColor: Color) -> some View {
-        Text(text)
-            .font(.system(size: 12, weight: .heavy, design: .rounded))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().strokeBorder(tint, lineWidth: 1.8))
-            .shadow(color: tint.opacity(0.35), radius: 8, y: 3)
+    private func stepCue(number: String, text: String) -> some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(MirrieTheme.roseBlushTint)
+                .frame(width: 22, height: 22)
+                .overlay {
+                    Text(number)
+                        .font(.system(size: 12, weight: .semibold, design: .default))
+                        .foregroundStyle(MirrieTheme.roseBlush)
+                }
+            Text(text)
+                .font(.system(size: 12.5, weight: .medium, design: .default))
+                .foregroundStyle(MirrieTheme.ink)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(Color.white.opacity(0.90), in: Capsule())
+    }
+
+    private func scanPill(text: String, badge: String, badgeColor: Color, badgeBg: Color) -> some View {
+        HStack(spacing: 6) {
+            Text(text)
+                .font(.system(size: 12.5, weight: .medium, design: .default))
+                .foregroundStyle(MirrieTheme.ink)
+                .lineLimit(1)
+            Text(badge)
+                .font(.system(size: 11, weight: .semibold, design: .default))
+                .foregroundStyle(badgeColor)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(badgeBg, in: Capsule())
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, 7)
+        .background(Color.white.opacity(0.96), in: Capsule())
+        .overlay(Capsule().strokeBorder(badgeColor.opacity(0.28), lineWidth: 1))
+        .shadow(color: MirrieTheme.cardShadow, radius: 8, y: 3)
     }
 }
 
-/// 4 thick, rounded glowing mint viewfinder brackets.
 private struct ViewfinderBrackets: View {
     let color: Color
-    var length: CGFloat = 38
-    var thickness: CGFloat = 5
+    var length: CGFloat = 34
+    var thickness: CGFloat = 3.5
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
             let h = geo.size.height
             Path { p in
-                // Top-left
                 p.move(to: CGPoint(x: 0, y: length))
-                p.addLine(to: CGPoint(x: 0, y: 12))
-                p.addQuadCurve(to: CGPoint(x: 12, y: 0), control: .zero)
+                p.addLine(to: CGPoint(x: 0, y: 14))
+                p.addQuadCurve(to: CGPoint(x: 14, y: 0), control: .zero)
                 p.addLine(to: CGPoint(x: length, y: 0))
-                // Top-right
+
                 p.move(to: CGPoint(x: w - length, y: 0))
-                p.addLine(to: CGPoint(x: w - 12, y: 0))
-                p.addQuadCurve(to: CGPoint(x: w, y: 12), control: CGPoint(x: w, y: 0))
+                p.addLine(to: CGPoint(x: w - 14, y: 0))
+                p.addQuadCurve(to: CGPoint(x: w, y: 14), control: CGPoint(x: w, y: 0))
                 p.addLine(to: CGPoint(x: w, y: length))
-                // Bottom-left
+
                 p.move(to: CGPoint(x: 0, y: h - length))
-                p.addLine(to: CGPoint(x: 0, y: h - 12))
-                p.addQuadCurve(to: CGPoint(x: 12, y: h), control: CGPoint(x: 0, y: h))
+                p.addLine(to: CGPoint(x: 0, y: h - 14))
+                p.addQuadCurve(to: CGPoint(x: 14, y: h), control: CGPoint(x: 0, y: h))
                 p.addLine(to: CGPoint(x: length, y: h))
-                // Bottom-right
+
                 p.move(to: CGPoint(x: w - length, y: h))
-                p.addLine(to: CGPoint(x: w - 12, y: h))
-                p.addQuadCurve(to: CGPoint(x: w, y: h - 12), control: CGPoint(x: w, y: h))
+                p.addLine(to: CGPoint(x: w - 14, y: h))
+                p.addQuadCurve(to: CGPoint(x: w, y: h - 14), control: CGPoint(x: w, y: h))
                 p.addLine(to: CGPoint(x: w, y: h - length))
             }
-            .stroke(color, style: StrokeStyle(lineWidth: thickness, lineCap: .round, lineJoin: .round))
-            .shadow(color: color.opacity(0.65), radius: 10)
+            .stroke(color.opacity(0.85), style: StrokeStyle(lineWidth: thickness, lineCap: .round, lineJoin: .round))
         }
     }
 }

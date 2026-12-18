@@ -139,7 +139,7 @@ struct RoutineRepository {
             actives: rings.activesBalance,
             barrier: rings.barrierSafety,
             harmonyScore: score,
-            nextRoutineTitle: next?.title ?? "All done today ✨",
+            nextRoutineTitle: next?.title ?? "All done for today",
             completedToday: streakEngine.status(of: profile.streakState, now: now) == .completedToday,
             updatedAt: now
         )

@@ -49,7 +49,7 @@ enum PaywallVariant: String, Codable, CaseIterable, Identifiable, Sendable {
         case .hardPaywall3DayTrial:
             return "Start My 3-Day Free Trial"
         case .annualAnchor:
-            return "Unlock Mirrie Pro · 7 Days Free"
+            return "Try Mirrie Pro · 7 Days Free"
         }
     }
 

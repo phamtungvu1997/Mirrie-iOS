@@ -32,12 +32,12 @@ struct RoutineShareSheet: View {
             VStack(spacing: 20) {
                 VStack(spacing: 14) {
                     Text(routine.title)
-                        .font(.system(.title3, design: .rounded).weight(.heavy))
+                        .font(.system(.title3, design: .default).weight(.heavy))
                         .foregroundStyle(MirrieTheme.ink)
                         .multilineTextAlignment(.center)
 
                     Text("\(routine.orderedSteps.count) Steps • Harmony \(routine.harmonyScore)% • Zero-Backend Link")
-                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .font(.system(.caption, design: .default).weight(.bold))
                         .foregroundStyle(MirrieTheme.inkSecondary)
 
                     if let shareURL, let qrImage = generateQRCode(from: shareURL.absoluteString) {
@@ -95,7 +95,7 @@ struct RoutineShareSheet: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .font(.system(.subheadline, design: .default).weight(.bold))
                 }
             }
         }

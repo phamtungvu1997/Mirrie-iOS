@@ -34,7 +34,7 @@ struct GlowCheckInView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .font(.system(.subheadline, design: .default).weight(.bold))
                 }
             }
         }
@@ -98,7 +98,7 @@ struct GlowCheckInView: View {
                         .font(.system(size: 74, weight: .ultraLight))
                         .foregroundStyle(Color.white.opacity(0.85))
                     Text("Align with Ghost Outline")
-                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .font(.system(.caption, design: .default).weight(.bold))
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
                         .background(.ultraThinMaterial, in: Capsule())
@@ -108,14 +108,14 @@ struct GlowCheckInView: View {
                 VStack {
                     HStack {
                         Label("On-Device Private", systemImage: "lock.fill")
-                            .font(.system(.caption2, design: .rounded).weight(.bold))
+                            .font(.system(.caption2, design: .default).weight(.bold))
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
                             .background(.ultraThinMaterial, in: Capsule())
                             .foregroundStyle(.white)
                         Spacer()
                         Text("🔥 \(streakDays)d • \(harmonyScore)%")
-                            .font(.system(.caption2, design: .rounded).weight(.heavy))
+                            .font(.system(.caption2, design: .default).weight(.heavy))
                             .monospacedDigit()
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
@@ -133,7 +133,7 @@ struct GlowCheckInView: View {
 
             HStack(spacing: 12) {
                 Text("Ghost Guide")
-                    .font(.system(.caption, design: .rounded).weight(.bold))
+                    .font(.system(.caption, design: .default).weight(.bold))
                     .foregroundStyle(MirrieTheme.inkSecondary)
                 Slider(value: $ghostOpacity, in: 0.1...0.8)
                     .tint(MirrieTheme.sorbetRose)
@@ -182,11 +182,11 @@ struct GlowCheckInView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Saved Check-In Frames (\(frames.count))")
-                    .font(.system(.headline, design: .rounded).weight(.heavy))
+                    .font(.system(.headline, design: .default).weight(.heavy))
                     .foregroundStyle(MirrieTheme.ink)
                 Spacer()
                 Text("9:16 Reel Ready")
-                    .font(.system(.caption, design: .rounded).weight(.bold))
+                    .font(.system(.caption, design: .default).weight(.bold))
                     .foregroundStyle(MirrieTheme.electricMatcha)
             }
 
@@ -202,7 +202,7 @@ struct GlowCheckInView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
                             Text("Day \(frame.streakDay)")
-                                .font(.system(.caption2, design: .rounded).weight(.bold))
+                                .font(.system(.caption2, design: .default).weight(.bold))
                                 .monospacedDigit()
                                 .foregroundStyle(MirrieTheme.inkSecondary)
                         }
@@ -250,7 +250,7 @@ struct GlowCheckInView: View {
 
             if let statusMessage {
                 Text(statusMessage)
-                    .font(.system(.caption, design: .rounded).weight(.semibold))
+                    .font(.system(.caption, design: .default).weight(.semibold))
                     .foregroundStyle(MirrieTheme.inkSecondary)
                     .multilineTextAlignment(.center)
             }

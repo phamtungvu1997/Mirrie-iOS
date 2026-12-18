@@ -95,6 +95,8 @@ jobs:
           capture_flow "--ui-verify-04-dark-player" "04-dark-pm-player.png"
           capture_flow "--ui-verify-05-glow-receipt" "05-glow-receipt-9x16.png"
           capture_flow "--ui-verify-06-vanity-streaks" "06-vanity-and-streaks.png"
+          capture_flow "--ui-verify-paywall" "07-paywall.png"
+          capture_flow "--ui-verify-clash" "08-quiz-clash.png"
 
           python3 - <<'PY'
           import hashlib, os, sys
@@ -105,6 +107,8 @@ jobs:
               "artifacts/04-dark-pm-player.png",
               "artifacts/05-glow-receipt-9x16.png",
               "artifacts/06-vanity-and-streaks.png",
+              "artifacts/07-paywall.png",
+              "artifacts/08-quiz-clash.png",
           ]
           hashes = {}
           for f in files:
@@ -138,6 +142,8 @@ jobs:
             artifacts/04-dark-pm-player.png
             artifacts/05-glow-receipt-9x16.png
             artifacts/06-vanity-and-streaks.png
+            artifacts/07-paywall.png
+            artifacts/08-quiz-clash.png
           if-no-files-found: error
 
       - name: Upload Simulator Mirrie.app

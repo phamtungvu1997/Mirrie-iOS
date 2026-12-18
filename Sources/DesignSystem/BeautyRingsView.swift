@@ -1,17 +1,17 @@
 import SwiftUI
 
-/// Apple Fitness-inspired luminous gradient circular ring gauge with strict monospacedDigit numerals.
+/// Serene circular ring gauge with monospacedDigit numerals.
 struct SingleBeautyRing: View {
     let progress: Double
     let color: Color
     var secondaryColor: Color? = nil
-    var lineWidth: CGFloat = 10
+    var lineWidth: CGFloat = 9
     var size: CGFloat = 56
-    var trackOpacity: Double = 0.16
+    var trackOpacity: Double = 0.14
 
     private var ringGradient: LinearGradient {
         LinearGradient(
-            colors: [color, secondaryColor ?? color.opacity(0.72)],
+            colors: [color, secondaryColor ?? color.opacity(0.75)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
@@ -28,13 +28,12 @@ struct SingleBeautyRing: View {
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-                .shadow(color: color.opacity(0.28), radius: 5, y: 1)
         }
         .frame(width: size, height: size)
     }
 }
 
-/// Hero Cal AI / Apple Fitness "Harmony Score & 3 Rings" card with 28pt continuous squircle geometry.
+/// Calm Harmony Score & 3 Rings summary card.
 struct HarmonyScoreHeroCard: View {
     let score: Int
     let cycleSubtitle: String
@@ -42,62 +41,58 @@ struct HarmonyScoreHeroCard: View {
     var compact: Bool = false
 
     var body: some View {
-        Tactile3DCard(cornerRadius: MirrieTheme.heroCardCorner, padding: compact ? 16 : 20) {
+        Tactile3DCard(cornerRadius: MirrieTheme.cardCorner, padding: compact ? 16 : 20) {
             HStack(spacing: compact ? 14 : 18) {
                 VStack(spacing: 8) {
                     ZStack {
-                        Circle()
-                            .fill(MirrieTheme.botanicalMint.opacity(0.08))
-                            .frame(width: compact ? 98 : 112, height: compact ? 98 : 112)
                         SingleBeautyRing(
                             progress: Double(score) / 100.0,
-                            color: MirrieTheme.botanicalMint,
+                            color: MirrieTheme.sageFit,
                             secondaryColor: MirrieTheme.botanicalMintLight,
-                            lineWidth: compact ? 10 : 12,
-                            size: compact ? 96 : 110
+                            lineWidth: compact ? 9 : 10,
+                            size: compact ? 88 : 102
                         )
-                        VStack(spacing: 0) {
+                        VStack(spacing: 1) {
                             Text("\(score)")
-                                .font(.system(size: compact ? 30 : 34, weight: .bold, design: .rounded))
+                                .font(.system(size: compact ? 28 : 32, weight: .semibold, design: .default))
                                 .monospacedDigit()
                                 .contentTransition(.numericText())
                                 .foregroundStyle(MirrieTheme.ink)
-                            Text("HARMONY")
-                                .font(.system(size: 9, weight: .bold, design: .default))
-                                .tracking(0.8)
+                            Text("Harmony")
+                                .font(.system(size: 11, weight: .medium, design: .default))
                                 .foregroundStyle(MirrieTheme.inkSecondary)
                         }
                     }
                     Text(cycleSubtitle)
-                        .font(.system(.caption2, design: .default).weight(.semibold))
+                        .font(.system(size: 12, weight: .medium, design: .default))
                         .foregroundStyle(MirrieTheme.inkSecondary)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(width: compact ? 110 : 124)
+                .frame(width: compact ? 106 : 118)
 
                 VStack(spacing: 12) {
                     HarmonyMetricRow(
                         symbol: "drop.fill",
                         label: "Hydration",
                         value: rings.hydration,
-                        color: MirrieTheme.aquaDew,
-                        secondaryColor: MirrieTheme.aquaDewLight
+                        color: MirrieTheme.iris,
+                        secondaryColor: MirrieTheme.irisLight
                     )
                     HarmonyMetricRow(
-                        symbol: "sparkles",
+                        symbol: "leaf.fill",
                         label: "Actives",
                         value: rings.activesBalance,
-                        color: MirrieTheme.botanicalMint,
+                        color: MirrieTheme.sageFit,
                         secondaryColor: MirrieTheme.botanicalMintLight
                     )
                     HarmonyMetricRow(
                         symbol: "shield.fill",
                         label: "Barrier",
                         value: rings.barrierSafety,
-                        color: MirrieTheme.roseQuartz,
-                        secondaryColor: MirrieTheme.roseQuartzLight
+                        color: MirrieTheme.roseBlush,
+                        secondaryColor: MirrieTheme.roseBlushLight
                     )
                 }
                 .frame(maxWidth: .infinity)
@@ -118,32 +113,32 @@ struct HarmonyMetricRow: View {
     var body: some View {
         HStack(spacing: 10) {
             ZStack {
-                SingleBeautyRing(progress: value, color: color, secondaryColor: secondaryColor, lineWidth: 4, size: 34)
+                SingleBeautyRing(progress: value, color: color, secondaryColor: secondaryColor, lineWidth: 3.5, size: 32)
                 Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(color)
             }
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(label)
-                        .font(.system(.caption, design: .default).weight(.semibold))
+                        .font(.system(size: 13, weight: .medium, design: .default))
                         .foregroundStyle(MirrieTheme.ink)
                     Spacer()
                     Text("\(Int(round(value * 100)))%")
-                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .font(.system(size: 13, weight: .semibold, design: .default))
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                        .foregroundStyle(color)
+                        .foregroundStyle(MirrieTheme.inkSecondary)
                 }
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(color.opacity(0.14))
+                        Capsule().fill(color.opacity(0.13))
                         Capsule()
                             .fill(LinearGradient(colors: [color, secondaryColor], startPoint: .leading, endPoint: .trailing))
                             .frame(width: max(8, geo.size.width * max(0.05, min(1, value))))
                     }
                 }
-                .frame(height: 5.5)
+                .frame(height: 5)
             }
         }
     }
@@ -152,14 +147,14 @@ struct HarmonyMetricRow: View {
 struct ThreeHarmonyRingsRow: View {
     let rings: BeautyRings
     var ringSize: CGFloat = 52
-    var lineWidth: CGFloat = 5.5
+    var lineWidth: CGFloat = 5
     var textColor: Color = MirrieTheme.ink
 
     var body: some View {
         HStack(spacing: 18) {
-            ringItem("Hydration", rings.hydration, MirrieTheme.aquaDew, MirrieTheme.aquaDewLight)
-            ringItem("Actives", rings.activesBalance, MirrieTheme.botanicalMint, MirrieTheme.botanicalMintLight)
-            ringItem("Barrier", rings.barrierSafety, MirrieTheme.roseQuartz, MirrieTheme.roseQuartzLight)
+            ringItem("Hydration", rings.hydration, MirrieTheme.iris, MirrieTheme.irisLight)
+            ringItem("Actives", rings.activesBalance, MirrieTheme.sageFit, MirrieTheme.botanicalMintLight)
+            ringItem("Barrier", rings.barrierSafety, MirrieTheme.roseBlush, MirrieTheme.roseBlushLight)
         }
     }
 
@@ -168,13 +163,13 @@ struct ThreeHarmonyRingsRow: View {
             ZStack {
                 SingleBeautyRing(progress: value, color: color, secondaryColor: secondary, lineWidth: lineWidth, size: ringSize)
                 Text("\(Int(round(value * 100)))%")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                    .font(.system(size: 12, weight: .semibold, design: .default))
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(textColor)
             }
             Text(title)
-                .font(.system(size: 10, weight: .semibold, design: .default))
+                .font(.system(size: 11, weight: .medium, design: .default))
                 .foregroundStyle(textColor.opacity(0.72))
                 .lineLimit(1)
         }

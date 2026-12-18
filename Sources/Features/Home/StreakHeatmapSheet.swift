@@ -39,15 +39,15 @@ struct StreakHeatmapSheet: View {
                             GlossyBeautyTokenView(token: .flame, size: 78)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("\(streakDays) Days")
-                                    .font(.system(size: 36, weight: .heavy, design: .rounded))
+                                    .font(.system(size: 36, weight: .heavy, design: .default))
                                     .monospacedDigit()
                                     .foregroundStyle(Color(hex: 0x1A1200))
                                 Text("GLOW STREAK VAULT")
-                                    .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                    .font(.system(size: 11, weight: .heavy, design: .default))
                                     .tracking(0.9)
                                     .foregroundStyle(Color(hex: 0xB85600))
                                 Text("⚡ \(xp) Glow XP earned")
-                                    .font(.system(.caption, design: .rounded).weight(.bold))
+                                    .font(.system(.caption, design: .default).weight(.bold))
                                     .monospacedDigit()
                                     .foregroundStyle(Color(hex: 0x6B3B00))
                             }
@@ -60,11 +60,11 @@ struct StreakHeatmapSheet: View {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
                                 Text("Equipped Rest-Day Shields")
-                                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                    .font(.system(.subheadline, design: .default).weight(.heavy))
                                     .foregroundStyle(MirrieTheme.ink)
                                 Spacer()
                                 Text("\(shields) / \(StreakEngine.maxShields) Ice Shields")
-                                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                                    .font(.system(.caption, design: .default).weight(.heavy))
                                     .monospacedDigit()
                                     .foregroundStyle(MirrieTheme.frost)
                             }
@@ -76,7 +76,7 @@ struct StreakHeatmapSheet: View {
                                         GlossyBeautyTokenView(token: .iceShield, size: 42)
                                             .opacity(equipped ? 1 : 0.25)
                                         Text(equipped ? "Equipped" : "Empty Slot")
-                                            .font(.system(size: 10, weight: .heavy, design: .rounded))
+                                            .font(.system(size: 10, weight: .heavy, design: .default))
                                             .foregroundStyle(equipped ? MirrieTheme.frost : MirrieTheme.inkSecondary)
                                     }
                                     .frame(maxWidth: .infinity)
@@ -88,7 +88,7 @@ struct StreakHeatmapSheet: View {
 
                             if let shieldBanner {
                                 Text(shieldBanner)
-                                    .font(.system(.caption, design: .rounded).weight(.bold))
+                                    .font(.system(.caption, design: .default).weight(.bold))
                                     .foregroundStyle(MirrieTheme.frost)
                             }
 
@@ -105,7 +105,7 @@ struct StreakHeatmapSheet: View {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
                                 Text("December Glow Heatmap")
-                                    .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                                    .font(.system(.subheadline, design: .default).weight(.heavy))
                                     .foregroundStyle(MirrieTheme.ink)
                                 Spacer()
                                 HStack(spacing: 10) {
@@ -117,7 +117,7 @@ struct StreakHeatmapSheet: View {
                             LazyVGrid(columns: columns, spacing: 8) {
                                 ForEach(Array(weekdayHeaders.enumerated()), id: \.offset) { _, h in
                                     Text(h)
-                                        .font(.system(size: 11, weight: .heavy, design: .rounded))
+                                        .font(.system(size: 11, weight: .heavy, design: .default))
                                         .foregroundStyle(MirrieTheme.inkSecondary)
                                 }
 
@@ -128,7 +128,7 @@ struct StreakHeatmapSheet: View {
                                             .fill(state.bg)
                                             .frame(height: 36)
                                         Text("\(day)")
-                                            .font(.system(size: 12, weight: .heavy, design: .rounded))
+                                            .font(.system(size: 12, weight: .heavy, design: .default))
                                             .monospacedDigit()
                                             .foregroundStyle(state.fg)
                                     }
@@ -186,7 +186,7 @@ struct StreakHeatmapSheet: View {
         HStack(spacing: 4) {
             Circle().fill(color).frame(width: 8, height: 8)
             Text(label)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .font(.system(size: 10, weight: .bold, design: .default))
                 .foregroundStyle(MirrieTheme.inkSecondary)
         }
     }
