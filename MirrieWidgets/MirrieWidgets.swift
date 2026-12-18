@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -28,10 +29,10 @@ struct MirrieProvider: TimelineProvider {
 }
 
 private enum WidgetPalette {
-    static let hydration = Color(red: 0.110, green: 0.690, blue: 0.965)
-    static let actives = Color(red: 0.196, green: 0.843, blue: 0.294)
-    static let barrier = Color(red: 1.0, green: 0.420, blue: 0.545)
-    static let flame = Color(red: 1.0, green: 0.584, blue: 0.0)
+    static let hydration = Color(red: 0.039, green: 0.518, blue: 1.0)
+    static let actives = Color(red: 0.188, green: 0.820, blue: 0.345)
+    static let barrier = Color(red: 1.0, green: 0.216, blue: 0.373)
+    static let flame = Color(red: 1.0, green: 0.624, blue: 0.039)
     static let guiltGradient = LinearGradient(
         colors: [Color(red: 1.0, green: 0.42, blue: 0.0), Color(red: 1.0, green: 0.23, blue: 0.19)],
         startPoint: .topLeading,
@@ -50,25 +51,40 @@ struct MirrieStreakWidgetView: View {
 
     var body: some View {
         Group {
-            if isEveningGuilt {
+            if family == .accessoryCircular {
+                lockScreenCircularContent
+            } else if isEveningGuilt {
                 eveningGuiltContent
             } else {
                 daytimeHappyContent
             }
         }
         .containerBackground(for: .widget) {
-            if isEveningGuilt {
+            if family == .accessoryCircular {
+                Color.clear
+            } else if isEveningGuilt {
                 WidgetPalette.guiltGradient
             } else {
-                Color(red: 0.973, green: 0.976, blue: 0.988)
+                Color(red: 0.961, green: 0.961, blue: 0.969)
             }
         }
+    }
+
+    private var lockScreenCircularContent: some View {
+        Gauge(value: Double(entry.snapshot.harmonyScore), in: 0...100) {
+            Text("🔥")
+        } currentValueLabel: {
+            Text("\(entry.snapshot.streak)")
+                .font(.system(.headline, design: .rounded).weight(.heavy))
+                .monospacedDigit()
+        }
+        .gaugeStyle(.accessoryCircular)
     }
 
     private var daytimeHappyContent: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("🔥 \(entry.snapshot.streak) Streak Safe ✨")
+                Text("🔥 \(entry.snapshot.streak) Streak Safe")
                     .font(.system(.caption, design: .rounded).weight(.heavy))
                     .monospacedDigit()
                     .foregroundStyle(WidgetPalette.flame)
@@ -79,17 +95,39 @@ struct MirrieStreakWidgetView: View {
             }
 
             if family == .systemMedium {
-                HStack(spacing: 14) {
-                    VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(entry.snapshot.nextRoutineTitle)
-                            .font(.system(.headline, design: .rounded).weight(.heavy))
-                            .lineLimit(2)
-                        Text("Harmony \(entry.snapshot.harmonyScore)% • Ready")
+                            .font(.system(.subheadline, design: .rounded).weight(.heavy))
+                            .lineLimit(1)
+                        Text("Harmony \(entry.snapshot.harmonyScore)% • \(entry.snapshot.completedToday ? "Done Today" : "Ready")")
                             .font(.system(.caption2, design: .rounded).weight(.bold))
                             .foregroundStyle(.secondary)
+
+                        HStack(spacing: 8) {
+                            Button(intent: CompleteNextStepIntent()) {
+                                Label("Next Step", systemImage: "checkmark.circle.fill")
+                                    .font(.system(.caption2, design: .rounded).weight(.bold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(WidgetPalette.actives.opacity(0.18), in: Capsule())
+                                    .foregroundStyle(WidgetPalette.actives)
+                            }
+                            .buttonStyle(.plain)
+
+                            Button(intent: LogQuickRoutineIntent()) {
+                                Label(entry.snapshot.completedToday ? "Logged" : "Log All", systemImage: "sparkles")
+                                    .font(.system(.caption2, design: .rounded).weight(.bold))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(WidgetPalette.barrier.opacity(0.16), in: Capsule())
+                                    .foregroundStyle(WidgetPalette.barrier)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
                     Spacer()
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         miniRing(entry.snapshot.hydration, WidgetPalette.hydration)
                         miniRing(entry.snapshot.actives, WidgetPalette.actives)
                         miniRing(entry.snapshot.barrier, WidgetPalette.barrier)
@@ -118,10 +156,24 @@ struct MirrieStreakWidgetView: View {
                 .foregroundStyle(.white)
                 .lineLimit(2)
             Spacer()
-            Text("75m left to save \(entry.snapshot.streak)🔥")
-                .font(.system(.caption, design: .rounded).weight(.heavy))
-                .monospacedDigit()
-                .foregroundStyle(Color(red: 1.0, green: 0.95, blue: 0.65))
+            HStack {
+                Text("75m left to save \(entry.snapshot.streak)🔥")
+                    .font(.system(.caption, design: .rounded).weight(.heavy))
+                    .monospacedDigit()
+                    .foregroundStyle(Color(red: 1.0, green: 0.95, blue: 0.65))
+                if family == .systemMedium {
+                    Spacer()
+                    Button(intent: LogQuickRoutineIntent()) {
+                        Text("Log Now")
+                            .font(.system(.caption2, design: .rounded).weight(.heavy))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Color.white, in: Capsule())
+                            .foregroundStyle(Color(red: 1.0, green: 0.25, blue: 0.20))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
         .padding(4)
     }
@@ -134,7 +186,7 @@ struct MirrieStreakWidgetView: View {
                 .stroke(color, style: StrokeStyle(lineWidth: 5, lineCap: .round))
                 .rotationEffect(.degrees(-90))
         }
-        .frame(width: 28, height: 28)
+        .frame(width: 26, height: 26)
     }
 }
 
@@ -146,8 +198,8 @@ struct MirrieStreakWidget: Widget {
             MirrieStreakWidgetView(entry: entry)
         }
         .configurationDisplayName("Mirrie Glow Streak")
-        .description("Track your Harmony Score, Glow Streak, and evening barrier reminder.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("Track your Harmony Score, Glow Streak, and check off routines right from Home Screen.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
     }
 }
 
@@ -205,10 +257,27 @@ struct RoutineTimerLiveActivity: Widget {
     }
 }
 
+/// iOS 18+ Control Center & iPhone Action Button quick routine logger.
+@available(iOS 18.0, *)
+struct MirrieQuickLogControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "com.mirrie.control.quicklog") {
+            ControlWidgetButton(action: LogQuickRoutineIntent()) {
+                Label("Log Mirrie Glow", systemImage: "sparkles")
+            }
+        }
+        .displayName("Log Mirrie Routine")
+        .description("1-tap routine check-in from Control Center or the Action Button.")
+    }
+}
+
 @main
 struct MirrieWidgetBundle: WidgetBundle {
     var body: some Widget {
         MirrieStreakWidget()
         RoutineTimerLiveActivity()
+        if #available(iOS 18.0, *) {
+            MirrieQuickLogControl()
+        }
     }
 }
