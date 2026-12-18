@@ -14,7 +14,7 @@ struct BeautyRoutineSummary: AppEntity, Identifiable, Codable, Hashable, Sendabl
         TypeDisplayRepresentation(name: "Beauty Routine")
     }
 
-    static var defaultQuery = BeautyRoutineSummaryQuery()
+    static let defaultQuery = BeautyRoutineSummaryQuery()
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
@@ -55,7 +55,7 @@ struct ProductShelfItemSummary: AppEntity, Identifiable, Codable, Hashable, Send
         TypeDisplayRepresentation(name: "Vanity Product")
     }
 
-    static var defaultQuery = ProductShelfItemSummaryQuery()
+    static let defaultQuery = ProductShelfItemSummaryQuery()
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
@@ -158,9 +158,9 @@ enum WidgetIntentCoordinator {
 
 /// Interactive Widget & Siri intent: checks off the next routine step directly from Home Screen.
 struct CompleteNextStepIntent: AppIntent {
-    static var title: LocalizedStringResource = "Complete Next Routine Step"
-    static var description = IntentDescription("Checks off the next step of your active Mirrie routine from the Home Screen widget.")
-    static var openAppWhenRun: Bool = false
+    static let title: LocalizedStringResource = "Complete Next Routine Step"
+    static let description = IntentDescription("Checks off the next step of your active Mirrie routine from the Home Screen widget.")
+    static let openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let result = WidgetIntentCoordinator.completeNextStep()
@@ -174,9 +174,9 @@ struct CompleteNextStepIntent: AppIntent {
 
 /// Interactive Widget & Control Center intent: logs today's AM/PM routine in 1 tap.
 struct LogQuickRoutineIntent: AppIntent {
-    static var title: LocalizedStringResource = "Log Quick Mirrie Routine"
-    static var description = IntentDescription("Marks today's Mirrie skincare, hair, or nail routine complete and protects your Glow Streak.")
-    static var openAppWhenRun: Bool = false
+    static let title: LocalizedStringResource = "Log Quick Mirrie Routine"
+    static let description = IntentDescription("Marks today's Mirrie skincare, hair, or nail routine complete and protects your Glow Streak.")
+    static let openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let snapshot = WidgetIntentCoordinator.logQuickRoutine()
@@ -187,9 +187,9 @@ struct LogQuickRoutineIntent: AppIntent {
 
 /// Launches Mirrie directly into the Guided Routine Player.
 struct StartNextRoutineIntent: AppIntent {
-    static var title: LocalizedStringResource = "Start Next Mirrie Routine"
-    static var description = IntentDescription("Opens Mirrie straight into your next AM or PM guided routine.")
-    static var openAppWhenRun: Bool = true
+    static let title: LocalizedStringResource = "Start Next Mirrie Routine"
+    static let description = IntentDescription("Opens Mirrie straight into your next AM or PM guided routine.")
+    static let openAppWhenRun: Bool = true
 
     func perform() async throws -> some IntentResult {
         WidgetIntentCoordinator.markStartNextRoutineRequested()
