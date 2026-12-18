@@ -87,7 +87,20 @@ public struct FrostedIridescentCard<Content: View>: View {
             .padding(padding)
             .background {
                 ZStack {
-                    shape.fill(.ultraThinMaterial)
+                    // Deterministic frosted velvet base. The bare .ultraThinMaterial layer
+                    // rendered as bright pastel glass in the Xcode 26 CI screenshots and washed
+                    // the cards into pale pastel panels).
+                    shape.fill(
+                        LinearGradient(
+                            colors: [
+                                PeachGlazePalette.deepPlumViolet.opacity(0.94),
+                                PeachGlazePalette.darkAubergine.opacity(0.96)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    shape.fill(.ultraThinMaterial.opacity(0.12))
                     shape.fill(PeachGlazePalette.darkAubergine.opacity(0.58))
                     Circle()
                         .fill(PeachGlazePalette.peachRoseGlaze.opacity(0.18))
