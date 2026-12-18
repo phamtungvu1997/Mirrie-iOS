@@ -78,7 +78,6 @@ jobs:
           RESULT=$(ls -td build/DerivedData/Logs/Test/*.xcresult | head -n 1)
           test -n "$RESULT"
           mkdir -p artifacts/raw-attachments artifacts/screens
-          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet --user pillow || pip3 install --quiet pillow || true
           xcrun xcresulttool export attachments --path "$RESULT" --output-path artifacts/raw-attachments
           ls -la artifacts/raw-attachments
 
@@ -117,10 +116,52 @@ jobs:
                   copied.append(dst)
           print("Exported screenshots:", sorted(copied))
 
-          try:
-              from PIL import Image
-          except ImportError:
-              Image = None
+          import struct, zlib
+          def png_unique_colors(path, skip_top_ratio=0.0):
+              data = open(path, "rb").read()
+              assert data[:8] == b"\x89PNG\r\n\x1a\n"
+              pos = 8
+              idat = b""
+              while pos < len(data):
+                  ln = struct.unpack(">I", data[pos:pos+4])[0]
+                  typ = data[pos+4:pos+8]
+                  chunk = data[pos+8:pos+8+ln]
+                  if typ == b"IHDR":
+                      w, h, depth, ctype, comp, filt, interlace = struct.unpack(">IIBBBBB", chunk)
+                  elif typ == b"IDAT":
+                      idat += chunk
+                  elif typ == b"IEND":
+                      break
+                  pos += 12 + ln
+              assert depth == 8 and interlace == 0, (depth, interlace)
+              bpp = {0:1, 2:3, 4:2, 6:4}[ctype]
+              raw = zlib.decompress(idat)
+              stride = w * bpp
+              prev = bytearray(stride)
+              colors = set()
+              start_row = int(h * skip_top_ratio)
+              off = 0
+              for y in range(h):
+                  ft = raw[off]
+                  line = bytearray(raw[off+1:off+1+stride])
+                  off += 1 + stride
+                  for i in range(stride):
+                      a = line[i-bpp] if i >= bpp else 0
+                      b = prev[i]
+                      c = prev[i-bpp] if i >= bpp else 0
+                      if ft == 1: line[i] = (line[i] + a) & 255
+                      elif ft == 2: line[i] = (line[i] + b) & 255
+                      elif ft == 3: line[i] = (line[i] + (a + b) // 2) & 255
+                      elif ft == 4:
+                          pp = a + b - c
+                          pa, pb, pc = abs(pp-a), abs(pp-b), abs(pp-c)
+                          pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                          line[i] = (line[i] + pr) & 255
+                  if y >= start_row:
+                      for x in range(0, stride, bpp):
+                          colors.add(bytes(line[x:x+3]) if bpp >= 3 else bytes(line[x:x+1]))
+                  prev = line
+              return len(colors)
 
           failures = []
           hashes = {}
@@ -131,12 +172,10 @@ jobs:
               size = os.path.getsize(f)
               h = hashlib.sha256(open(f, "rb").read()).hexdigest()
               note = ""
-              if Image is not None:
-                  im = Image.open(f).convert("RGB")
-                  colors = im.getcolors(10_000_000) or []
-                  note = f", distinct colors={len(colors)}"
-                  if len(colors) < 600:
-                      failures.append(f"{f} looks blank ({len(colors)} distinct colors)")
+              n = png_unique_colors(f)
+              note = f", distinct colors={n}"
+              if n < 600:
+                  failures.append(f"{f} looks blank ({n} distinct colors)")
               if h in hashes:
                   failures.append(f"Duplicate screenshot {f} == {hashes[h]}")
               hashes[h] = f
@@ -172,15 +211,57 @@ jobs:
           capture_flow "--ui-verify-clash" "08-quiz-clash.png"
           python3 - <<'PY'
           import glob, os, sys
-          from PIL import Image
+          import struct, zlib
+          def png_unique_colors(path, skip_top_ratio=0.0):
+              data = open(path, "rb").read()
+              assert data[:8] == b"\x89PNG\r\n\x1a\n"
+              pos = 8
+              idat = b""
+              while pos < len(data):
+                  ln = struct.unpack(">I", data[pos:pos+4])[0]
+                  typ = data[pos+4:pos+8]
+                  chunk = data[pos+8:pos+8+ln]
+                  if typ == b"IHDR":
+                      w, h, depth, ctype, comp, filt, interlace = struct.unpack(">IIBBBBB", chunk)
+                  elif typ == b"IDAT":
+                      idat += chunk
+                  elif typ == b"IEND":
+                      break
+                  pos += 12 + ln
+              assert depth == 8 and interlace == 0, (depth, interlace)
+              bpp = {0:1, 2:3, 4:2, 6:4}[ctype]
+              raw = zlib.decompress(idat)
+              stride = w * bpp
+              prev = bytearray(stride)
+              colors = set()
+              start_row = int(h * skip_top_ratio)
+              off = 0
+              for y in range(h):
+                  ft = raw[off]
+                  line = bytearray(raw[off+1:off+1+stride])
+                  off += 1 + stride
+                  for i in range(stride):
+                      a = line[i-bpp] if i >= bpp else 0
+                      b = prev[i]
+                      c = prev[i-bpp] if i >= bpp else 0
+                      if ft == 1: line[i] = (line[i] + a) & 255
+                      elif ft == 2: line[i] = (line[i] + b) & 255
+                      elif ft == 3: line[i] = (line[i] + (a + b) // 2) & 255
+                      elif ft == 4:
+                          pp = a + b - c
+                          pa, pb, pc = abs(pp-a), abs(pp-b), abs(pp-c)
+                          pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                          line[i] = (line[i] + pr) & 255
+                  if y >= start_row:
+                      for x in range(0, stride, bpp):
+                          colors.add(bytes(line[x:x+3]) if bpp >= 3 else bytes(line[x:x+1]))
+                  prev = line
+              return len(colors)
           bad = []
           for f in sorted(glob.glob("artifacts/simctl/*.png")):
-              im = Image.open(f).convert("RGB")
-              w, h = im.size
-              body = im.crop((0, int(h * 0.07), w, h))
-              colors = body.getcolors(10_000_000) or []
-              print(f"{f}: body unique colors = {len(colors)}")
-              if len(colors) <= 100:
+              n = png_unique_colors(f, skip_top_ratio=0.07)
+              print(f"{f}: body unique colors = {n}")
+              if n <= 100:
                   bad.append(f)
           if len(glob.glob("artifacts/simctl/*.png")) != 8:
               bad.append("missing simctl screenshots")
