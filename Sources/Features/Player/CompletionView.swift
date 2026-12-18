@@ -16,6 +16,8 @@ struct CompletionView: View {
     @State private var cardStyle: GlowScorecardView.Style = .editorialCream
     @State private var renderedImage: Image?
     @State private var savedToPhotos = false
+    @State private var showTimelapseSheet = false
+    @State private var showShareQRSheet = false
 
     private var productNames: [String] {
         let names = routine.orderedSteps.map(\.title)
@@ -102,10 +104,28 @@ struct CompletionView: View {
                             .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, minHeight: 56))
                         }
 
-                        Button("DONE", action: onDone)
+                            Button("DONE", action: onDone)
                             .buttonStyle(Tactile3DButtonStyle(variant: .matcha, minHeight: 56))
                             .frame(maxWidth: 130)
                             .accessibilityIdentifier("completion.done")
+                    }
+
+                    HStack(spacing: 10) {
+                        Button {
+                            showTimelapseSheet = true
+                        } label: {
+                            Label("Glow Timelapse", systemImage: "film.stack.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(Tactile3DButtonStyle(variant: .darkSurface, cornerRadius: 16, minHeight: 46))
+
+                        Button {
+                            showShareQRSheet = true
+                        } label: {
+                            Label("Share QR", systemImage: "qrcode")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(Tactile3DButtonStyle(variant: .darkSurface, cornerRadius: 16, minHeight: 46))
                     }
                 }
                 .padding(.horizontal, MirrieTheme.outerPadding)
@@ -113,6 +133,16 @@ struct CompletionView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showTimelapseSheet) {
+            GlowCheckInView(
+                streakDays: max(1, streakAfter),
+                harmonyScore: routine.harmonyScore,
+                routineTitle: routine.title
+            )
+        }
+        .sheet(isPresented: $showShareQRSheet) {
+            RoutineShareSheet(routine: routine)
+        }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("screen.scorecard")
         .onAppear {

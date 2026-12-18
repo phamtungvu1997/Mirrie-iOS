@@ -2,7 +2,7 @@ name: iOS Verify (Xcode 26)
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'feat/**' ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -34,13 +34,13 @@ jobs:
           test -d Mirrie.xcodeproj
           test -f Mirrie.xcodeproj/xcshareddata/xcschemes/Mirrie.xcscheme
 
-      - name: Pick available iPhone 16 Pro simulator
+      - name: Pick available modern iPhone simulator
         id: sim
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           data = json.load(sys.stdin)["devices"]
-          preferred = ["iPhone 16 Pro", "iPhone 17 Pro", "iPhone 16", "iPhone 15 Pro"]
+          preferred = ["iPhone 17 Pro", "iPhone 16 Pro", "iPhone 16 Pro Max", "iPhone 16", "iPhone 15 Pro"]
           for name in preferred:
               for runtime, devs in sorted(data.items(), reverse=True):
                   if "iOS" not in runtime: continue
@@ -70,7 +70,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             2>&1 | tee artifacts/xcodebuild-test.log
 
-      - name: Capture V2 screenshots & zip Simulator Mirrie.app
+      - name: Capture 6 hash-verified PNG screenshots & zip Simulator Mirrie.app
         run: |
           SIM_UDID="${{ steps.sim.outputs.udid }}"
           BUNDLE_ID="com.mirrie.app"
@@ -89,33 +89,55 @@ jobs:
             xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie crashed on $arg"; exit 1; }
           }
 
-          capture_flow "--ui-verify-onboarding" "01-onboarding.png"
-          capture_flow "--ui-verify-today" "02-today-3rings.png"
-          capture_flow "--ui-verify-dark-player" "03-dark-pm-player.png"
-          capture_flow "--ui-verify-glow-receipt" "04-glow-receipt.png"
-          capture_flow "--ui-verify-paywall" "05-paywall.png"
-          capture_flow "--ui-verify-scanner" "06-scanner-lens.png"
-          capture_flow "--ui-verify-vanity" "07-vanity-shelf.png"
-          capture_flow "--ui-verify-streak" "08-streak-vault.png"
-          capture_flow "--ui-verify-touchpoints" "09-touchpoints.png"
+          capture_flow "--ui-verify-01-onboarding" "01-onboarding.png"
+          capture_flow "--ui-verify-02-today-rings" "02-today-3rings.png"
+          capture_flow "--ui-verify-03-camera-clash" "03-camera-clash-scan.png"
+          capture_flow "--ui-verify-04-dark-player" "04-dark-pm-player.png"
+          capture_flow "--ui-verify-05-glow-receipt" "05-glow-receipt-9x16.png"
+          capture_flow "--ui-verify-06-vanity-streaks" "06-vanity-and-streaks.png"
+
+          python3 - <<'PY'
+          import hashlib, os, sys
+          files = [
+              "artifacts/01-onboarding.png",
+              "artifacts/02-today-3rings.png",
+              "artifacts/03-camera-clash-scan.png",
+              "artifacts/04-dark-pm-player.png",
+              "artifacts/05-glow-receipt-9x16.png",
+              "artifacts/06-vanity-and-streaks.png",
+          ]
+          hashes = {}
+          for f in files:
+              if not os.path.exists(f):
+                  print(f"::error::Missing screenshot {f}")
+                  sys.exit(1)
+              size = os.path.getsize(f)
+              if size <= 30_000:
+                  print(f"::error::Screenshot {f} too small ({size} bytes)")
+                  sys.exit(1)
+              h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+              print(f"{f}: {size} bytes, sha256={h[:16]}")
+              if h in hashes:
+                  print(f"::error::Duplicate screenshot hash between {f} and {hashes[h]}")
+                  sys.exit(1)
+              hashes[h] = f
+          print("All 6 screenshots verified: >30 KB and 6/6 unique SHA-256 hashes!")
+          PY
 
           ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" artifacts/Mirrie-Simulator.app.zip
           ls -la artifacts
 
-      - name: Upload V2 screenshots
+      - name: Upload AppStore-Screenshots
         uses: actions/upload-artifact@v4
         with:
-          name: mirrie-screenshots
+          name: AppStore-Screenshots
           path: |
             artifacts/01-onboarding.png
             artifacts/02-today-3rings.png
-            artifacts/03-dark-pm-player.png
-            artifacts/04-glow-receipt.png
-            artifacts/05-paywall.png
-            artifacts/06-scanner-lens.png
-            artifacts/07-vanity-shelf.png
-            artifacts/08-streak-vault.png
-            artifacts/09-touchpoints.png
+            artifacts/03-camera-clash-scan.png
+            artifacts/04-dark-pm-player.png
+            artifacts/05-glow-receipt-9x16.png
+            artifacts/06-vanity-and-streaks.png
           if-no-files-found: error
 
       - name: Upload Simulator Mirrie.app

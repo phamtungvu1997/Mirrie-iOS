@@ -12,6 +12,7 @@ struct StreakHeatmapSheet: View {
     @Query(sort: \StreakLogRecord.day) private var logs: [StreakLogRecord]
 
     @State private var shieldBanner: String?
+    @State private var showTimelapseGallery = false
 
     private var profile: UserProfileRecord? { profiles.first }
     private var streakDays: Int { max(14, profile?.currentStreak ?? 14) }
@@ -135,10 +136,25 @@ struct StreakHeatmapSheet: View {
                             }
                         }
                     }
+
+                    Button {
+                        showTimelapseGallery = true
+                    } label: {
+                        Label("Open Glow Timelapse Gallery (9:16 MP4)", systemImage: "film.stack.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, cornerRadius: 20, minHeight: 54))
                 }
                 .padding(MirrieTheme.outerPadding)
             }
             .background(MirrieTheme.background.ignoresSafeArea())
+            .sheet(isPresented: $showTimelapseGallery) {
+                GlowCheckInView(
+                    streakDays: max(1, profile?.currentStreak ?? 14),
+                    harmonyScore: 96,
+                    routineTitle: "Mirrie Glow Progress"
+                )
+            }
             .navigationTitle("Streak Vault")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

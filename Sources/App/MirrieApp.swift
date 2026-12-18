@@ -27,17 +27,17 @@ enum LaunchConfiguration {
     }
 
     static var uiVerifyScreen: UIVerifyScreen? {
-        if arguments.contains("--ui-verify-onboarding") { return .onboarding }
+        if arguments.contains("--ui-verify-01-onboarding") || arguments.contains("--ui-verify-onboarding") { return .onboarding }
         if arguments.contains("--ui-verify-clash") { return .clash }
         if arguments.contains("--ui-verify-paywall") { return .paywall }
-        if arguments.contains("--ui-verify-dashboard") || arguments.contains("--ui-verify-today") { return .dashboard }
+        if arguments.contains("--ui-verify-02-today-rings") || arguments.contains("--ui-verify-dashboard") || arguments.contains("--ui-verify-today") { return .dashboard }
         if arguments.contains("--ui-verify-launcher") { return .launcher }
-        if arguments.contains("--ui-verify-scanner") { return .scanner }
+        if arguments.contains("--ui-verify-03-camera-clash") || arguments.contains("--ui-verify-scanner") { return .scanner }
         if arguments.contains("--ui-verify-import") { return .importFlow }
-        if arguments.contains("--ui-verify-player") || arguments.contains("--ui-verify-dark-player") { return .player }
+        if arguments.contains("--ui-verify-04-dark-player") || arguments.contains("--ui-verify-player") || arguments.contains("--ui-verify-dark-player") { return .player }
         if arguments.contains("--ui-verify-timer") { return .timer }
-        if arguments.contains("--ui-verify-scorecard") || arguments.contains("--ui-verify-glow-receipt") { return .scorecard }
-        if arguments.contains("--ui-verify-vanity") { return .vanity }
+        if arguments.contains("--ui-verify-05-glow-receipt") || arguments.contains("--ui-verify-scorecard") || arguments.contains("--ui-verify-glow-receipt") { return .scorecard }
+        if arguments.contains("--ui-verify-06-vanity-streaks") || arguments.contains("--ui-verify-vanity") { return .vanity }
         if arguments.contains("--ui-verify-streak") { return .streak }
         if arguments.contains("--ui-verify-touchpoints") { return .touchpoints }
         return nil
@@ -107,16 +107,23 @@ struct MirrieApp: App {
                 .onOpenURL { url in
                     router.handle(url: url)
                 }
+                .onAppear {
+                    if WidgetIntentCoordinator.consumePendingLaunchAction() == "play-next" {
+                        router.selectedTab = .today
+                        router.playNextRequested = true
+                    }
+                }
         }
         .modelContainer(container)
     }
 }
 
-/// App-wide navigation state, deep links (mirrie://import, mirrie://play-next, mirrie://scan), and V2 overlays.
+/// App-wide navigation state, deep links (mirrie://import, mirrie://share, mirrie://onboarding, mirrie://play-next, mirrie://scan), and overlays.
 @MainActor
 @Observable
 final class AppRouter {
     var importPrefill: String?
+    var onboardingPreset: OnboardingPresetPayload?
     var isMagicLauncherPresented = false
     var isImporterPresented = false
     var isScannerPresented = false
@@ -143,6 +150,18 @@ final class AppRouter {
                 openImporter(prefill: latest.importText)
             } else {
                 openImporter(prefill: nil)
+            }
+        case "share":
+            if let payload = RoutineShareCodec.decodeShareURL(url) {
+                openImporter(prefill: RoutineShareCodec.captionText(from: payload))
+            }
+        case "onboarding":
+            if let preset = RoutineShareCodec.decodeOnboardingPresetURL(url) {
+                onboardingPreset = preset
+                if !preset.products.isEmpty {
+                    let lines = preset.products.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+                    openImporter(prefill: "Web Quiz Routine (Harmony \(preset.harmonyScore)%)\n" + lines)
+                }
             }
         case "play-next":
             selectedTab = .today

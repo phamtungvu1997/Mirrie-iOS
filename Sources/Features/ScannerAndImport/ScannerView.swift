@@ -228,8 +228,23 @@ struct ScannerView: View {
         }
         .onDisappear { camera.stop() }
         .onChange(of: selectedPhotoItem) { _, item in
-            guard item != nil else { return }
-            analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .demo)
+            guard let item else { return }
+            Task {
+                var detectedCodes: [String] = []
+                if let data = try? await item.loadTransferable(type: Data.self),
+                   let uiImage = UIImage(data: data),
+                   let cgImage = uiImage.cgImage {
+                    detectedCodes = await VisionBarcodeScanner().detectBarcodes(in: cgImage)
+                }
+                let outcome = await FoundationModelAnalyzer().analyze(
+                    rawText: DemoRoutines.ahaDemoCaption,
+                    barcodes: detectedCodes,
+                    platform: .shelfScan
+                )
+                await MainActor.run {
+                    analysisResult = outcome.analysis
+                }
+            }
         }
         .sheet(item: $analysisResult) { result in
             AnalysisResultView(analysis: result) {
@@ -239,18 +254,26 @@ struct ScannerView: View {
     }
 
     private func triggerScan() {
-        if cameraAuthStatus == .notDetermined && CameraController.isCameraAvailable && !LaunchConfiguration.isRunningTests {
-            Task {
+        Task {
+            if cameraAuthStatus == .notDetermined && CameraController.isCameraAvailable && !LaunchConfiguration.isRunningTests {
                 let granted = await CameraController.requestAccess()
-                cameraAuthStatus = AVCaptureDevice.authorizationStatus(for: .video)
-                if granted {
-                    isLiveCameraActive = true
-                    camera.start()
+                await MainActor.run {
+                    cameraAuthStatus = AVCaptureDevice.authorizationStatus(for: .video)
+                    if granted {
+                        isLiveCameraActive = true
+                        camera.start()
+                    }
                 }
-                analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .demo)
             }
-        } else {
-            analysisResult = SmartRoutineAnalyzer().analyze(text: DemoRoutines.ahaDemoCaption, platform: .demo)
+            let demoBarcodes = CosmeticBarcodeCatalog.demoShelfBarcodes.map(\.barcode)
+            let outcome = await FoundationModelAnalyzer().analyze(
+                rawText: DemoRoutines.ahaDemoCaption,
+                barcodes: demoBarcodes,
+                platform: .shelfScan
+            )
+            await MainActor.run {
+                analysisResult = outcome.analysis
+            }
         }
     }
 
