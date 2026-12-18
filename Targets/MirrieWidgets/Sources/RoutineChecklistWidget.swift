@@ -5,8 +5,8 @@ import SwiftUI
 import WidgetKit
 
 public struct ToggleRoutineStepIntent: AppIntent {
-    public static var title: LocalizedStringResource = "Toggle Routine Step"
-    public static var description = IntentDescription("Checks off the next Mirrie routine step right from your Home Screen.")
+    public static let title: LocalizedStringResource = "Toggle Routine Step"
+    public static let description = IntentDescription("Checks off the next Mirrie routine step right from your Home Screen.")
 
     @Parameter(title: "Step Index")
     public var stepIndex: Int
