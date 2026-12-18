@@ -62,7 +62,8 @@ struct ShareTutorialStepView: View {
                             Chart(curve) { pt in
                                 AreaMark(
                                     x: .value("Week", pt.week),
-                                    y: .value("Harmony", pt.score)
+                                    yStart: .value("Min", 40),
+                                    yEnd: .value("Harmony", pt.score)
                                 )
                                 .interpolationMethod(.catmullRom)
                                 .foregroundStyle(
@@ -89,6 +90,9 @@ struct ShareTutorialStepView: View {
                             }
                             .chartYScale(domain: 40...100)
                             .chartYAxis(.hidden)
+                            .chartPlotStyle { plotArea in
+                                plotArea.clipped()
+                            }
                             .frame(height: 132)
                         }
                     }

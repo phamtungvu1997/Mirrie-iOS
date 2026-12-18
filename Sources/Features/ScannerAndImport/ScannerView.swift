@@ -72,7 +72,7 @@ struct ScannerView: View {
                 .padding(.top, 12)
 
                 // Numbered soft-pink guidance cue
-                HStack(spacing: 14) {
+                HStack(spacing: 10) {
                     stepCue(number: "1", text: "Frame your shelf")
                     stepCue(number: "2", text: "Tap scan for clashes")
                 }
@@ -284,7 +284,7 @@ struct ScannerView: View {
             Text(text)
                 .font(.system(size: 12.5, weight: .medium, design: .default))
                 .foregroundStyle(MirrieTheme.ink)
-                .lineLimit(1)
+                .fixedSize()
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)

@@ -110,7 +110,7 @@
           <div class="ring-inner" id="scoreNum">96</div>
         </div>
         <div>
-          <div id="scoreHeadline" style="font-weight:800;font-size:17px;">Barrier Balanced ✨</div>
+          <div id="scoreHeadline" style="font-weight:800;font-size:17px;">Barrier Balanced</div>
           <div id="scoreSub" style="color:var(--muted);font-size:13px;margin-top:4px;">Tap any active ingredients above to test layering safety.</div>
         </div>
       </div>
@@ -196,7 +196,7 @@
       ring.style.setProperty("--pct", score);
       ring.style.background = `conic-gradient(${score >= 85 ? "var(--mint)" : score >= 70 ? "var(--amber)" : "var(--rose)"} ${score}%, #E5E5EA 0)`;
 
-      document.getElementById("scoreHeadline").textContent = clashes.length ? `${clashes.length} Layering Clash${clashes.length > 1 ? "es" : ""} Caught` : "Barrier Balanced ✨";
+      document.getElementById("scoreHeadline").textContent = clashes.length ? `${clashes.length} Layering Clash${clashes.length > 1 ? "es" : ""} Caught` : "Barrier Balanced";
       document.getElementById("scoreSub").textContent = clashes.length ? "Mirrie can auto-balance this into a calm 4-Night Cycle." : "Your selected lineup is gentle and clash-free.";
 
       const box = document.getElementById("clashBox");

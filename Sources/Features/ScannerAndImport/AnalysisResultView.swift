@@ -64,9 +64,14 @@ struct AnalysisResultView: View {
                                     .foregroundStyle(MirrieTheme.ink)
                                     .lineLimit(2)
                                 HStack(spacing: 8) {
-                                    Text("⏱️ \(analysis.totalMinutes) min")
-                                        .font(.system(.caption2, design: .default).weight(.bold))
-                                        .foregroundStyle(MirrieTheme.inkSecondary)
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "clock")
+                                            .font(.system(size: 11, weight: .semibold))
+                                        Text("\(analysis.totalMinutes) min")
+                                            .monospacedDigit()
+                                    }
+                                    .font(.system(.caption2, design: .default).weight(.bold))
+                                    .foregroundStyle(MirrieTheme.inkSecondary)
                                     Text("•")
                                         .foregroundStyle(MirrieTheme.inkSecondary)
                                     Text(autoFixed ? "\(beforeScore) → 99 Harmony" : "\(displayedScore) Harmony")
@@ -91,8 +96,10 @@ struct AnalysisResultView: View {
                         ) {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack(spacing: 8) {
-                                    Text(autoFixed ? "✅" : "⚠️")
-                                    Text(autoFixed ? "Schedule Balanced — Clash Resolved!" : "Cosmetic Layering Guardrail")
+                                    Image(systemName: autoFixed ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundStyle(autoFixed ? MirrieTheme.sageFit : MirrieTheme.coralCaution)
+                                    Text(autoFixed ? "Schedule balanced — clash resolved" : "Cosmetic Layering Guardrail")
                                         .font(.system(.subheadline, design: .default).weight(.heavy))
                                         .foregroundStyle(autoFixed ? MirrieTheme.electricMatchaLip : MirrieTheme.sorbetRoseLip)
                                 }

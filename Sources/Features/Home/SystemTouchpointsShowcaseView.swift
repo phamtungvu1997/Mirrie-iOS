@@ -34,7 +34,7 @@ struct SystemTouchpointsShowcaseView: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: MirrieTheme.verticalRhythm) {
-                    Text("Viral System Touchpoints")
+                    Text("Widgets & Shortcuts")
                         .font(.system(size: 24, weight: .heavy, design: .default))
                         .foregroundStyle(MirrieTheme.ink)
 
@@ -74,8 +74,7 @@ struct SystemTouchpointsShowcaseView: View {
                                 .foregroundStyle(MirrieTheme.hydration)
 
                             HStack(spacing: 12) {
-                                Text("🧴")
-                                    .font(.title2)
+                                GlossyBeautyTokenView(token: .retinol, size: 38)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Retinol Absorbing • 00:24 left")
                                         .font(.system(.subheadline, design: .default).weight(.heavy))
@@ -122,7 +121,7 @@ struct SystemTouchpointsShowcaseView: View {
                                     .font(.system(.caption, design: .default).weight(.heavy))
                                     .foregroundStyle(.white)
                                     .multilineTextAlignment(.center)
-                                Text("75m left to save 15🔥")
+                                Text("75m left · 15-day streak")
                                     .font(.system(size: 10, weight: .heavy, design: .default))
                                     .monospacedDigit()
                                     .foregroundStyle(Color(hex: 0xFFF2A6))
@@ -141,13 +140,13 @@ struct SystemTouchpointsShowcaseView: View {
                                 .font(.system(.subheadline, design: .default).weight(.heavy))
                                 .foregroundStyle(MirrieTheme.ink)
 
-                            Toggle("Procedural Sound Chimes (Ambient)", isOn: $soundEnabled)
+                            Toggle("Gentle Sound Chimes", isOn: $soundEnabled)
                                 .tint(MirrieTheme.electricMatcha)
                                 .onChange(of: soundEnabled) { _, val in
                                     SoundAndHapticsEngine.shared.isSoundEnabled = val
                                 }
 
-                            Toggle("Tactile 3D Haptics", isOn: $hapticsEnabled)
+                            Toggle("Tactile Haptics", isOn: $hapticsEnabled)
                                 .tint(MirrieTheme.electricMatcha)
                                 .onChange(of: hapticsEnabled) { _, val in
                                     SoundAndHapticsEngine.shared.isHapticsEnabled = val
@@ -155,22 +154,26 @@ struct SystemTouchpointsShowcaseView: View {
 
                             HStack(spacing: 10) {
                                 ShareLink(item: exportJSON) {
-                                    Label("Export JSON Backup", systemImage: "square.and.arrow.up")
-                                        .font(.system(.caption, design: .default).weight(.heavy))
-                                        .frame(maxWidth: .infinity, minHeight: 42)
+                                    Label("Export Backup", systemImage: "square.and.arrow.up")
+                                        .font(.system(size: 13.5, weight: .semibold, design: .default))
+                                        .frame(maxWidth: .infinity, minHeight: 44)
                                 }
                                 .buttonStyle(.bordered)
+                                .tint(MirrieTheme.ink)
 
-                                Button("Enable Cues") {
+                                Button {
                                     Task {
                                         if await NotificationScheduler.shared.requestAuthorization() {
                                             NotificationScheduler.shared.scheduleDailyCues(streak: profiles.first?.currentStreak ?? 14)
                                         }
                                     }
+                                } label: {
+                                    Text("Enable Reminders")
+                                        .font(.system(size: 13.5, weight: .semibold, design: .default))
+                                        .frame(maxWidth: .infinity, minHeight: 44)
                                 }
-                                .font(.system(.caption, design: .default).weight(.heavy))
                                 .buttonStyle(.borderedProminent)
-                                .tint(MirrieTheme.electricMatcha)
+                                .tint(MirrieTheme.iris)
                             }
 
                             Button(role: .destructive) {
@@ -203,14 +206,14 @@ struct SystemTouchpointsShowcaseView: View {
                                 versionTapCount = 0
                                 DemoRoutines.seedCreatorFilmingMode(in: context)
                                 SoundAndHapticsEngine.shared.chestFanfare()
-                                creatorModeBanner = "🎬 Creator TikTok Filming Mode Activated (24-Day Streak, 98% Rings)"
+                                creatorModeBanner = "Creator preview mode enabled (24-day rhythm, 98% harmony)"
                             }
                         }
                 }
                 .padding(MirrieTheme.outerPadding)
             }
             .background(MirrieTheme.background.ignoresSafeArea())
-            .navigationTitle("Touchpoints & Profile")
+            .navigationTitle("Widgets & Shortcuts")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

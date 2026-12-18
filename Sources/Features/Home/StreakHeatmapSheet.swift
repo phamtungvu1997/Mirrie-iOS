@@ -26,63 +26,51 @@ struct StreakHeatmapSheet: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: MirrieTheme.verticalRhythm) {
-                    // Giant Glowing 3D Flame Hero Card
-                    Tactile3DCard(
-                        cornerRadius: 28,
-                        padding: 22,
-                        fill: MirrieTheme.flameTint,
-                        borderColor: MirrieTheme.flame,
-                        showLip: true,
-                        lipColor: MirrieTheme.flameLip
-                    ) {
+                    // Calm Lovi Streak Hero Card
+                    Tactile3DCard(cornerRadius: 24, padding: 20) {
                         HStack(spacing: 16) {
-                            GlossyBeautyTokenView(token: .flame, size: 78)
+                            GlossyBeautyTokenView(token: .flame, size: 72)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("\(streakDays) Days")
-                                    .font(.system(size: 36, weight: .heavy, design: .default))
+                                    .font(.system(size: 32, weight: .semibold, design: .default))
                                     .monospacedDigit()
-                                    .foregroundStyle(Color(hex: 0x1A1200))
-                                Text("Glow streak vault")
-                                    .font(.system(size: 11, weight: .heavy, design: .default))
-                                    .tracking(0.9)
-                                    .foregroundStyle(Color(hex: 0xB85600))
-                                Text("\(xp) Glow XP earned")
-                                    .font(.system(.caption, design: .default).weight(.bold))
+                                    .foregroundStyle(MirrieTheme.ink)
+                                Text("Current rhythm · \(xp) points")
+                                    .font(.system(size: 14, weight: .regular, design: .default))
                                     .monospacedDigit()
-                                    .foregroundStyle(Color(hex: 0x6B3B00))
+                                    .foregroundStyle(MirrieTheme.inkSecondary)
                             }
                             Spacer()
                         }
                     }
 
-                    // Equipped Rest-Day Shields (Frosted Crystal Blocks)
-                    Tactile3DCard(cornerRadius: 24, padding: 18, borderColor: MirrieTheme.frost) {
-                        VStack(alignment: .leading, spacing: 12) {
+                    // Equipped Rest-Day Shields
+                    Tactile3DCard(cornerRadius: 24, padding: 18) {
+                        VStack(alignment: .leading, spacing: 14) {
                             HStack {
-                                Text("Equipped Rest-Day Shields")
-                                    .font(.system(.subheadline, design: .default).weight(.heavy))
+                                Text("Rest-Day Shields")
+                                    .font(.system(size: 16, weight: .semibold, design: .default))
                                     .foregroundStyle(MirrieTheme.ink)
                                 Spacer()
-                                Text("\(shields) / \(StreakEngine.maxShields) Ice Shields")
-                                    .font(.system(.caption, design: .default).weight(.heavy))
+                                Text("\(shields) of \(StreakEngine.maxShields) active")
+                                    .font(.system(size: 13, weight: .medium, design: .default))
                                     .monospacedDigit()
-                                    .foregroundStyle(MirrieTheme.frost)
+                                    .foregroundStyle(MirrieTheme.iris)
                             }
 
                             HStack(spacing: 10) {
                                 ForEach(0..<StreakEngine.maxShields, id: \.self) { idx in
                                     let equipped = idx < shields
                                     VStack(spacing: 6) {
-                                        GlossyBeautyTokenView(token: .iceShield, size: 42)
-                                            .opacity(equipped ? 1 : 0.25)
-                                        Text(equipped ? "Equipped" : "Empty Slot")
-                                            .font(.system(size: 10, weight: .heavy, design: .default))
-                                            .foregroundStyle(equipped ? MirrieTheme.frost : MirrieTheme.inkSecondary)
+                                        GlossyBeautyTokenView(token: .iceShield, size: 40)
+                                            .opacity(equipped ? 1 : 0.28)
+                                        Text(equipped ? "Equipped" : "Empty")
+                                            .font(.system(size: 12, weight: .medium, design: .default))
+                                            .foregroundStyle(equipped ? MirrieTheme.iris : MirrieTheme.inkSecondary)
                                     }
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, 10)
-                                    .background(equipped ? MirrieTheme.frostTint : MirrieTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(equipped ? MirrieTheme.frost : MirrieTheme.border, lineWidth: 2))
+                                    .padding(.vertical, 12)
+                                    .background(equipped ? MirrieTheme.irisTint : MirrieTheme.mistInset, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                                 }
                             }
 
@@ -140,10 +128,10 @@ struct StreakHeatmapSheet: View {
                     Button {
                         showTimelapseGallery = true
                     } label: {
-                        Label("Open Glow Timelapse Gallery (9:16 MP4)", systemImage: "film.stack.fill")
+                        Label("Open Glow Timelapse", systemImage: "film.stack")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(Tactile3DButtonStyle(variant: .sorbetRose, cornerRadius: 20, minHeight: 54))
+                    .buttonStyle(Tactile3DButtonStyle(variant: .secondary, minHeight: 52))
                 }
                 .padding(MirrieTheme.outerPadding)
             }
@@ -179,7 +167,7 @@ struct StreakHeatmapSheet: View {
         p.totalXP -= 200
         p.freezeShields += 1
         try? context.save()
-        shieldBanner = "❄️ Frosted Ice Shield equipped! Your streak is protected."
+        shieldBanner = "Ice Shield equipped — your streak is protected."
     }
 
     private func legendDot(_ color: Color, _ label: String) -> some View {
