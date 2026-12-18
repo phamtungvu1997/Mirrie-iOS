@@ -12,6 +12,9 @@ struct Tactile3DButtonStyle: ButtonStyle {
         case darkGlass
         case custom(fill: Color, lip: Color, foreground: Color)
         static let sorbetRose: Variant = .rose
+        static let frost: Variant = .primary
+        static let flame: Variant = .rose
+        static let gold: Variant = .primary
 
         var fillStyle: AnyShapeStyle {
             switch self {
