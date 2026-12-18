@@ -30,7 +30,7 @@ struct RootView: View {
 
 struct MainTabView: View {
     @Environment(AppRouter.self) private var router
-    @Environment(.scenePhase) private var scenePhase
+    @Environment(\.scenePhase) private var scenePhase
     @State private var clipboardSuggestion: ClipboardLinkSuggestion = .demoFallback
 
     var body: some View {

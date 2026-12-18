@@ -10,7 +10,7 @@ struct HomeView: View {
         var id: String { rawValue }
     }
 
-    @Environment(.modelContext) private var context
+    @Environment(\.modelContext) private var context
     @Environment(AppRouter.self) private var router
     @Query(sort: \RoutineRecord.createdAt) private var routines: [RoutineRecord]
     @Query private var profiles: [UserProfileRecord]

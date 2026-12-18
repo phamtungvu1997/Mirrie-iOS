@@ -30,7 +30,7 @@ final class OnboardingModel {
 }
 
 struct OnboardingFlowView: View {
-    @Environment(.modelContext) private var context
+    @Environment(\.modelContext) private var context
     @Environment(GrowthFunnelTracker.self) private var growth
     @State private var model: OnboardingModel
 

@@ -4,7 +4,7 @@ import SwiftUI
 /// Calm celebratory completion screen with subtle pastel confetti, 9:16 shareable receipt,
 /// QR share sheet, and clean Done CTA.
 struct CompletionView: View {
-    @Environment(.requestReview) private var requestReview
+    @Environment(\.requestReview) private var requestReview
     let routine: RoutineRecord
     let xpEarned: Int
     let streakCount: Int

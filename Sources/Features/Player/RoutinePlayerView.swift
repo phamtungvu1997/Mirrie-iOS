@@ -13,8 +13,8 @@ struct RoutinePlayerView: View {
         case victory
     }
 
-    @Environment(.dismiss) private var dismiss
-    @Environment(.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
 
     let routine: RoutineRecord
     var onFinished: (() -> Void)? = nil

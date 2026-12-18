@@ -6,7 +6,7 @@ import UIKit
 /// Live Shelf & Barcode Scanner in serene Lovi-caliber styling.
 /// Preserves live AVFoundation camera, VNDetectBarcodesRequest, PhotosPicker, and FoundationModelAnalyzer.
 struct ScannerView: View {
-    @Environment(.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismiss
     @State private var mode: ScanMode = .fullShelf
     @State private var breathing = false
     @State private var selectedPhotoItem: PhotosPickerItem?

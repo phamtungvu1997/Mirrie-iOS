@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Vanity Shelf & Restock List in serene cloud-white Lovi styling.
 struct VanityView: View {
-    @Environment(.modelContext) private var context
+    @Environment(\.modelContext) private var context
     @Query(sort: \VanityProductRecord.name) private var products: [VanityProductRecord]
     @Query(sort: \ShoppingItemRecord.name) private var shoppingItems: [ShoppingItemRecord]
 
