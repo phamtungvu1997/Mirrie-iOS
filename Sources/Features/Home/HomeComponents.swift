@@ -30,7 +30,7 @@ struct SevenDayCycleStrip: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(Array(days.enumerated()), id: .offset) { idx, item in
+            ForEach(Array(days.enumerated()), id: \.offset) { idx, item in
                 let isSelected = idx == selectedDayIndex
                 let isDone = item.completed && !isSelected
 
@@ -189,7 +189,7 @@ struct SkinDiaryCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 HStack(spacing: 8) {
-                    ForEach(Array(moods.enumerated()), id: .offset) { idx, mood in
+                    ForEach(Array(moods.enumerated()), id: \.offset) { idx, mood in
                         let isSelected = selectedMood == idx
                         Button {
                             SoundAndHapticsEngine.shared.tap(.pop)

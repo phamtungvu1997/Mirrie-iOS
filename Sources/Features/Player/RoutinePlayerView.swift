@@ -184,7 +184,7 @@ struct RoutinePlayerView: View {
                                 // Active ingredient pills if present
                                 if !step.ingredients.isEmpty {
                                     HStack(spacing: 8) {
-                                        ForEach(step.ingredients.prefix(3), id: .rawValue) { ing in
+                                        ForEach(step.ingredients.prefix(3), id: \.rawValue) { ing in
                                             Text(ing.rawValue.capitalized)
                                                 .font(.system(size: 12.5, weight: .medium, design: .default))
                                                 .foregroundStyle(MirrieTheme.iris)

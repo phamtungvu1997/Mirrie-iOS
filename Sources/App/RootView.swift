@@ -381,7 +381,7 @@ struct MagicLauncherOverlay: View {
 /// Tab 4 — Insights Hub (4-Night Skin Cycling, Harmony Rings, Glow Timelapse & Streak Calendar).
 private struct InsightsHubView: View {
     @Environment(AppRouter.self) private var router
-    @Query(sort: RoutineRecord.createdAt) private var routines: [RoutineRecord]
+    @Query(sort: \RoutineRecord.createdAt) private var routines: [RoutineRecord]
     @Query private var profiles: [UserProfileRecord]
     @State private var showTimelapse = false
 
@@ -420,7 +420,7 @@ private struct InsightsHubView: View {
                             .font(.system(size: 17, weight: .semibold, design: .default))
                             .foregroundStyle(MirrieTheme.ink)
 
-                        ForEach(Array(cycleNights.enumerated()), id: .offset) { idx, item in
+                        ForEach(Array(cycleNights.enumerated()), id: \.offset) { idx, item in
                             HStack(spacing: 12) {
                                 Circle()
                                     .fill(item.accent.opacity(0.16))

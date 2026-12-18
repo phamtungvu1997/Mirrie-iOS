@@ -35,7 +35,7 @@ struct PlanLoaderStepView: View {
 
                         // Cadence selector pills
                         HStack(spacing: 10) {
-                            ForEach(pledgeOptions, id: .self) { days in
+                            ForEach(pledgeOptions, id: \.self) { days in
                                 let selected = pledgeDays == days
                                 Button {
                                     SoundAndHapticsEngine.shared.tap(.tick)

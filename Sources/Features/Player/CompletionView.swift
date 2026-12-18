@@ -55,7 +55,7 @@ struct CompletionView: View {
                             score: routine.harmonyScore,
                             streak: streakCount,
                             rings: routine.rings,
-                            products: routine.orderedSteps.map(.title)
+                            products: routine.orderedSteps.map(\.title)
                         )
 
                         // Share QR action

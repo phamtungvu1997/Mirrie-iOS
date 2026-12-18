@@ -12,7 +12,7 @@ struct HomeView: View {
 
     @Environment(.modelContext) private var context
     @Environment(AppRouter.self) private var router
-    @Query(sort: RoutineRecord.createdAt) private var routines: [RoutineRecord]
+    @Query(sort: \RoutineRecord.createdAt) private var routines: [RoutineRecord]
     @Query private var profiles: [UserProfileRecord]
 
     @Namespace private var segmentNamespace
@@ -29,7 +29,7 @@ struct HomeView: View {
 
     private var profile: UserProfileRecord? { profiles.first }
     private var activeRoutines: [RoutineRecord] {
-        routines.filter(.isActive).sorted { $0.category.sortOrder < $1.category.sortOrder }
+        routines.filter(\.isActive).sorted { $0.category.sortOrder < $1.category.sortOrder }
     }
     private var amRoutine: RoutineRecord? { activeRoutines.first(where: { $0.category == .am }) }
     private var pmRoutine: RoutineRecord? { activeRoutines.first(where: { $0.category == .pm }) }
@@ -199,7 +199,7 @@ struct HomeView: View {
 
                     if let routine = featuredRoutine {
                         VStack(spacing: 12) {
-                            ForEach(Array(routine.orderedSteps.prefix(3).enumerated()), id: .element.id) { idx, step in
+                            ForEach(Array(routine.orderedSteps.prefix(3).enumerated()), id: \.element.id) { idx, step in
                                 RoutineRecommendationCard(
                                     stepIndex: idx + 1,
                                     step: step,

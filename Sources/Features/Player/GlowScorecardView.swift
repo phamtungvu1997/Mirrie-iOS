@@ -44,7 +44,7 @@ struct GlowScorecardView: View {
                 .padding(.vertical, 4)
 
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(products.prefix(4).enumerated()), id: .offset) { idx, name in
+                ForEach(Array(products.prefix(4).enumerated()), id: \.offset) { idx, name in
                     HStack(spacing: 10) {
                         Text("0\(idx + 1)")
                             .font(.system(size: 12, weight: .medium, design: .default))

@@ -239,7 +239,7 @@ struct ScannerView: View {
                     }
                 }
             }
-            let demoBarcodes = CosmeticBarcodeCatalog.demoShelfBarcodes.map(.barcode)
+            let demoBarcodes = CosmeticBarcodeCatalog.demoShelfBarcodes.map(\.barcode)
             let outcome = await FoundationModelAnalyzer().analyze(
                 rawText: DemoRoutines.ahaDemoCaption,
                 barcodes: demoBarcodes,

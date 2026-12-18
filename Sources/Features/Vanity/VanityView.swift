@@ -4,8 +4,8 @@ import SwiftUI
 /// Vanity Shelf & Restock List in serene cloud-white Lovi styling.
 struct VanityView: View {
     @Environment(.modelContext) private var context
-    @Query(sort: VanityProductRecord.name) private var products: [VanityProductRecord]
-    @Query(sort: ShoppingItemRecord.name) private var shoppingItems: [ShoppingItemRecord]
+    @Query(sort: \VanityProductRecord.name) private var products: [VanityProductRecord]
+    @Query(sort: \ShoppingItemRecord.name) private var shoppingItems: [ShoppingItemRecord]
 
     @Namespace private var tabNamespace
     @State private var selectedTab: Int = 0 // 0: My Shelf, 1: Restock
@@ -130,7 +130,7 @@ struct VanityView: View {
                     .frame(maxWidth: .infinity)
                 }
             } else {
-                ForEach(shelfGroups, id: .0) { groupTitle, items in
+                ForEach(shelfGroups, id: \.0) { groupTitle, items in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(groupTitle)
                             .font(.system(size: 14, weight: .medium, design: .default))
@@ -220,7 +220,7 @@ struct VanityView: View {
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
             } else {
-                ForEach(groupedShopping, id: .0) { groupTitle, items in
+                ForEach(groupedShopping, id: \.0) { groupTitle, items in
                     VStack(alignment: .leading, spacing: 10) {
                         Text(groupTitle)
                             .font(.system(size: 14, weight: .medium, design: .default))

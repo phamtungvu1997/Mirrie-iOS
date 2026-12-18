@@ -305,7 +305,7 @@ private struct ConversationalGoalsStepView: View {
                     )
 
                     VStack(spacing: 10) {
-                        ForEach(Array(options.enumerated()), id: .offset) { idx, item in
+                        ForEach(Array(options.enumerated()), id: \.offset) { idx, item in
                             let selected = selectedGoals.contains(item.title)
                             Button {
                                 SoundAndHapticsEngine.shared.tap(.tick)
@@ -413,7 +413,7 @@ private struct SensitivityStepView: View {
                     )
 
                     VStack(spacing: 10) {
-                        ForEach(Array(sensitivityRows.enumerated()), id: .offset) { idx, row in
+                        ForEach(Array(sensitivityRows.enumerated()), id: \.offset) { idx, row in
                             let selected = sensitivityIndex == idx
                             Button {
                                 SoundAndHapticsEngine.shared.tap(.tick)
@@ -464,7 +464,7 @@ private struct SensitivityStepView: View {
                             .padding(.top, 4)
 
                         HStack(spacing: 8) {
-                            ForEach(Array(budgets.enumerated()), id: .offset) { idx, label in
+                            ForEach(Array(budgets.enumerated()), id: \.offset) { idx, label in
                                 let selected = timeBudgetIndex == idx
                                 Button {
                                     SoundAndHapticsEngine.shared.tap(.tick)
