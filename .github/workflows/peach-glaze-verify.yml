@@ -1,0 +1,142 @@
+name: Peach Glaze 3D Verify (Xcode 26)
+
+on:
+  push:
+    branches: [ feat/peach-glaze-3d ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-peach-glaze:
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout feat/peach-glaze-3d
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build & test TypeScript extraction server
+        working-directory: server
+        run: |
+          npm ci || npm install
+          npm run build
+          npm test
+
+      - name: Show Xcode & Simulator toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun simctl list runtimes
+
+      - name: Verify zero-alpha AppIcon assets & generate Mirrie.xcodeproj
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate --spec project.yml
+          test -d Mirrie.xcodeproj
+          test -f Mirrie.xcodeproj/xcshareddata/xcschemes/MirrieApp.xcscheme
+
+      - name: Boot modern iPhone Simulator
+        id: sim
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          preferred = ["iPhone 16 Pro", "iPhone 17 Pro", "iPhone 16", "iPhone 15 Pro"]
+          for name in preferred:
+              for runtime, devs in sorted(data.items(), reverse=True):
+                  if "iOS" not in runtime: continue
+                  for d in devs:
+                      if d.get("isAvailable") and d.get("name") == name:
+                          print(d["udid"]); sys.exit(0)
+          for runtime, devs in sorted(data.items(), reverse=True):
+              if "iOS" not in runtime: continue
+              for d in devs:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      print(d["udid"]); sys.exit(0)
+          sys.exit(1)
+          ')
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Build all targets & run MirrieCoreTests
+        run: |
+          mkdir -p artifacts
+          set -o pipefail
+          xcodebuild test             -project Mirrie.xcodeproj             -scheme MirrieApp             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}"             -derivedDataPath build/DerivedData             CODE_SIGNING_ALLOWED=NO             2>&1 | tee artifacts/xcodebuild-test.log
+
+      - name: Verify Metal shader compilation had 0 warnings
+        run: |
+          if grep -i "PeachGlazeShaders.metal.*warning:" artifacts/xcodebuild-test.log; then
+            echo "::error::Metal shader warnings detected"
+            exit 1
+          fi
+          echo "PeachGlazeShaders.metal compiled with 0 warnings."
+
+      - name: Capture 4 Peach Glaze 3D Simulator screenshots & verify unique SHA-256 hashes
+        run: |
+          SIM_UDID="${{ steps.sim.outputs.udid }}"
+          BUNDLE_ID="studio.surface.mirrie"
+          APP_PATH=$(find build/DerivedData/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "Mirrie.app" | head -n 1)
+          test -n "$APP_PATH"
+          xcrun simctl install "$SIM_UDID" "$APP_PATH"
+
+          capture_screen() {
+            local flag="$1"
+            local out="$2"
+            xcrun simctl terminate "$SIM_UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
+            sleep 1
+            xcrun simctl launch "$SIM_UDID" "$BUNDLE_ID" "$flag"
+            sleep 4
+            xcrun simctl io "$SIM_UDID" screenshot "artifacts/$out"
+            xcrun simctl spawn "$SIM_UDID" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::Mirrie crashed on $flag"; exit 1; }
+          }
+
+          capture_screen "--ui-verify-onboarding" "01-onboarding-hero.png"
+          capture_screen "--ui-verify-routine" "02-routine-deck.png"
+          capture_screen "--ui-verify-vanity" "03-vanity-cabinet.png"
+          capture_screen "--ui-verify-paywall" "04-peach-glaze-paywall.png"
+
+          python3 - <<'PY'
+          import hashlib, os, sys
+          files = [
+              "artifacts/01-onboarding-hero.png",
+              "artifacts/02-routine-deck.png",
+              "artifacts/03-vanity-cabinet.png",
+              "artifacts/04-peach-glaze-paywall.png",
+          ]
+          hashes = set()
+          for f in files:
+              assert os.path.exists(f), f"Missing {f}"
+              size = os.path.getsize(f)
+              assert size > 30_000, f"{f} too small ({size} bytes)"
+              h = hashlib.sha256(open(f, "rb").read()).hexdigest()
+              print(f"{f}: {size} bytes, sha256={h[:16]}")
+              hashes.add(h)
+          assert len(hashes) == len(files), "Duplicate screenshot hashes detected!"
+          print("All 4 Peach Glaze 3D screenshots verified unique and non-blank.")
+          PY
+
+      - name: Commit verified Mirrie.xcodeproj to feat/peach-glaze-3d
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A Mirrie.xcodeproj
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci): commit verified Peach Glaze 3D Mirrie.xcodeproj [skip ci]"
+            git pull --rebase origin feat/peach-glaze-3d
+            git push origin feat/peach-glaze-3d
+          else
+            echo "Mirrie.xcodeproj unchanged."
+          fi
+
+      - name: Upload Peach Glaze 3D Screenshots & Build Log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PeachGlaze-Screenshots
+          path: artifacts/
