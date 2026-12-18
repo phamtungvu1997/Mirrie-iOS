@@ -1,0 +1,204 @@
+name: TestFlight Release (Xcode 26)
+
+# Manually triggered from the GitHub Actions tab ("Run workflow").
+# Archives Mirrie (Release, generic iOS device), exports an App Store .ipa,
+# and uploads it to App Store Connect / TestFlight with the App Store Connect API key.
+#
+# Required repository secrets (Settings -> Secrets and variables -> Actions):
+#   APP_STORE_CONNECT_API_KEY_ID       Key ID of the App Store Connect API key (e.g. 2X9R4HXF34)
+#   APP_STORE_CONNECT_ISSUER_ID        Issuer ID shown above the keys list in App Store Connect
+#   APP_STORE_CONNECT_API_KEY_BASE64   base64 of the downloaded AuthKey_XXXX.p8 file
+#   APPLE_TEAM_ID                      10-character Apple Developer Team ID
+#
+# Signing is automatic: Xcode uses the API key (App Manager role or higher) with
+# -allowProvisioningUpdates to create/download the Apple Distribution certificate
+# and App Store profiles for com.mirrie.app, com.mirrie.app.ShareExtension and
+# com.mirrie.app.Widgets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: "Build number (CFBundleVersion). Leave empty to use the GitHub run number."
+        required: false
+        default: ""
+      marketing_version:
+        description: "Marketing version (e.g. 1.0.0). Leave empty to keep the version in project.yml."
+        required: false
+        default: ""
+      upload:
+        description: "Upload to TestFlight after export (uncheck to only build and validate the .ipa)."
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check signing credentials
+        run: |
+          missing=()
+          [ -n "$ASC_KEY_ID" ] || missing+=("APP_STORE_CONNECT_API_KEY_ID")
+          [ -n "$ASC_ISSUER_ID" ] || missing+=("APP_STORE_CONNECT_ISSUER_ID")
+          [ -n "$ASC_KEY_BASE64" ] || missing+=("APP_STORE_CONNECT_API_KEY_BASE64")
+          [ -n "$TEAM_ID" ] || missing+=("APPLE_TEAM_ID")
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing GitHub Actions secrets: ${missing[*]}. Add them under Settings -> Secrets and variables -> Actions, then run this workflow again."
+            exit 1
+          fi
+          echo "All required App Store Connect credentials are present."
+
+      - name: Show Xcode toolchain
+        run: |
+          xcodebuild -version
+          xcrun altool --version || true
+
+      - name: Resolve version and build number
+        id: ver
+        run: |
+          BUILD="${{ inputs.build_number }}"
+          [ -n "$BUILD" ] || BUILD="${{ github.run_number }}"
+          if ! [[ "$BUILD" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::Build number must be numeric, e.g. 7 or 1.0.7 (got '$BUILD')."
+            exit 1
+          fi
+          VERSION="${{ inputs.marketing_version }}"
+          if [ -n "$VERSION" ] && ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::Marketing version must look like 1.0.0 (got '$VERSION')."
+            exit 1
+          fi
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Using build number $BUILD${VERSION:+ and marketing version $VERSION}"
+
+      - name: Install App Store Connect API key
+        run: |
+          mkdir -p "$RUNNER_TEMP/private_keys" "$HOME/.appstoreconnect/private_keys"
+          echo "$ASC_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          cp "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8" "$HOME/.appstoreconnect/private_keys/"
+          chmod 600 "$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "API_KEY_PATH=$RUNNER_TEMP/private_keys/AuthKey_${ASC_KEY_ID}.p8" >> "$GITHUB_ENV"
+
+      - name: Verify committed Mirrie.xcodeproj matches project.yml
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cp -R Mirrie.xcodeproj "$RUNNER_TEMP/committed.xcodeproj"
+          xcodegen generate --spec project.yml
+          if ! diff -q "$RUNNER_TEMP/committed.xcodeproj/project.pbxproj" Mirrie.xcodeproj/project.pbxproj; then
+            echo "::warning::Committed Mirrie.xcodeproj differed from project.yml; archiving the freshly generated project (the iOS Verify workflow commits it back to main)."
+            diff "$RUNNER_TEMP/committed.xcodeproj/project.pbxproj" Mirrie.xcodeproj/project.pbxproj || true
+          else
+            echo "Committed Mirrie.xcodeproj is in sync with project.yml."
+          fi
+
+      - name: Archive Mirrie (Release, generic iOS device)
+        run: |
+          mkdir -p artifacts
+          VERSION_ARGS=(CURRENT_PROJECT_VERSION="${{ steps.ver.outputs.build }}")
+          if [ -n "${{ steps.ver.outputs.version }}" ]; then
+            VERSION_ARGS+=(MARKETING_VERSION="${{ steps.ver.outputs.version }}")
+          fi
+          set -o pipefail
+          xcodebuild archive \
+            -project Mirrie.xcodeproj \
+            -scheme Mirrie \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Mirrie.xcarchive \
+            -derivedDataPath build/DerivedData \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$API_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            "${VERSION_ARGS[@]}" \
+            2>&1 | tee artifacts/xcodebuild-archive.log
+          test -d build/Mirrie.xcarchive
+
+      - name: Export App Store .ipa
+        run: |
+          PLIST="$RUNNER_TEMP/ExportOptions.plist"
+          python3 - "$PLIST" "$TEAM_ID" <<'PY'
+          import plistlib, sys
+          plistlib.dump({
+              "method": "app-store-connect",
+              "destination": "export",
+              "signingStyle": "automatic",
+              "teamID": sys.argv[2],
+              "uploadSymbols": True,
+              "manageAppVersionAndBuildNumber": False,
+          }, open(sys.argv[1], "wb"))
+          PY
+          xcodebuild -exportArchive \
+            -archivePath build/Mirrie.xcarchive \
+            -exportOptionsPlist "$PLIST" \
+            -exportPath build/export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$API_KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          ls -la build/export
+          test -f build/export/Mirrie.ipa
+
+      - name: Verify exported bundle metadata
+        run: |
+          rm -rf "$RUNNER_TEMP/ipa" && mkdir -p "$RUNNER_TEMP/ipa"
+          ditto -x -k build/export/Mirrie.ipa "$RUNNER_TEMP/ipa"
+          APP=$(find "$RUNNER_TEMP/ipa/Payload" -maxdepth 1 -name '*.app' | head -n 1)
+          P="$APP/Info.plist"
+          pb() { /usr/libexec/PlistBuddy -c "Print :$1" "$P" 2>/dev/null || echo "(missing)"; }
+          echo "Bundle ID:        $(pb CFBundleIdentifier)"
+          echo "Version:          $(pb CFBundleShortVersionString)"
+          echo "Build:            $(pb CFBundleVersion)"
+          echo "Device family:    $(pb UIDeviceFamily | tr -d '\n')"
+          echo "Non-exempt enc.:  $(pb ITSAppUsesNonExemptEncryption)"
+          for key in NSCameraUsageDescription NSPhotoLibraryUsageDescription NSPhotoLibraryAddUsageDescription; do
+            [ "$(pb $key)" != "(missing)" ] && echo "$key present" || { echo "::error::$key missing"; exit 1; }
+          done
+          ls "$APP" | grep -qE 'AppIcon|Assets.car' || { echo "::error::App icon assets missing from bundle"; exit 1; }
+          ls "$APP" | grep -q 'mirrie-onboarding-ritual.mp4' && echo "Onboarding video bundled" || { echo "::error::mirrie-onboarding-ritual.mp4 missing from bundle"; exit 1; }
+          ls "$APP/PlugIns" || true
+          codesign -dv "$APP" 2>&1 | grep -E 'Authority|TeamIdentifier' || true
+          cp build/export/Mirrie.ipa "artifacts/Mirrie-${{ steps.ver.outputs.build }}.ipa"
+
+      - name: Upload to TestFlight
+        if: inputs.upload
+        run: |
+          xcrun altool --upload-app \
+            --type ios \
+            --file build/export/Mirrie.ipa \
+            --apiKey "$ASC_KEY_ID" \
+            --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Upload .ipa and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mirrie-TestFlight-ipa
+          path: |
+            artifacts/*.ipa
+            artifacts/xcodebuild-archive.log
+          if-no-files-found: ignore
+
+      - name: Remove signing material
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/private_keys" "$HOME/.appstoreconnect/private_keys"
