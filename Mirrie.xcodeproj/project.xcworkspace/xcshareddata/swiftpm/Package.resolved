@@ -1,0 +1,33 @@
+{
+  "originHash" : "fc1b22c28a65cbb5f54aba94a825cc8d73a120b4af01e857c021a05314589c75",
+  "pins" : [
+    {
+      "identity" : "purchases-ios-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RevenueCat/purchases-ios-spm",
+      "state" : {
+        "revision" : "3ef0482cb59d80085505019262f9bd2543618977",
+        "version" : "5.113.0"
+      }
+    },
+    {
+      "identity" : "superscript-ios-next",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/superwall/superscript-ios-next",
+      "state" : {
+        "revision" : "6388170521587bdad417485ba82bffe05d4d2a30",
+        "version" : "1.0.18"
+      }
+    },
+    {
+      "identity" : "superwall-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/superwall/Superwall-iOS",
+      "state" : {
+        "revision" : "1ee00e443cb8778838d195880f7ced667099e6e0",
+        "version" : "4.20.1"
+      }
+    }
+  ],
+  "version" : 3
+}
