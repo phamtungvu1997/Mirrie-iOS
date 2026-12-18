@@ -69,6 +69,7 @@
 		B3BA84F7504CA92A2E23A6E4 /* NotificationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9F9E75C9F306829BEB916EC /* NotificationScheduler.swift */; };
 		B407E8B88DEF13B75C81DD6E /* MirrieAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B48E4729D2A9A265714F638 /* MirrieAppIntents.swift */; };
 		B672CB9BB390337584CF10BD /* AnalysisResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DF0F3018A4678C77D4EB26 /* AnalysisResultView.swift */; };
+		C18F99112854B5338337D939 /* mirrie-onboarding-ritual.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = FAE74C83AC911D9D297F7CCB /* mirrie-onboarding-ritual.mp4 */; };
 		C6F50CA19F746EC02E6944B1 /* MirrieShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B6D0113BDE9981CF85EE715D /* MirrieShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		CBEC1C86B62FD4053FA27A48 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2E3C6E1080FF59F4E489EEB /* HomeView.swift */; };
 		D2DF08C77D5B9C821451EE1D /* GrowthExperimentEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D0D3BBCD50E77646BEDC0B1 /* GrowthExperimentEngine.swift */; };
@@ -193,6 +194,7 @@
 		EF16D95267723DCBCE5F0671 /* V2SystemsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V2SystemsTests.swift; sourceTree = "<group>"; };
 		EF42766A9CA845A57456ED08 /* Mirrie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Mirrie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F797249B39D4B0B1AEA5A216 /* GlowTimelapseStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlowTimelapseStore.swift; sourceTree = "<group>"; };
+		FAE74C83AC911D9D297F7CCB /* mirrie-onboarding-ritual.mp4 */ = {isa = PBXFileReference; path = "mirrie-onboarding-ritual.mp4"; sourceTree = "<group>"; };
 		FCEC19B453A5B646B0BF3256 /* CameraController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraController.swift; sourceTree = "<group>"; };
 		FE90055B3EF9258D8A63D2D3 /* ShareTutorialStepView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareTutorialStepView.swift; sourceTree = "<group>"; };
 		FFF8D14CACB5853FEB00B7BA /* MirrieFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirrieFlowUITests.swift; sourceTree = "<group>"; };
@@ -464,6 +466,7 @@
 			children = (
 				A3E4B188F167326F5F234D3D /* Assets.xcassets */,
 				7F74D3B004B546EFF8AD541E /* Localizable.xcstrings */,
+				FAE74C83AC911D9D297F7CCB /* mirrie-onboarding-ritual.mp4 */,
 				29B92D5A44CF921F6013207F /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
@@ -629,6 +632,7 @@
 				92044405CC718827ED399238 /* Assets.xcassets in Resources */,
 				1ABE7C90D7F25C536F4B9051 /* Localizable.xcstrings in Resources */,
 				46EAD328B4255C652E062DB3 /* PrivacyInfo.xcprivacy in Resources */,
+				C18F99112854B5338337D939 /* mirrie-onboarding-ritual.mp4 in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
